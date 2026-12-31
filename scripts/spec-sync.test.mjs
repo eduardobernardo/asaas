@@ -99,7 +99,7 @@ test('extracts the definition, and tells absent from broken', () => {
 test('normalizes without touching properties named like keywords', () => {
   const result = normalize({
     type: 'object',
-    example: null,
+    example: {},
     deprecated: false,
     required: ['b', 'a'],
     properties: {
@@ -250,4 +250,29 @@ test('does not write when the result is suspicious', async (t) => {
 
   await sync({ ...quiet, output, fetch: shrunk.fetch, allowDrop: true });
   assert.notEqual(await readFile(output, 'utf8'), before);
+});
+
+test('keeps null examples, the only sign of a nullable field', () => {
+  assert.deepEqual(
+    normalize({
+      properties: {
+        example: { type: 'string', example: null },
+        name: { type: 'string', example: 'x' },
+      },
+    }),
+    {
+      properties: {
+        example: { 'x-null-example': true, type: 'string' },
+        name: { type: 'string' },
+      },
+    },
+  );
+  const spec = mergeDefinitions([
+    { slug: 'a', definition: definition('/v3/a') },
+    {
+      slug: 'b',
+      definition: definition('/v3/b', { type: 'string', example: null }),
+    },
+  ]);
+  assert.equal(spec['x-schema-conflicts'], undefined);
 });

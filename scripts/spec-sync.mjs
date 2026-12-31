@@ -86,6 +86,12 @@ export function extractDefinition(markdown) {
 // ---------------------------------------------------------- normalization
 
 /**
+ * Set on schemas documented with `"example": null`. Asaas never uses
+ * `nullable`: this is its only sign that a response field may be null.
+ */
+export const NULL_EXAMPLE = 'x-null-example';
+
+/**
  * Sorts keys and unordered lists, and drops what only adds noise to the diff:
  * examples and flags explicitly set to their default (false).
  */
@@ -99,6 +105,9 @@ export function normalize(node, isNameMap = false) {
     if (isNameMap) {
       entries.push([key, normalize(value)]);
       continue;
+    }
+    if (key === 'example' && value === null && node.type) {
+      entries.push([NULL_EXAMPLE, true]);
     }
     if (key === 'example' || key === 'examples') continue;
     if ((key === 'deprecated' || key === 'nullable') && value === false) {
@@ -139,7 +148,9 @@ function structure(node, isNameMap = false) {
   if (!isObject(node)) return node;
   return Object.fromEntries(
     Object.entries(node)
-      .filter(([key]) => isNameMap || !TEXT_KEYS.has(key))
+      .filter(
+        ([key]) => isNameMap || !(TEXT_KEYS.has(key) || key === NULL_EXAMPLE),
+      )
       .map(([key, value]) => [
         key,
         key === 'default' && !isNameMap
