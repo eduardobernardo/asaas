@@ -5,7 +5,9 @@ import {
   IAsaasDeleteResponse,
   IListAsaasCustomerResponse,
   IListCustomersParams,
+  IListParams,
 } from '../types/AsaasTypes';
+import { IListNotificationsResponse } from '../types/NotificationTypes';
 import { BaseAPI } from './BaseAPI';
 
 export class CustomersAPI extends BaseAPI {
@@ -52,6 +54,17 @@ export class CustomersAPI extends BaseAPI {
       'POST',
       `/customers/${id}`,
       { body: customerData },
+    );
+  }
+
+  getNotifications(
+    id: string,
+    params?: IListParams,
+  ): AsaasList<IListNotificationsResponse> {
+    return this.requestList(
+      'Erro ao obter as notificações do cliente:',
+      `/customers/${id}/notifications`,
+      params,
     );
   }
 }

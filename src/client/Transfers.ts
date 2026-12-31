@@ -1,10 +1,10 @@
 import { AsaasList } from '../http/paginate';
 import {
+  ICreateInternalTransferParams,
   ICreateTransferParams,
+  IListTransfersParams,
   IListTransfersResponse,
   ITransferResponse,
-  IListTransfersParams,
-  ICreateInternalTransferParams,
 } from '../types/TransferTypes';
 import { BaseAPI } from './BaseAPI';
 

@@ -1,10 +1,11 @@
 import { AsaasList } from '../http/paginate';
 import {
+  ICancelInvoiceParams,
   ICreateInvoiceParams,
-  IListInvoicesResponse,
-  IUpdateInvoiceParams,
   IInvoiceResponse,
   IListInvoicesParams,
+  IListInvoicesResponse,
+  IUpdateInvoiceParams,
 } from '../types/InvoiceTypes';
 import { BaseAPI } from './BaseAPI';
 
@@ -54,11 +55,15 @@ export class InvoicesAPI extends BaseAPI {
     );
   }
 
-  async cancel(id: string): Promise<IInvoiceResponse> {
+  async cancel(
+    id: string,
+    params?: ICancelInvoiceParams,
+  ): Promise<IInvoiceResponse> {
     return this.request(
       'Erro ao cancelar nota fiscal:',
       'POST',
       `/invoices/${id}/cancel`,
+      { body: params },
     );
   }
 }

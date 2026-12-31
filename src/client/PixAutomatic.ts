@@ -75,17 +75,17 @@ export class PixAutomaticAPI extends BaseAPI {
 
   /**
    * Agenda uma nova tentativa de cobrança. A autorização precisa permitir
-   * retentativas em `retryPolicy`; a API não documenta corpo na resposta.
+   * retentativas em `retryPolicy`.
    */
   async retryPaymentInstruction(
     id: string,
     params: IRetryPixAutomaticPaymentInstructionParams,
-  ): Promise<void> {
+  ): Promise<IPixAutomaticPaymentInstructionResponse> {
     return this.request(
       'Erro ao criar a retentativa da instrução de pagamento:',
       'POST',
       `/pix/automatic/paymentInstructions/${id}/retries`,
-      { body: params, responseType: 'none' },
+      { body: params },
     );
   }
 }

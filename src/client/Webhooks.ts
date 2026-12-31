@@ -50,4 +50,14 @@ export class WebhooksAPI extends BaseAPI {
       { body: params },
     );
   }
+
+  /** Volta a enviar os eventos sem esperar o fim da penalização. */
+  async removeBackoff(id: string): Promise<void> {
+    return this.request(
+      'Erro ao remover a penalização do webhook:',
+      'POST',
+      `/webhooks/${id}/removeBackoff`,
+      { responseType: 'none' },
+    );
+  }
 }

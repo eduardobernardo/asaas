@@ -1,3 +1,4 @@
+import { toFormData } from '../http/form-data';
 import { AsaasList } from '../http/paginate';
 import {
   IAsaasDeleteResponse,
@@ -9,11 +10,25 @@ import {
   IAsaasPaymentRefund,
   IAsaasPaymentResponse,
   IListAsaasPaymentsResponse,
+  IListParams,
+  IListPaymentRefundsResponse,
   IListPaymentsParams,
   IPaymentBillingInfoResponse,
   IPaymentStatusResponse,
 } from '../types/AsaasTypes';
 import { IPayWithCreditCardParams } from '../types/CreditCardTypes';
+import {
+  IListContractualEffectRestrictionsResponse,
+  IListPaymentDocumentsResponse,
+  IPayWithCardParams,
+  IPaymentDocumentResponse,
+  IPaymentViewingInfoResponse,
+  IRefundBankSlipResponse,
+  ISimulatePaymentParams,
+  ISimulatePaymentResponse,
+  IUpdatePaymentDocumentParams,
+  IUploadPaymentDocumentParams,
+} from '../types/PaymentTypes';
 import { BaseAPI } from './BaseAPI';
 
 export class PaymentsAPI extends BaseAPI {
@@ -155,6 +170,130 @@ export class PaymentsAPI extends BaseAPI {
       'Erro ao obter as informações de pagamento da cobrança:',
       'GET',
       `/payments/${id}/billingInfo`,
+    );
+  }
+
+  /** Paga com cartão de crédito ou voucher, pelos dados do cartão ou token. */
+  async payWithCard(
+    id: string,
+    params: IPayWithCardParams,
+  ): Promise<IAsaasPaymentResponse> {
+    return this.request(
+      'Erro ao pagar a cobrança com cartão:',
+      'POST',
+      `/payments/${id}/payWithCard`,
+      { body: params },
+    );
+  }
+
+  /** Calcula taxas e valor líquido por forma de pagamento. */
+  async simulate(
+    params: ISimulatePaymentParams,
+  ): Promise<ISimulatePaymentResponse> {
+    return this.request(
+      'Erro ao simular a venda:',
+      'POST',
+      '/payments/simulate',
+      { body: params },
+    );
+  }
+
+  /** Quando o pagador viu a fatura e o boleto. */
+  async viewingInfo(id: string): Promise<IPaymentViewingInfoResponse> {
+    return this.request(
+      'Erro ao obter as visualizações da cobrança:',
+      'GET',
+      `/payments/${id}/viewingInfo`,
+    );
+  }
+
+  listRefunds(
+    id: string,
+    params?: IListParams,
+  ): AsaasList<IListPaymentRefundsResponse> {
+    return this.requestList(
+      'Erro ao obter os estornos da cobrança:',
+      `/payments/${id}/refunds`,
+      params,
+    );
+  }
+
+  /** Retorna o link em que o pagador informa a conta para receber o estorno. */
+  async refundBankSlip(id: string): Promise<IRefundBankSlipResponse> {
+    return this.request(
+      'Erro ao estornar o boleto:',
+      'POST',
+      `/payments/${id}/bankSlip/refund`,
+    );
+  }
+
+  /** Efeitos de contrato que impedem antecipar a cobrança. */
+  contractualEffectRestrictions(
+    id: string,
+    params?: IListParams,
+  ): AsaasList<IListContractualEffectRestrictionsResponse> {
+    return this.requestList(
+      'Erro ao obter os efeitos de contrato da cobrança:',
+      `/payments/${id}/contractualEffectRestrictions`,
+      params,
+    );
+  }
+
+  listDocuments(
+    id: string,
+    params?: IListParams,
+  ): AsaasList<IListPaymentDocumentsResponse> {
+    return this.requestList(
+      'Erro ao obter os documentos da cobrança:',
+      `/payments/${id}/documents`,
+      params,
+    );
+  }
+
+  async uploadDocument(
+    id: string,
+    params: IUploadPaymentDocumentParams,
+  ): Promise<IPaymentDocumentResponse> {
+    return this.request(
+      'Erro ao enviar o documento da cobrança:',
+      'POST',
+      `/payments/${id}/documents`,
+      { body: toFormData(params) },
+    );
+  }
+
+  async getDocumentById(
+    id: string,
+    documentId: string,
+  ): Promise<IPaymentDocumentResponse> {
+    return this.request(
+      'Erro ao obter o documento da cobrança:',
+      'GET',
+      `/payments/${id}/documents/${documentId}`,
+    );
+  }
+
+  async updateDocument(
+    id: string,
+    documentId: string,
+    params: IUpdatePaymentDocumentParams,
+  ): Promise<IPaymentDocumentResponse> {
+    return this.request(
+      'Erro ao atualizar o documento da cobrança:',
+      'PUT',
+      `/payments/${id}/documents/${documentId}`,
+      { body: params },
+    );
+  }
+
+  async deleteDocument(
+    id: string,
+    documentId: string,
+  ): Promise<IAsaasDeleteResponse> {
+    return this.request(
+      'Erro ao excluir o documento da cobrança:',
+      'DELETE',
+      `/payments/${id}/documents/${documentId}`,
     );
   }
 }

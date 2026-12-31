@@ -18,6 +18,20 @@ import { PixAddressKeysAPI } from './PixAddressKeys';
 import { CreditCardsAPI } from './CreditCards';
 import { PaymentLinksAPI } from './PaymentLinks';
 import { FinanceAPI } from './Finance';
+import { AnticipationsAPI } from './Anticipations';
+import { ChargebacksAPI } from './Chargebacks';
+import { CreditBureauReportsAPI } from './CreditBureauReports';
+import { NotificationsAPI } from './Notifications';
+import { FinancialTransactionsAPI } from './FinancialTransactions';
+import { FiscalInfoAPI } from './FiscalInfo';
+import { LeanPaymentsAPI } from './LeanPayments';
+import { MobilePhoneRechargesAPI } from './MobilePhoneRecharges';
+import { AccountDocumentsAPI } from './AccountDocuments';
+import { PaymentDunningsAPI } from './PaymentDunnings';
+import { SplitsAPI } from './Splits';
+import { PixRecurringAPI } from './PixRecurring';
+import { EscrowAPI } from './Escrow';
+import { SandboxAPI } from './Sandbox';
 
 export class AsaasClient {
   public customers: CustomersAPI;
@@ -38,6 +52,20 @@ export class AsaasClient {
   public creditCards: CreditCardsAPI;
   public paymentLinks: PaymentLinksAPI;
   public finance: FinanceAPI;
+  public anticipations: AnticipationsAPI;
+  public chargebacks: ChargebacksAPI;
+  public creditBureauReports: CreditBureauReportsAPI;
+  public notifications: NotificationsAPI;
+  public financialTransactions: FinancialTransactionsAPI;
+  public fiscalInfo: FiscalInfoAPI;
+  public leanPayments: LeanPaymentsAPI;
+  public mobilePhoneRecharges: MobilePhoneRechargesAPI;
+  public accountDocuments: AccountDocumentsAPI;
+  public paymentDunnings: PaymentDunningsAPI;
+  public splits: SplitsAPI;
+  public pixRecurring: PixRecurringAPI;
+  public escrow: EscrowAPI;
+  public sandbox: SandboxAPI;
 
   constructor(apiKey: string, options: AsaasOptions = {}) {
     const http = new HttpClient({
@@ -65,6 +93,20 @@ export class AsaasClient {
     this.creditCards = new CreditCardsAPI(http, apiOptions);
     this.paymentLinks = new PaymentLinksAPI(http, apiOptions);
     this.finance = new FinanceAPI(http, apiOptions);
+    this.anticipations = new AnticipationsAPI(http, apiOptions);
+    this.chargebacks = new ChargebacksAPI(http, apiOptions);
+    this.creditBureauReports = new CreditBureauReportsAPI(http, apiOptions);
+    this.notifications = new NotificationsAPI(http, apiOptions);
+    this.financialTransactions = new FinancialTransactionsAPI(http, apiOptions);
+    this.fiscalInfo = new FiscalInfoAPI(http, apiOptions);
+    this.leanPayments = new LeanPaymentsAPI(http, apiOptions);
+    this.mobilePhoneRecharges = new MobilePhoneRechargesAPI(http, apiOptions);
+    this.accountDocuments = new AccountDocumentsAPI(http, apiOptions);
+    this.paymentDunnings = new PaymentDunningsAPI(http, apiOptions);
+    this.splits = new SplitsAPI(http, apiOptions);
+    this.pixRecurring = new PixRecurringAPI(http, apiOptions);
+    this.escrow = new EscrowAPI(http, apiOptions);
+    this.sandbox = new SandboxAPI(http, apiOptions);
   }
 
   getUrl(options: AsaasOptions = {}) {
