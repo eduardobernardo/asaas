@@ -10,7 +10,8 @@
     ],
     "overrides": [],
     "ignorePatterns": [
-        "dist/**/*"
+        "dist/**/*",
+        "src/types/generated/**/*"
     ],
     "parser": "@typescript-eslint/parser",
     "parserOptions": {

@@ -22,6 +22,8 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm exec tsc --noEmit
+      - name: Check that the generated types match the spec
+        run: pnpm types:check
 
   lint:
     runs-on: ubuntu-latest
