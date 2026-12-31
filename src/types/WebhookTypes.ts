@@ -1,15 +1,15 @@
-import { InvoicesWebhook } from '@/enums/InvoicesWebhook';
-import { PaymentsWebhook } from '@/enums/PaymentsWebhook';
-import { IAsaasPagination, IAsaasPaymentResponse } from '@/types/AsaasTypes';
-import { IInvoiceResponse } from '@/types/InvoiceTypes';
-import { IBillResponse } from '@/types/BillTypes';
+import { InvoicesWebhook } from '../enums/InvoicesWebhook';
+import { PaymentsWebhook } from '../enums/PaymentsWebhook';
+import { IAsaasPagination, IAsaasPaymentResponse } from './AsaasTypes';
+import { IInvoiceResponse } from './InvoiceTypes';
+import { IBillResponse } from './BillTypes';
 import {
   AccountStatusWebhook,
   BillWebhook,
   PhoneRechargeWebhook,
   ReceivableWebhook,
   TransferWebhook,
-} from '@/enums';
+} from '../enums';
 import { ITransferResponse } from './TransferTypes';
 import { IAccountStatus } from './AccountTypes';
 
@@ -34,7 +34,7 @@ export interface ICreateWebhookParams {
   )[];
 }
 
-export type IUpdateWebhookParams = ICreateWebhookParams;
+export type IUpdateWebhookParams = Partial<ICreateWebhookParams>;
 
 export interface IWebhookResponse extends ICreateWebhookParams {
   id: string;

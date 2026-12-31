@@ -1,4 +1,4 @@
-import { IAsaasPagination } from '@/types/AsaasTypes';
+import { IAsaasPagination } from './AsaasTypes';
 
 export interface IBank {
   code: string;
@@ -13,18 +13,19 @@ export interface IBankAccount {
   agency: string;
   account: string;
   accountDigit: string;
-  bankAccountType: BankAccountType;
-  ispb: string;
+  bankAccountType?: BankAccountType;
+  ispb?: string;
 }
 
 export interface ICreateTransferParams {
   value: number;
-  bankAccount: IBankAccount;
+  /** Obrigatório apenas quando a transferência não é para uma chave Pix. */
+  bankAccount?: IBankAccount;
   operationType?: OperationType;
   pixAddressKey?: string;
   pixAddressKeyType?: PixAddressKeyType;
-  description: string;
-  scheduleDate: string;
+  description?: string;
+  scheduleDate?: string;
 }
 
 export type BankAccountType = 'CONTA_CORRENTE' | 'CONTA_POUPANCA';
@@ -59,6 +60,8 @@ export interface ITransferResponse
   extends Omit<ICreateTransferParams, 'bankAccount' | 'operationType'> {
   object: string;
   id: string;
+  description: string;
+  scheduleDate: string;
   type: TransferType;
   dateCreated: string;
   netValue: number;

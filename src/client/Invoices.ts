@@ -4,10 +4,10 @@ import {
   IUpdateInvoiceParams,
   IInvoiceResponse,
   IListInvoicesParams,
-} from '@/types/InvoiceTypes';
+} from '../types/InvoiceTypes';
 import { AxiosInstance } from 'axios';
 import { BaseAPI } from './BaseAPI';
-import { APIOptions } from '@/types/AsaasTypes';
+import { APIOptions } from '../types/AsaasTypes';
 
 export class InvoicesAPI extends BaseAPI {
   constructor(apiClient: AxiosInstance, options: APIOptions = {}) {

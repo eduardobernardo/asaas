@@ -5,7 +5,7 @@ import {
   IAsaasWebhookInvoice,
   IAsaasWebhookPayment,
   IAsaasWebhookTransfer,
-} from '@/types';
+} from '../types';
 
 export function parseWebhookPayload(payload: {
   event: string;

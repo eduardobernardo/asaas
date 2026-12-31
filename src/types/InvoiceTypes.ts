@@ -1,4 +1,4 @@
-import { IAsaasPagination } from '@/types/AsaasTypes';
+import { IAsaasPagination } from './AsaasTypes';
 
 export interface IInvoiceTaxes {
   retainIss: boolean;
@@ -27,7 +27,7 @@ export interface ICreateInvoiceParams {
   taxes: IInvoiceTaxes;
 }
 
-export type IUpdateInvoiceParams = ICreateInvoiceParams;
+export type IUpdateInvoiceParams = Partial<ICreateInvoiceParams>;
 
 export type InvoiceStatusType =
   | 'SCHEDULED'

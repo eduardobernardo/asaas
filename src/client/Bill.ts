@@ -3,11 +3,12 @@ import {
   IListBillsResponse,
   IBillResponse,
   IListBillsParams,
+  IListSimulateBillParams,
   ISimulateBillResponse,
-} from '@/types/BillTypes';
+} from '../types/BillTypes';
 import { AxiosInstance } from 'axios';
 import { BaseAPI } from './BaseAPI';
-import { APIOptions } from '@/types/AsaasTypes';
+import { APIOptions } from '../types/AsaasTypes';
 
 export class BillAPI extends BaseAPI {
   constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
@@ -35,7 +36,9 @@ export class BillAPI extends BaseAPI {
     }
   }
 
-  async simulate(params?: ISimulateBillResponse): Promise<IBillResponse> {
+  async simulate(
+    params?: IListSimulateBillParams,
+  ): Promise<ISimulateBillResponse> {
     try {
       const response = await this.apiClient.post(`/bill/simulate`, params);
       return response.data;

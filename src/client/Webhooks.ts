@@ -1,10 +1,10 @@
-import { APIOptions, IAsaasDeleteResponse } from '@/types/AsaasTypes';
+import { APIOptions, IAsaasDeleteResponse } from '../types/AsaasTypes';
 import {
   ICreateWebhookParams,
   IListWebhooksResponse,
   IUpdateWebhookParams,
   IWebhookResponse,
-} from '@/types/WebhookTypes';
+} from '../types/WebhookTypes';
 import { AxiosInstance } from 'axios';
 import { BaseAPI } from './BaseAPI';
 

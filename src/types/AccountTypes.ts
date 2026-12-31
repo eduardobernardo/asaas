@@ -156,7 +156,7 @@ export interface IWallet {
   id: string;
 }
 
-export type IListAccountWallets = IAsaasPagination<IWallet>
+export type IListAccountWallets = IAsaasPagination<IWallet>;
 
 export interface IDeleteAccountParams {
   removeReason: string;
@@ -196,7 +196,8 @@ export type IncomingRangeType =
   | 'FROM_50K_TO_100K'
   | 'FROM_100K_TO_250K'
   | 'FROM_250K_TO_1MM'
-  | 'FROM_1MM_TO_5MM ABOVE_5MM';
+  | 'FROM_1MM_TO_5MM'
+  | 'ABOVE_5MM';
 
 export interface IAccountResponse
   extends Omit<ICreateAccountParams, 'webhooks'> {
@@ -225,4 +226,4 @@ export interface IListAccountsParams {
   limit?: number;
 }
 
-export type IListAccountsResponse = IAsaasPagination<IAccountResponse>
+export type IListAccountsResponse = IAsaasPagination<IAccountResponse>;
