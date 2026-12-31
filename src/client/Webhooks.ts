@@ -54,7 +54,7 @@ export class WebhooksAPI extends BaseAPI {
     params?: IUpdateWebhookParams,
   ): Promise<IWebhookResponse> {
     try {
-      const response = await this.apiClient.post(`/webhooks/${id}`, params);
+      const response = await this.apiClient.put(`/webhooks/${id}`, params);
       return response.data;
     } catch (error) {
       return this.handleError(error, 'Erro ao atualizar o webhook:');

@@ -37,9 +37,7 @@ export class AccountsAPI extends BaseAPI {
 
   async getById(id: string): Promise<IAccountResponse> {
     try {
-      const response = await this.apiClient.get(`/accounts`, {
-        params: { id },
-      });
+      const response = await this.apiClient.get(`/accounts/${id}`);
       return response.data;
     } catch (error) {
       return this.handleError(error, 'Erro ao obter a subconta:');

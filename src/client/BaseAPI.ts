@@ -1,5 +1,6 @@
 import { AxiosInstance } from 'axios';
 import { APIOptions } from '../types/AsaasTypes';
+import { describeError } from '../utils/describe-error';
 
 export class BaseAPI {
   protected printError: boolean;
@@ -11,7 +12,9 @@ export class BaseAPI {
 
   protected handleError(error: Error | unknown, errorMessage: string): never {
     if (this.printError) {
-      console.error(errorMessage, error);
+      // Nunca logar o erro bruto: o AxiosError carrega a API key e o corpo da
+      // requisição (incluindo dados de cartão).
+      console.error(errorMessage, describeError(error));
     }
     throw error;
   }
