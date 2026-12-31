@@ -26,6 +26,15 @@ export interface ICreateTransferParams {
   pixAddressKeyType?: PixAddressKeyType;
   description?: string;
   scheduleDate?: string;
+  externalReference?: string;
+  /** Somente transferências Pix. */
+  recurring?: ITransferRecurring;
+}
+
+export interface ITransferRecurring {
+  frequency: 'WEEKLY' | 'MONTHLY';
+  /** Quantidade de repetições, incluindo esta transferência. */
+  quantity: number;
 }
 
 export type BankAccountType = 'CONTA_CORRENTE' | 'CONTA_POUPANCA';
@@ -57,7 +66,10 @@ export interface IBankAccountResponse
 }
 
 export interface ITransferResponse
-  extends Omit<ICreateTransferParams, 'bankAccount' | 'operationType'> {
+  extends Omit<
+    ICreateTransferParams,
+    'bankAccount' | 'operationType' | 'recurring'
+  > {
   object: string;
   id: string;
   description: string;
@@ -74,6 +86,9 @@ export interface ITransferResponse
   bankAccount: IBankAccountResponse;
   transactionReceiptUrl: string;
   operationType: OperationResponseType;
+  /** Identificador da recorrência. */
+  recurring?: string | null;
+  isAutomaticTransfer?: boolean;
 }
 
 export interface ICreateInternalTransferParams {

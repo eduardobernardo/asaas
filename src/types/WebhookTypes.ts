@@ -23,6 +23,8 @@ export interface ICreateWebhookParams {
   enabled?: boolean; // default true
   interrupted?: boolean; // default false
   authToken?: string;
+  /** Versão da API usada nos payloads. */
+  apiVersion?: number;
   events: (
     | AccountStatusWebhook
     | BillWebhook
@@ -38,6 +40,8 @@ export type IUpdateWebhookParams = Partial<ICreateWebhookParams>;
 
 export interface IWebhookResponse extends ICreateWebhookParams {
   id: string;
+  hasAuthToken?: boolean;
+  penalizedRequestsCount?: number;
 }
 
 export type IListWebhooksResponse = IAsaasPagination<IWebhookResponse>;
@@ -64,9 +68,7 @@ export interface IAsaasWebhookTransfer extends IAsaasWebhookBase {
 
 export interface IAsaasWebhookPayment extends IAsaasWebhookBase {
   event: PaymentsWebhook;
-  payment: IAsaasPaymentResponse & {
-    subscription?: string; // somente quando pertencer a uma assinatura
-  };
+  payment: IAsaasPaymentResponse;
 }
 
 export interface IAsaasWebhookInvoice extends IAsaasWebhookBase {
