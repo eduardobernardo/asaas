@@ -1,4 +1,4 @@
-import { IAsaasPagination } from './AsaasTypes';
+import { AsaasDateInput, IAsaasPagination } from './AsaasTypes';
 
 export interface IBank {
   code: string;
@@ -25,7 +25,7 @@ export interface ICreateTransferParams {
   pixAddressKey?: string;
   pixAddressKeyType?: PixAddressKeyType;
   description?: string;
-  scheduleDate?: string;
+  scheduleDate?: AsaasDateInput;
   externalReference?: string;
   /** Somente transferências Pix. */
   recurring?: ITransferRecurring;

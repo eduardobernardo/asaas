@@ -28,7 +28,7 @@ jobs:
       - name: Load the built package
         run: node -e "new (require('./dist').AsaasClient)('key')"
       - name: Compile a consumer against the packed package
-        run: pnpm test:package
+        run: node scripts/check-package.mjs --skip-build
 
   test:
     name: test (Node ${{ matrix.node }})

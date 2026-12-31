@@ -414,13 +414,13 @@ export interface ICreateSubscriptionParams {
   customer: string;
   billingType: SubscriptionBillingType;
   value: number;
-  nextDueDate: string;
+  nextDueDate: AsaasDateInput;
   discount?: Discount;
   interest?: Fine;
   fine?: Fine;
   cycle: SubscriptionCycleType;
   description?: string;
-  endDate?: string;
+  endDate?: AsaasDateInput;
   maxPayments?: number;
   externalReference?: string;
   split?: Split[];

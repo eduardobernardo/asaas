@@ -1,13 +1,13 @@
-import { IAsaasPagination } from './AsaasTypes';
+import { AsaasDateInput, IAsaasPagination } from './AsaasTypes';
 
 export interface ICreateBillParams {
   identificationField: string;
-  scheduleDate?: string;
+  scheduleDate?: AsaasDateInput;
   description?: string;
   discount?: number;
   interest?: number;
   fine?: number;
-  dueDate?: string;
+  dueDate?: AsaasDateInput;
   value?: number;
   externalReference?: string;
 }
@@ -21,10 +21,13 @@ export type BillStatusType =
   | 'FAILED'
   | 'AWAITING_CHECKOUT_RISK_ANALYSIS_REQUEST';
 
-export interface IBillResponse extends ICreateBillParams {
+export interface IBillResponse
+  extends Omit<ICreateBillParams, 'scheduleDate' | 'dueDate'> {
   object: string;
   id: string;
   status: BillStatusType;
+  scheduleDate?: string;
+  dueDate?: string;
   paymentDate: string;
   fee: number;
   companyName: string;

@@ -3,6 +3,7 @@ import { AddressInfo } from 'net';
 import { inspect } from 'util';
 import { AsaasClient, PhoneRechargeWebhook } from '../index';
 import { describeError } from '../utils/describe-error';
+import { serializeDates } from '../utils/serialize-dates';
 
 // Servidor HTTP real no lugar de um mock do axios: o que se verifica aqui é o
 // que de fato sai pela rede (verbo, URL e corpo).
@@ -35,16 +36,21 @@ beforeAll((done) => {
     const chunks: Buffer[] = [];
     req.on('data', (chunk) => chunks.push(chunk));
     req.on('end', async () => {
-      received = {
-        method: req.method,
-        url: req.url,
-        body: await parseBody(
-          Buffer.concat(chunks),
-          req.headers['content-type'],
-        ),
-      };
-      res.writeHead(reply.status, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(reply.body));
+      try {
+        received = {
+          method: req.method,
+          url: req.url,
+          body: await parseBody(
+            Buffer.concat(chunks),
+            req.headers['content-type'],
+          ),
+        };
+        res.writeHead(reply.status, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(reply.body));
+      } catch {
+        res.writeHead(500);
+        res.end();
+      }
     });
   });
   server.listen(0, '127.0.0.1', () => {
@@ -638,10 +644,7 @@ describe('HTTP requests', () => {
     // Rest args: com parâmetros nomeados o jest injeta `done` nas linhas sem corpo.
     const [, call, method, url, expectedBody] = row;
     const answer = await call(createClient());
-    // A API não documenta resposta para a retentativa, que retorna void.
-    if (row[0] !== 'pixAutomatic.retryPaymentInstruction') {
-      expect(answer).toEqual({ id: 'ok' });
-    }
+    expect(answer).toEqual({ id: 'ok' });
     expect(received).toEqual({ method, url, body: expectedBody });
   });
 
@@ -694,9 +697,17 @@ describe('dates in the request body', () => {
     await createClient().pixQrCodes.newStatic(params);
 
     expect(received.body).toMatchObject({
-      expirationDate: '2027-01-01T14:20:50.000Z',
+      expirationDate: '2027-01-01 14:20:50',
     });
     expect(params.expirationDate).toBe(expirationDate);
+  });
+
+  test('leaves Buffer and URLSearchParams untouched', () => {
+    const buffer = Buffer.from('binary');
+    const params = new URLSearchParams({ dueDate: '2027-01-01' });
+
+    expect(serializeDates(buffer)).toBe(buffer);
+    expect(serializeDates(params)).toBe(params);
   });
 
   test('rejects an invalid Date', async () => {

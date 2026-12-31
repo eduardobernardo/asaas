@@ -12,7 +12,6 @@ Items updated:
 - **New resources:** `checkouts`, `pixAutomatic`, `pixAddressKeys`, `creditCards`, `paymentLinks` and `finance`.
 - **New methods:** `pixQrCodes.pay`, `pixQrCodes.decode` and `pixQrCodes.deleteStatic`; `payments.payWithCreditCard`, `payments.captureAuthorizedPayment`, `payments.status` and `payments.billingInfo`.
 - **New fields** in payments, customers, subscriptions, webhooks, accounts, transfers, static QR Codes and payment filters. For card pre-authorization, use `authorizeOnly`; `authorizedOnly` is not in the API documentation and is deprecated.
-- **Security:** a failure in `myAccount.commercialInfo` no longer prints the API key. The 1.1.1 fix had missed this method.
 
 
 ## Author
@@ -127,7 +126,7 @@ await asaas.payments.new({
 
 A `Date` is converted using its day in **UTC**, regardless of the server time zone. `new Date('2027-01-01')` is always sent as `2027-01-01`, and so is midnight in Brazil (`new Date(2027, 0, 1)`). The exception is the current time: from 21:00 in Brasília, `new Date()` is already the next day in UTC. When you need "today", pass a string.
 
-`expirationDate` is a date and time: pass a string as `YYYY-MM-DD HH:mm:ss`.
+`expirationDate` is a date and time (`YYYY-MM-DD HH:mm:ss`; passing a `Date` formats it in this format in UTC).
 
 ### Webhook events
 `parseWebhookPayload` types the body received in your webhook, or returns `null` for an unknown event. It does not validate the payload nor the `asaas-access-token` header.
