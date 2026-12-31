@@ -7,6 +7,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import ts from 'typescript';
 import { operationsOf, readSpec, SPEC_PATH } from './spec-sync.mjs';
 
 const REQUESTS_TABLE = 'src/tests/requests.test.ts';
@@ -128,35 +129,12 @@ export function diffSpecs(before, after) {
 
 // --------------------------------------------------------------- coverage
 
-const parseString = (token) =>
-  token?.match(/^(['"])((?:\\.|(?!\1)[^\\])*)\1$/)?.[2] ?? null;
+const parseSource = (name, source) =>
+  ts.createSourceFile(name, source, ts.ScriptTarget.Latest, true);
 
-function splitTuple(source, start) {
-  const parts = [];
-  let depth = 0;
-  let from = start;
-  let quote = null;
-  for (let i = start; i < source.length; i++) {
-    const ch = source[i];
-    if (quote) {
-      if (ch === '\\') i++;
-      else if (ch === quote) quote = null;
-    } else if (ch === "'" || ch === '"') {
-      quote = ch;
-    } else if ('({['.includes(ch)) {
-      depth++;
-    } else if (')}]'.includes(ch)) {
-      if (depth === 0) {
-        parts.push(source.slice(from, i).trim());
-        return parts;
-      }
-      depth--;
-    } else if (ch === ',' && depth === 0) {
-      parts.push(source.slice(from, i).trim());
-      from = i + 1;
-    }
-  }
-  return null;
+function visitNodes(node, visitor) {
+  visitor(node);
+  ts.forEachChild(node, (child) => visitNodes(child, visitor));
 }
 
 /**
@@ -166,27 +144,31 @@ function splitTuple(source, start) {
 export function readRequestsTable(source) {
   const rows = [];
   const unreadable = [];
-  const startRe = /\[\s*(?=['"])/g;
-  let match;
-  while ((match = startRe.exec(source))) {
-    const parts = splitTuple(source, match.index + 1);
-    if (!parts || parts.length < 2) continue;
-    const name = parseString(parts[0]);
-    const call = parts[1];
-    if (!name || !/^(?:\([^)]*\)\s*=>|function\b)/.test(call)) continue;
-    const verb = parseString(parts[2]);
-    const url = parseString(parts[3]);
-    if (!verb || !url || !HTTP_VERBS.has(verb)) {
-      unreadable.push(name);
-      continue;
+  visitNodes(parseSource('requests.ts', source), (node) => {
+    if (!ts.isArrayLiteralExpression(node)) return;
+    const [name, call, verb, url] = node.elements;
+    if (!name || !call) return;
+    const isFunction =
+      ts.isArrowFunction(call) || ts.isFunctionExpression(call);
+    if (!ts.isStringLiteralLike(name) || !isFunction) return;
+    if (
+      !verb ||
+      !url ||
+      !ts.isStringLiteralLike(verb) ||
+      !ts.isStringLiteralLike(url) ||
+      !HTTP_VERBS.has(verb.text)
+    ) {
+      unreadable.push(name.text);
+      return;
     }
-    const literals = new Set(
-      [...call.matchAll(/(['"])([^'"]*)\1|\b(\d+)\b/g)].map(
-        (m) => m[2] ?? m[3],
-      ),
-    );
-    rows.push({ name, verb, url, literals });
-  }
+    const literals = new Set();
+    visitNodes(call, (child) => {
+      if (ts.isStringLiteralLike(child) || ts.isNumericLiteral(child)) {
+        literals.add(child.text);
+      }
+    });
+    rows.push({ name: name.text, verb: verb.text, url: url.text, literals });
+  });
   return { rows, unreadable };
 }
 

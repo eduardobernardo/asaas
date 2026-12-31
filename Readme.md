@@ -179,7 +179,7 @@ await asaas.payments.new({
 
 A `Date` is converted using its day in **UTC**, regardless of the server time zone. `new Date('2027-01-01')` is always sent as `2027-01-01`, and so is midnight in Brazil (`new Date(2027, 0, 1)`). The exception is the current time: from 21:00 in Brasília, `new Date()` is already the next day in UTC. When you need "today", pass a string.
 
-`expirationDate` is a date and time (`YYYY-MM-DD HH:mm:ss`; passing a `Date` formats it in this format in UTC).
+`expirationDate` is a date and time: pass a string as `YYYY-MM-DD HH:mm:ss` (passing a `Date` throws a `TypeError` to avoid time zone mismatches).
 
 ### Webhook events
 `parseWebhookPayload` types the body received in your webhook, or returns `null` for an unknown event. It does not validate the payload nor the `asaas-access-token` header.
