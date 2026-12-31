@@ -2,7 +2,6 @@ import {
   CreditCard,
   CreditCardHolderInfo,
   CreditCardResponse,
-  IAsaasPaymentBoletoResponse,
 } from './AsaasTypes';
 
 export type CreditCardData = Required<CreditCard>;
@@ -62,39 +61,3 @@ export type IPayWithCreditCardParams = ICardAuthenticationParams &
         creditCardHolderInfo?: undefined;
       }
   );
-
-export type PaymentStatusType =
-  | 'PENDING'
-  | 'RECEIVED'
-  | 'CONFIRMED'
-  | 'OVERDUE'
-  | 'REFUNDED'
-  | 'RECEIVED_IN_CASH'
-  | 'REFUND_REQUESTED'
-  | 'REFUND_IN_PROGRESS'
-  | 'CHARGEBACK_REQUESTED'
-  | 'CHARGEBACK_DISPUTE'
-  | 'AWAITING_CHARGEBACK_REVERSAL'
-  | 'DUNNING_REQUESTED'
-  | 'DUNNING_RECEIVED'
-  | 'AWAITING_RISK_ANALYSIS';
-
-export interface IPaymentStatusResponse {
-  status: PaymentStatusType;
-}
-
-export interface IPaymentBillingInfoResponse {
-  pix?: {
-    encodedImage: string;
-    payload: string;
-    expirationDate: string;
-    description?: string | null;
-  } | null;
-  creditCard?: CreditCardResponse | null;
-  bankSlip?:
-    | (IAsaasPaymentBoletoResponse & {
-        bankSlipUrl?: string;
-        daysAfterDueDateToRegistrationCancellation?: number | null;
-      })
-    | null;
-}

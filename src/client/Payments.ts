@@ -11,7 +11,10 @@ import {
   IAsaasPaymentResponse,
   IListAsaasPaymentsResponse,
   IListPaymentsParams,
+  IPaymentBillingInfoResponse,
+  IPaymentStatusResponse,
 } from '../types/AsaasTypes';
+import { IPayWithCreditCardParams } from '../types/CreditCardTypes';
 import { BaseAPI } from './BaseAPI';
 
 export class PaymentsAPI extends BaseAPI {
@@ -164,6 +167,60 @@ export class PaymentsAPI extends BaseAPI {
       return this.handleError(
         error,
         'Erro ao obter os limites diários de cobrança:',
+      );
+    }
+  }
+
+  async payWithCreditCard(
+    id: string,
+    params: IPayWithCreditCardParams,
+  ): Promise<IAsaasPaymentResponse> {
+    try {
+      const response = await this.apiClient.post(
+        `/payments/${id}/payWithCreditCard`,
+        params,
+      );
+      return response.data;
+    } catch (error) {
+      return this.handleError(
+        error,
+        'Erro ao pagar a cobrança com cartão de crédito:',
+      );
+    }
+  }
+
+  /** Captura uma cobrança criada com `authorizeOnly`. */
+  async captureAuthorizedPayment(id: string): Promise<IAsaasPaymentResponse> {
+    try {
+      const response = await this.apiClient.post(
+        `/payments/${id}/captureAuthorizedPayment`,
+      );
+      return response.data;
+    } catch (error) {
+      return this.handleError(
+        error,
+        'Erro ao capturar a cobrança pré-autorizada:',
+      );
+    }
+  }
+
+  async status(id: string): Promise<IPaymentStatusResponse> {
+    try {
+      const response = await this.apiClient.get(`/payments/${id}/status`);
+      return response.data;
+    } catch (error) {
+      return this.handleError(error, 'Erro ao obter o status da cobrança:');
+    }
+  }
+
+  async billingInfo(id: string): Promise<IPaymentBillingInfoResponse> {
+    try {
+      const response = await this.apiClient.get(`/payments/${id}/billingInfo`);
+      return response.data;
+    } catch (error) {
+      return this.handleError(
+        error,
+        'Erro ao obter as informações de pagamento da cobrança:',
       );
     }
   }
