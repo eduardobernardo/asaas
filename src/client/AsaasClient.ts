@@ -63,7 +63,7 @@ export class AsaasClient {
 
   getUrl(options: AsaasOptions = {}) {
     if (options.sandbox) {
-      return options.sandboxUrl || 'https://sandbox.asaas.com/api/v3';
+      return options.sandboxUrl || 'https://api-sandbox.asaas.com/v3';
     }
     return options.baseUrl || 'https://api.asaas.com/v3';
   }
