@@ -3,10 +3,13 @@
 
 A simple sdk made to abstract most of the Asaas payment gateway api requests.
 
-last update: 06/05/2024
+last update: 30/12/2026 (1.1.1)
 Items updated:
-- Global: Added option to disable automatic error logging (printError)
-- Payments: Added support split array.
+- **Security:** automatic error logging (`printError`) no longer prints the API key or the request body, which could include card number and CVV. If you used previous versions with the default `printError`, review your stored logs.
+- Webhooks: `updateById` now uses `PUT`, as required by the API.
+- Pix: `pixQrCodes.newStatic` now sends the fields at the root of the request body.
+- Accounts: `getById` now requests `/accounts/{id}` and returns the account itself, instead of a list.
+- Webhook events: `PhoneRechargeWebhook` now has the names sent by the API (`MOBILE_PHONE_RECHARGE_*`). The old keys still work, but are deprecated.
 
 
 ## Author
@@ -84,7 +87,7 @@ const asaas = new AsaasClient(process.env.ASAAS_API_KEY, {
 ```
 
 ### Error Logging
-By default, the library automatically logs errors to the console when request failures occur. You can disable this behavior by setting the `printError` option to `false`:
+By default, the library automatically logs errors to the console when request failures occur. Only the message, method, URL, status and the errors returned by the API are logged; the API key and the request body never are. You can disable this behavior by setting the `printError` option to `false`:
 
 ```javascript
 import { AsaasClient } from 'asaas';
@@ -93,6 +96,8 @@ const asaas = new AsaasClient(process.env.ASAAS_API_KEY, {
   printError: false // Disables automatic error logging to the console
 });
 ```
+
+> ⚠️ The error thrown by the SDK is the original `AxiosError`, which still carries the API key and the request body in `error.config`. Do not log the whole object: use `error.response?.data` instead.
 
 ### Customers
 
