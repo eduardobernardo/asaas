@@ -1,7 +1,4 @@
-/**
- * Campos que a API recebe como data e hora. O SDK os tipa como `string`
- * (`YYYY-MM-DD HH:mm:ss`): reduzi-los a uma data perderia o horário.
- */
+/** Campos que a API recebe como data e hora (`YYYY-MM-DD HH:mm:ss`). */
 const DATE_TIME_FIELDS = ['expirationDate'];
 
 /**
@@ -13,18 +10,36 @@ export function formatDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** Troca cada `Date` do corpo da requisição por uma string `YYYY-MM-DD`. */
-export function serializeDates(data: unknown): unknown {
-  if (typeof data !== 'object' || data === null) return data;
-  if (typeof FormData !== 'undefined' && data instanceof FormData) return data;
+function formatDateTime(date: Date): string {
+  return date.toISOString().slice(0, 19).replace('T', ' ');
+}
 
-  return JSON.parse(
-    JSON.stringify(data, function (this: Record<string, unknown>, key, value) {
-      // `value` já passou por Date.toJSON; o original está em `this[key]`.
-      const original = this[key];
-      return original instanceof Date && !DATE_TIME_FIELDS.includes(key)
-        ? formatDate(original)
-        : value;
-    }),
+function shouldPreserve(data: object): boolean {
+  return (
+    ArrayBuffer.isView(data) ||
+    data instanceof ArrayBuffer ||
+    (typeof FormData !== 'undefined' && data instanceof FormData) ||
+    (typeof URLSearchParams !== 'undefined' &&
+      data instanceof URLSearchParams) ||
+    (typeof Blob !== 'undefined' && data instanceof Blob)
+  );
+}
+
+/**
+ * Troca cada `Date` do corpo da requisição por `YYYY-MM-DD`, ou
+ * `YYYY-MM-DD HH:mm:ss` para campos em `DATE_TIME_FIELDS`, tudo em UTC.
+ */
+export function serializeDates(data: unknown): unknown {
+  if (data instanceof Date) return formatDate(data);
+  if (Array.isArray(data)) return data.map(serializeDates);
+  if (!data || typeof data !== 'object' || shouldPreserve(data)) return data;
+
+  return Object.fromEntries(
+    Object.entries(data).map(([key, value]) => [
+      key,
+      value instanceof Date && DATE_TIME_FIELDS.includes(key)
+        ? formatDateTime(value)
+        : serializeDates(value),
+    ]),
   );
 }

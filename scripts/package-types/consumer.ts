@@ -1,4 +1,4 @@
-// Compilado por scripts/check-package.js contra o pacote instalado. Cada
+// Compilado por scripts/check-package.mjs contra o pacote instalado. Cada
 // `@ts-expect-error` falha se o tipo correspondente degradar para `any`.
 import {
   AsaasClient,

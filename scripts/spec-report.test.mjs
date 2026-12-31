@@ -72,7 +72,8 @@ const table = `
   test.each(rows)('%s', async (...row) => {});
 `;
 const enums = [
-  "export enum AWebhook { A_CREATED = 'A_CREATED', OLD = 'A_CREATED', C = 'C_GONE' }",
+  "export enum AWebhook { /* OLD = 'IGNORED' */ A_CREATED = 'A_CREATED', OLD = 'A_CREATED', C = 'C_GONE' }",
+  "export enum PixCreditWebhook { PIX_CREDIT = 'PIX_CREDIT' }",
   "export enum Other { Z = 'Z' }",
 ];
 
@@ -110,19 +111,20 @@ test('computes coverage, divergent verbs and unknown endpoints', () => {
   );
 });
 
-test('finds operations, fields and enum values that changed', () => {
+test('finds added, removed and changed operations and webhook events', () => {
   const after = spec();
   const { Customer } = after.components.schemas;
   Customer.properties.kind.enum = ['Y', 'Z'];
-  Customer.properties.address = {
-    type: 'object',
-    properties: { city: { type: 'string' } },
-  };
-  Customer.required = [];
   delete after.paths['/v3/customers/{id}'].delete;
   after.paths['/v3/splits'] = { get: operation('Splits') };
+  after.paths[
+    '/v3/webhooks'
+  ].post.requestBody.content['application/json'].schema.properties.events = {
+    type: 'array',
+    items: { type: 'string', enum: ['A_CREATED', 'D_CREATED'] },
+  };
 
-  const { added, removed, changed, shared } = diffSpecs(spec(), after);
+  const { added, removed, changed, webhookEvents } = diffSpecs(spec(), after);
   assert.deepEqual(
     added.map(({ name }) => name),
     ['GET /splits'],
@@ -132,15 +134,13 @@ test('finds operations, fields and enum values that changed', () => {
     ['DELETE /customers/{id}'],
   );
   assert.deepEqual(
-    [...changed.keys()],
-    ['POST /customers', 'PUT /customers/{id}'],
+    changed.map(({ name }) => name),
+    ['POST /customers', 'PUT /customers/{id}', 'POST /webhooks'],
   );
-  assert.deepEqual(changed.get('POST /customers'), [
-    'campo novo `body.address` (`object`)',
-    '`body.name`: deixou de ser obrigatório',
-    '`body.kind`: enum + `Z`; enum − `X`',
-  ]);
-  assert.deepEqual(shared, []);
+  assert.deepEqual(webhookEvents, {
+    added: ['D_CREATED'],
+    removed: ['B_CREATED'],
+  });
 });
 
 test('renaming a schema or a path parameter is not a change', () => {
@@ -150,26 +150,14 @@ test('renaming a schema or a path parameter is not a change', () => {
       .replaceAll('"Customer"', '"Renamed"')
       .replaceAll('{id}', '{customerId}'),
   );
-  const { added, removed, changed } = diffSpecs(spec(), after);
-  assert.deepEqual([added.length, removed.length, changed.size], [0, 0, 0]);
+  const { added, removed, changed, webhookEvents } = diffSpecs(spec(), after);
+  assert.deepEqual(
+    [added.length, removed.length, changed.length, webhookEvents],
+    [0, 0, 0, { added: [], removed: [] }],
+  );
 });
 
-test('lists once a change shared by many operations', () => {
-  const build = (type) => ({
-    paths: Object.fromEntries(
-      ['a', 'b', 'c', 'd'].map((name) => [
-        `/v3/${name}`,
-        { get: operation('T', { responses: { 400: json({ type }) } }) },
-      ]),
-    ),
-  });
-  const { changed, shared } = diffSpecs(build('string'), build('integer'));
-  assert.equal(changed.size, 0);
-  assert.equal(shared.length, 1);
-  assert.equal(shared[0].names.length, 4);
-});
-
-test('reads webhook enums without duplicated values', () => {
+test('reads webhook enums without duplicates and ignores PixCreditWebhook', () => {
   assert.deepEqual([...readWebhookEnums(enums)], ['A_CREATED', 'C_GONE']);
 });
 
@@ -202,10 +190,19 @@ test('handles the first version and an unchanged one', () => {
   assert.match(buildReport({ ...input, before: spec() }), /Sem mudança em/);
 });
 
-test('truncates at a line break', () => {
+test('truncates at a line break and handles edge lengths', () => {
   const long = 'line of text\n'.repeat(100);
   const result = truncate(long, 500);
   assert.ok(result.length <= 500);
   assert.match(result, /^(line of text\n)+\n?\n?_Relatório cortado/);
   assert.equal(truncate('short', 500), 'short');
+
+  const noNewline = 'a'.repeat(500);
+  const cutNoNewline = truncate(noNewline, 200);
+  assert.ok(cutNoNewline.length <= 200);
+  assert.match(cutNoNewline, /^a+\n\n_Relatório cortado/);
+
+  const tiny = truncate(long, 20);
+  assert.ok(tiny.length <= 20);
+  assert.equal(tiny, '_Relatório cortado p');
 });

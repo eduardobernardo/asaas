@@ -7,14 +7,11 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import ts from 'typescript';
 import { operationsOf, readSpec, SPEC_PATH } from './spec-sync.mjs';
 
 const REQUESTS_TABLE = 'src/tests/requests.test.ts';
 const ENUMS_DIR = 'src/enums';
 const HTTP_VERBS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
-/** A change repeated in more operations than this is listed only once. */
-const SHARED_CHANGE_THRESHOLD = 3;
 
 // --------------------------------------------------------------- markdown
 
@@ -47,218 +44,119 @@ function uniqueOperations(spec) {
   return unique;
 }
 
+const getRef = (spec, ref) =>
+  ref
+    .slice(2)
+    .split('/')
+    .reduce((parent, key) => parent?.[key], spec);
+
+function followRef(spec, node) {
+  const seen = new Set();
+  while (node?.$ref?.startsWith('#/') && !seen.has(node.$ref)) {
+    seen.add(node.$ref);
+    node = getRef(spec, node.$ref);
+  }
+  return node;
+}
+
+/** Expands local $refs with cycle protection so schema renames produce no diff. */
+function dereference(spec, node, seen = new Set()) {
+  if (Array.isArray(node)) {
+    return node.map((item) => dereference(spec, item, seen));
+  }
+  if (!node || typeof node !== 'object') return node;
+  if (typeof node.$ref === 'string' && node.$ref.startsWith('#/')) {
+    if (seen.has(node.$ref)) return { $cycle: true };
+    const target = getRef(spec, node.$ref);
+    if (target === undefined) return node;
+    const next = new Set(seen);
+    next.add(node.$ref);
+    return dereference(spec, target, next);
+  }
+  return Object.fromEntries(
+    Object.entries(node).map(([key, value]) => [
+      key,
+      dereference(spec, value, seen),
+    ]),
+  );
+}
+
 // ------------------------------------------------------------------- diff
 
-function resolveRef(spec, node) {
-  const seen = new Set();
-  while (node?.$ref && !seen.has(node.$ref)) {
-    seen.add(node.$ref);
-    node = node.$ref
-      .slice(2)
-      .split('/')
-      .reduce((parent, key) => parent?.[key], spec);
-  }
-  return node ?? {};
-}
-
-/** Every parameter and body field of an operation: Map(location → field). */
-export function flattenOperation(spec, operation) {
-  const fields = new Map();
-
-  const visit = (location, node, required, ancestors) => {
-    const isCycle = node?.$ref && ancestors.includes(node.$ref);
-    const schema = resolveRef(spec, node);
-    const parents = node?.$ref ? [...ancestors, node.$ref] : ancestors;
-    const current = fields.get(location);
-    fields.set(location, {
-      type:
-        schema.type ?? current?.type ?? (schema.properties ? 'object' : '?'),
-      format: schema.format ?? current?.format,
-      required: Boolean(required),
-      nullable: Boolean(schema.nullable),
-      deprecated: Boolean(schema.deprecated),
-      // Asaas repeats the enum of the items on the array itself.
-      enum:
-        schema.type === 'array' && schema.items
-          ? undefined
-          : schema.enum ?? current?.enum,
-      limits: ['minimum', 'maximum', 'minLength', 'maxLength', 'pattern']
-        .filter((key) => schema[key] !== undefined)
-        .map((key) => `${key}=${schema[key]}`)
-        .join(', '),
-    });
-    if (isCycle) return;
-
-    for (const part of schema.allOf ?? []) {
-      visit(location, part, required, parents);
-    }
-    for (const key of ['oneOf', 'anyOf']) {
-      schema[key]?.forEach((option, index) =>
-        visit(`${location}<${key} ${index + 1}>`, option, false, parents),
-      );
-    }
-    for (const [name, property] of Object.entries(schema.properties ?? {})) {
-      visit(
-        `${location}.${name}`,
-        property,
-        schema.required?.includes(name),
-        parents,
-      );
-    }
-    if (schema.items) visit(`${location}[]`, schema.items, false, parents);
-    if (typeof schema.additionalProperties === 'object') {
-      visit(`${location}.*`, schema.additionalProperties, false, parents);
-    }
-  };
-
-  for (const node of operation.parameters ?? []) {
-    const parameter = resolveRef(spec, node);
-    visit(
-      `${parameter.in}.${parameter.name}`,
-      parameter.schema,
-      parameter.required,
-      [],
-    );
-  }
-  const visitContent = (location, node) => {
-    const content = Object.entries(resolveRef(spec, node).content ?? {});
-    for (const [type, { schema }] of content) {
-      const suffix = type === 'application/json' ? '' : ` (${type})`;
-      visit(`${location}${suffix}`, schema, false, []);
-    }
-  };
-  if (operation.requestBody) visitContent('body', operation.requestBody);
-  for (const [status, response] of Object.entries(operation.responses ?? {})) {
-    visitContent(`resposta ${status}`, response);
-  }
-  return fields;
-}
-
-const describeField = ({ type, format, required, enum: values }) =>
-  [
-    format ? `${type}/${format}` : type,
-    required && 'obrigatório',
-    values && `enum: ${values.join(', ')}`,
-  ]
-    .filter(Boolean)
-    .join('; ');
-
-function diffFields(before, after) {
-  const changes = [];
-  // With a whole object added or removed, its children say nothing new.
-  const isInside = (location, parents) =>
-    parents.some(
-      (parent) =>
-        location.startsWith(parent) &&
-        /^[.[<]/.test(location.slice(parent.length)),
-    );
-
-  const added = [];
-  for (const [location, field] of after) {
-    if (before.has(location) || isInside(location, added)) continue;
-    added.push(location);
-    changes.push(
-      `campo novo ${code(location)} (${code(describeField(field))})`,
-    );
-  }
-  const removed = [];
-  for (const location of before.keys()) {
-    if (after.has(location) || isInside(location, removed)) continue;
-    removed.push(location);
-    changes.push(`campo removido ${code(location)}`);
-  }
-
-  for (const [location, old] of before) {
-    const now = after.get(location);
-    if (!now) continue;
-    const details = [];
-    const compare = (label, a, b) => {
-      if (a !== b)
-        details.push(`${label} ${code(a || '-')} → ${code(b || '-')}`);
-    };
-    compare('tipo', old.type, now.type);
-    compare('formato', old.format, now.format);
-    compare('limites', old.limits, now.limits);
-    const flag = (key, on, off) => {
-      if (old[key] !== now[key]) details.push(now[key] ? on : off);
-    };
-    flag('required', 'passou a obrigatório', 'deixou de ser obrigatório');
-    flag('nullable', 'passou a aceitar null', 'deixou de aceitar null');
-    flag('deprecated', 'foi depreciado', 'deixou de ser depreciado');
-    if (old.enum && !now.enum) details.push('deixou de ter enum');
-    else {
-      const values = (now.enum ?? []).filter((v) => !old.enum?.includes(v));
-      const gone = (old.enum ?? []).filter((v) => !now.enum.includes(v));
-      if (values.length) details.push(`enum + ${values.map(code).join(', ')}`);
-      if (gone.length) details.push(`enum − ${gone.map(code).join(', ')}`);
-    }
-    if (details.length)
-      changes.push(`${code(location)}: ${details.join('; ')}`);
-  }
-  return changes;
-}
-
-/** Raw paths are compared here: a trailing-slash variant has its own body. */
+/** Compares operations by normalized dereferenced definition and webhook events. */
 export function diffSpecs(before, after) {
   const index = (spec) =>
     new Map(
       [...operationsOf(spec)].map(({ path, method, operation }) => [
         `${method} ${path.replace(/\{[^}]*\}/g, '{}')}`,
-        {
-          name: `${method.toUpperCase()} ${stripPrefix(path)}`,
-          operation,
-        },
+        { name: `${method.toUpperCase()} ${stripPrefix(path)}`, operation },
       ]),
     );
   const old = index(before);
   const now = index(after);
+  const added = [];
+  const removed = [];
+  const changed = [];
 
-  const added = [...now].filter(([key]) => !old.has(key)).map(([, op]) => op);
-  const removed = [...old].filter(([key]) => !now.has(key)).map(([, op]) => op);
-
-  const operationsByChange = new Map();
-  for (const [key, { name, operation }] of now) {
-    const previous = old.get(key)?.operation;
-    if (!previous) continue;
-    const changes = diffFields(
-      flattenOperation(before, previous),
-      flattenOperation(after, operation),
-    );
-    if (Boolean(previous.deprecated) !== Boolean(operation.deprecated)) {
-      changes.unshift(
-        operation.deprecated
-          ? 'operação depreciada'
-          : 'operação deixou de ser depreciada',
-      );
-    }
-    for (const change of changes) {
-      const names = operationsByChange.get(change) ?? [];
-      operationsByChange.set(change, [...names, name]);
+  for (const [key, entry] of old) {
+    if (!now.has(key)) removed.push(entry);
+  }
+  for (const [key, entry] of now) {
+    const prev = old.get(key);
+    if (!prev) {
+      added.push(entry);
+    } else if (
+      JSON.stringify(dereference(before, prev.operation)) !==
+      JSON.stringify(dereference(after, entry.operation))
+    ) {
+      changed.push(entry);
     }
   }
 
-  const changed = new Map();
-  const shared = [];
-  for (const [change, names] of operationsByChange) {
-    if (names.length > SHARED_CHANGE_THRESHOLD) {
-      shared.push({ change, names });
-      continue;
-    }
-    for (const name of names) {
-      changed.set(name, [...(changed.get(name) ?? []), change]);
-    }
-  }
-  return { added, removed, changed, shared };
+  const prevEvents = documentedEvents(before);
+  const nextEvents = documentedEvents(after);
+  const webhookEvents =
+    prevEvents && nextEvents
+      ? {
+          added: nextEvents.filter((event) => !prevEvents.includes(event)),
+          removed: prevEvents.filter((event) => !nextEvents.includes(event)),
+        }
+      : null;
+
+  return { added, removed, changed, webhookEvents };
 }
 
 // --------------------------------------------------------------- coverage
 
-const parseSource = (name, source) =>
-  ts.createSourceFile(name, source, ts.ScriptTarget.Latest, true);
+const parseString = (token) =>
+  token?.match(/^(['"])((?:\\.|(?!\1)[^\\])*)\1$/)?.[2] ?? null;
 
-function visitNodes(node, visitor) {
-  visitor(node);
-  ts.forEachChild(node, (child) => visitNodes(child, visitor));
+function splitTuple(source, start) {
+  const parts = [];
+  let depth = 0;
+  let from = start;
+  let quote = null;
+  for (let i = start; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (ch === '\\') i++;
+      else if (ch === quote) quote = null;
+    } else if (ch === "'" || ch === '"') {
+      quote = ch;
+    } else if ('({['.includes(ch)) {
+      depth++;
+    } else if (')}]'.includes(ch)) {
+      if (depth === 0) {
+        parts.push(source.slice(from, i).trim());
+        return parts;
+      }
+      depth--;
+    } else if (ch === ',' && depth === 0) {
+      parts.push(source.slice(from, i).trim());
+      from = i + 1;
+    }
+  }
+  return null;
 }
 
 /**
@@ -268,31 +166,27 @@ function visitNodes(node, visitor) {
 export function readRequestsTable(source) {
   const rows = [];
   const unreadable = [];
-  visitNodes(parseSource('requests.ts', source), (node) => {
-    if (!ts.isArrayLiteralExpression(node)) return;
-    const [name, call, verb, url] = node.elements;
-    if (!name || !call) return;
-    const isFunction =
-      ts.isArrowFunction(call) || ts.isFunctionExpression(call);
-    if (!ts.isStringLiteralLike(name) || !isFunction) return;
-    if (
-      !verb ||
-      !url ||
-      !ts.isStringLiteralLike(verb) ||
-      !ts.isStringLiteralLike(url) ||
-      !HTTP_VERBS.has(verb.text)
-    ) {
-      unreadable.push(name.text);
-      return;
+  const startRe = /\[\s*(?=['"])/g;
+  let match;
+  while ((match = startRe.exec(source))) {
+    const parts = splitTuple(source, match.index + 1);
+    if (!parts || parts.length < 2) continue;
+    const name = parseString(parts[0]);
+    const call = parts[1];
+    if (!name || !/^(?:\([^)]*\)\s*=>|function\b)/.test(call)) continue;
+    const verb = parseString(parts[2]);
+    const url = parseString(parts[3]);
+    if (!verb || !url || !HTTP_VERBS.has(verb)) {
+      unreadable.push(name);
+      continue;
     }
-    const literals = new Set();
-    visitNodes(call, (child) => {
-      if (ts.isStringLiteralLike(child) || ts.isNumericLiteral(child)) {
-        literals.add(child.text);
-      }
-    });
-    rows.push({ name: name.text, verb: verb.text, url: url.text, literals });
-  });
+    const literals = new Set(
+      [...call.matchAll(/(['"])([^'"]*)\1|\b(\d+)\b/g)].map(
+        (m) => m[2] ?? m[3],
+      ),
+    );
+    rows.push({ name, verb, url, literals });
+  }
   return { rows, unreadable };
 }
 
@@ -324,9 +218,13 @@ function findRoute(routes, { url, literals }) {
 
 export function computeCoverage(spec, rows) {
   const operations = [...uniqueOperations(spec).values()];
-  const byRoute = Map.groupBy(operations, ({ key }) =>
-    key.slice(key.indexOf(' ') + 1),
-  );
+  const byRoute = new Map();
+  for (const op of operations) {
+    const route = op.key.slice(op.key.indexOf(' ') + 1);
+    let list = byRoute.get(route);
+    if (!list) byRoute.set(route, (list = []));
+    list.push(op);
+  }
   const covered = new Set();
   const divergent = [];
   const undocumented = [];
@@ -378,28 +276,32 @@ export function computeCoverage(spec, rows) {
 
 // --------------------------------------------------------------- webhooks
 
-/** Values of the enums named *Webhook. */
+/** Values of the *Webhook enums configurable through POST /v3/webhooks. */
 export function readWebhookEnums(sources) {
   const events = new Set();
   for (const source of sources) {
-    visitNodes(parseSource('enum.ts', source), (node) => {
-      if (!ts.isEnumDeclaration(node) || !/Webhook/.test(node.name.text))
-        return;
-      for (const { initializer } of node.members) {
-        if (initializer && ts.isStringLiteralLike(initializer)) {
-          events.add(initializer.text);
-        }
+    for (const match of source.matchAll(
+      /export\s+enum\s+(\w*Webhook\w*)\s*\{([^}]*)\}/g,
+    )) {
+      // Enabled only in the Asaas dashboard, not accepted by POST /v3/webhooks.
+      if (match[1] === 'PixCreditWebhook') continue;
+      const body = match[2].replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+      for (const value of body.matchAll(/=\s*(['"])([^'"]+)\1/g)) {
+        events.add(value[2]);
       }
-    });
+    }
   }
   return events;
 }
 
 /** Events accepted when creating a webhook, or null if no longer found. */
 export function documentedEvents(spec) {
-  const create = spec.paths['/v3/webhooks']?.post;
+  const create = spec?.paths?.['/v3/webhooks']?.post;
   if (!create) return null;
-  return flattenOperation(spec, create).get('body.events[]')?.enum ?? null;
+  const body = followRef(spec, create.requestBody);
+  const schema = followRef(spec, body?.content?.['application/json']?.schema);
+  const events = followRef(spec, schema?.properties?.events);
+  return events?.items?.enum ?? events?.enum ?? null;
 }
 
 // ----------------------------------------------------------------- report
@@ -408,7 +310,7 @@ const list = (items) => items.map((item) => `- ${item}`).join('\n');
 
 function renderChanges(before, after) {
   if (!before) return ['Primeira versão da spec: não há com o que comparar.'];
-  const { added, removed, changed, shared } = diffSpecs(before, after);
+  const { added, removed, changed, webhookEvents } = diffSpecs(before, after);
   const operation = ({ name, operation: { tags, summary } }) =>
     `${code(name)} ${text(tags?.[0] ?? '')}: ${text(summary ?? '')}`;
 
@@ -425,26 +327,23 @@ function renderChanges(before, after) {
       list(removed.map(operation)),
     );
   }
-  if (shared.length) {
+  if (changed.length) {
     sections.push(
-      `### Alterações comuns a várias operações (${shared.length})`,
-      list(
-        shared.map(
-          ({ change, names }) =>
-            `${change}, em ${names.length} operações, como ${code(names[0])}`,
-        ),
-      ),
+      `### Operações alteradas (${changed.length})`,
+      list(changed.map(operation)),
     );
   }
-  if (changed.size) {
-    sections.push(`### Operações alteradas (${changed.size})`);
-    for (const [name, changes] of changed) {
-      sections.push(`**${code(name)}**`, list(changes));
+  if (webhookEvents?.added.length || webhookEvents?.removed.length) {
+    const lines = [];
+    if (webhookEvents.added.length) {
+      lines.push(`Adicionados: ${webhookEvents.added.map(code).join(', ')}`);
     }
+    if (webhookEvents.removed.length) {
+      lines.push(`Removidos: ${webhookEvents.removed.map(code).join(', ')}`);
+    }
+    sections.push('### Eventos de webhook alterados', list(lines));
   }
-  return sections.length
-    ? sections
-    : ['Sem mudança em operações, campos ou enums (só textos ou metadados).'];
+  return sections.length ? sections : ['Sem mudança em operações ou eventos.'];
 }
 
 function renderCoverage(coverage, unreadable) {
@@ -522,25 +421,10 @@ export function buildReport({ before, after, requestsSource, enumSources }) {
   const { rows, unreadable } = readRequestsTable(requestsSource);
   if (rows.length === 0) throw new Error('No row found in the requests table');
 
-  const conflicts = Object.entries(after['x-schema-conflicts'] ?? {});
   return `${[
     '# Spec da API do Asaas',
     '## Mudanças desde a versão commitada',
     ...renderChanges(before, after),
-    ...(conflicts.length
-      ? [
-          `## Schemas em conflito (${conflicts.length})`,
-          'Páginas diferentes definem o mesmo nome com estruturas diferentes. ' +
-            'A spec usa a primeira; as demais estão em `x-schema-conflicts`.',
-          list(
-            conflicts.map(
-              ([name, variants]) =>
-                `${code(name)}: ` +
-                variants.map(({ pages }) => code(pages[0])).join(' × '),
-            ),
-          ),
-        ]
-      : []),
     ...renderCoverage(computeCoverage(after, rows), unreadable),
     ...renderWebhooks(documentedEvents(after), readWebhookEnums(enumSources)),
   ].join('\n\n')}\n`;
@@ -552,8 +436,11 @@ export function truncate(markdown, maxLength) {
   const note =
     '\n\n_Relatório cortado por tamanho. Completo: `pnpm spec:report`, ou o ' +
     'resumo da execução do workflow._\n';
-  const cut = markdown.slice(0, maxLength - note.length);
-  return cut.slice(0, cut.lastIndexOf('\n')) + note;
+  if (maxLength <= note.length) return note.trimStart().slice(0, maxLength);
+  const limit = maxLength - note.length;
+  const cut = markdown.slice(0, limit);
+  const nl = cut.lastIndexOf('\n');
+  return (nl >= 0 ? cut.slice(0, nl) : cut) + note;
 }
 
 function readCommittedSpec(ref) {
@@ -574,6 +461,7 @@ if (
       'base-ref': { type: 'string', default: 'HEAD' },
       output: { type: 'string' },
       'max-length': { type: 'string' },
+      'truncated-output': { type: 'string' },
     },
   });
   try {
@@ -590,7 +478,13 @@ if (
         enumFiles.map((file) => readFile(join(ENUMS_DIR, file), 'utf8')),
       ),
     });
-    const output = truncate(report, Number(values['max-length'] ?? Infinity));
+    const maxLength = Number(values['max-length'] ?? Infinity);
+    if (values['truncated-output']) {
+      await writeFile(values['truncated-output'], truncate(report, maxLength));
+    }
+    const output = values['truncated-output']
+      ? report
+      : truncate(report, maxLength);
     if (values.output) await writeFile(values.output, output);
     else process.stdout.write(output);
   } catch (error) {

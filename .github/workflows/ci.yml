@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  typecheck:
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,17 +24,27 @@ jobs:
       - run: pnpm exec tsc --noEmit
       - name: Check that the generated types match the spec
         run: pnpm types:check
-
-  lint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
       # Not `pnpm lint`, which runs with --fix.
       - run: pnpm exec eslint --ext .ts --ext .tsx ./src
+      - run: pnpm build
+      - name: Load the built package
+        run: node -e "new (require('./dist').AsaasClient)('key')"
+      - name: Compile a consumer against the packed package
+        run: node scripts/check-package.mjs --skip-build
+      - name: Pack for the minimum Node.js version
+        run: npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+      # The dev tools need a newer Node.js, so only the package runs here.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '18'
+          package-manager-cache: false
+      - name: Run the package on the minimum Node.js version
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npm init --yes
+          npm install --ignore-scripts "$RUNNER_TEMP"/asaas-*.tgz
+          node "$GITHUB_WORKSPACE/scripts/package-smoke.mjs"
 
   test:
     name: test (Node ${{ matrix.node }})
@@ -54,31 +64,3 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: pnpm test
       - run: pnpm test:scripts
-
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm build
-      - name: Load the built package
-        run: node -e "new (require('./dist').AsaasClient)('key')"
-      - name: Compile and run a consumer against the packed package
-        run: pnpm test:package
-      - name: Pack for the minimum Node.js version
-        run: npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
-      # The dev tools need a newer Node.js, so only the package runs here.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '18'
-          package-manager-cache: false
-      - name: Run the package on the minimum Node.js version
-        run: |
-          mkdir "$RUNNER_TEMP/consumer"
-          cd "$RUNNER_TEMP/consumer"
-          npm init --yes
-          npm install --ignore-scripts "$RUNNER_TEMP"/asaas-*.tgz
-          node "$GITHUB_WORKSPACE/scripts/package-smoke.mjs"

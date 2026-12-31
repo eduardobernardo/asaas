@@ -2,6 +2,7 @@ import { createServer, Server } from 'http';
 import { AddressInfo } from 'net';
 import { inspect } from 'util';
 import { AsaasClient, AsaasError, AsaasOptions } from '../index';
+import { serializeDates } from '../utils/serialize-dates';
 
 // Servidor HTTP real no lugar de um mock do axios: o que se verifica aqui é o
 // que de fato sai pela rede (verbo, URL e corpo).
@@ -35,16 +36,21 @@ beforeAll((done) => {
     const chunks: Buffer[] = [];
     req.on('data', (chunk) => chunks.push(chunk));
     req.on('end', async () => {
-      received = {
-        method: req.method,
-        url: req.url,
-        body: await parseBody(
-          Buffer.concat(chunks),
-          req.headers['content-type'],
-        ),
-      };
-      res.writeHead(reply.status, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(reply.body));
+      try {
+        received = {
+          method: req.method,
+          url: req.url,
+          body: await parseBody(
+            Buffer.concat(chunks),
+            req.headers['content-type'],
+          ),
+        };
+        res.writeHead(reply.status, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(reply.body));
+      } catch {
+        res.writeHead(500);
+        res.end();
+      }
     });
   });
   server.listen(0, '127.0.0.1', () => {
@@ -1446,7 +1452,7 @@ describe('HTTP requests', () => {
   test('covers every public client method', () => {
     const client = createClient();
     const methods = Object.entries(client)
-      .filter(([, api]) => typeof api === 'object')
+      .filter(([, api]) => api !== null && typeof api === 'object')
       .flatMap(([name, api]) =>
         Object.getOwnPropertyNames(Object.getPrototypeOf(api))
           .filter((method) => method !== 'constructor')
@@ -1492,9 +1498,17 @@ describe('dates in the request body', () => {
     await createClient().pixQrCodes.newStatic(params);
 
     expect(received.body).toMatchObject({
-      expirationDate: '2027-01-01T14:20:50.000Z',
+      expirationDate: '2027-01-01 14:20:50',
     });
     expect(params.expirationDate).toBe(expirationDate);
+  });
+
+  test('leaves Buffer and URLSearchParams untouched', () => {
+    const buffer = Buffer.from('binary');
+    const params = new URLSearchParams({ dueDate: '2027-01-01' });
+
+    expect(serializeDates(buffer)).toBe(buffer);
+    expect(serializeDates(params)).toBe(params);
   });
 
   test('rejects an invalid Date', async () => {
