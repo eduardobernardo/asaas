@@ -68,7 +68,7 @@ export class CustomersAPI extends BaseAPI {
   ): AsaasList<IListNotificationsResponse> {
     return this.requestList(
       'Erro ao obter as notificações do cliente:',
-      apiPath`/customers/${id}/notifications`,
+      () => apiPath`/customers/${id}/notifications`,
       params,
     );
   }

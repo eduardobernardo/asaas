@@ -218,7 +218,7 @@ export class PaymentsAPI extends BaseAPI {
   ): AsaasList<IListPaymentRefundsResponse> {
     return this.requestList(
       'Erro ao obter os estornos da cobrança:',
-      apiPath`/payments/${id}/refunds`,
+      () => apiPath`/payments/${id}/refunds`,
       params,
     );
   }
@@ -239,7 +239,7 @@ export class PaymentsAPI extends BaseAPI {
   ): AsaasList<IListContractualEffectRestrictionsResponse> {
     return this.requestList(
       'Erro ao obter os efeitos de contrato da cobrança:',
-      apiPath`/payments/${id}/contractualEffectRestrictions`,
+      () => apiPath`/payments/${id}/contractualEffectRestrictions`,
       params,
     );
   }
@@ -250,7 +250,7 @@ export class PaymentsAPI extends BaseAPI {
   ): AsaasList<IListPaymentDocumentsResponse> {
     return this.requestList(
       'Erro ao obter os documentos da cobrança:',
-      apiPath`/payments/${id}/documents`,
+      () => apiPath`/payments/${id}/documents`,
       params,
     );
   }

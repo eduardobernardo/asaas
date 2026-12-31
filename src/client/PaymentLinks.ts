@@ -90,7 +90,7 @@ export class PaymentLinksAPI extends BaseAPI {
   listImages(id: string): AsaasList<IListPaymentLinkImagesResponse> {
     return this.requestList(
       'Erro ao obter as imagens do link de pagamentos:',
-      apiPath`/paymentLinks/${id}/images`,
+      () => apiPath`/paymentLinks/${id}/images`,
     );
   }
 

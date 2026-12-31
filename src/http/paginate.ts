@@ -11,12 +11,27 @@ const DEFAULT_LIMIT = 10;
 export type AsaasList<TPage extends IAsaasPagination<unknown>> =
   Promise<TPage> & AsyncIterable<TPage['data'][number]>;
 
+export function rejectedList<TPage extends IAsaasPagination<unknown>>(
+  error: unknown,
+): AsaasList<TPage> {
+  const rejected = Promise.reject<TPage>(error);
+  rejected.catch(() => undefined);
+  async function* iterate(): AsyncGenerator<unknown> {
+    yield* (await rejected).data;
+  }
+  return Object.assign(rejected, {
+    [Symbol.asyncIterator]: iterate,
+  }) as AsaasList<TPage>;
+}
+
 export function paginate<TPage extends IAsaasPagination<unknown>>(
   path: string,
   query: { offset?: number; limit?: number },
   fetchPage: (query: object) => Promise<TPage>,
 ): AsaasList<TPage> {
   const firstPage = fetchPage(query);
+  // Evita UnhandledPromiseRejection se o chamador guardar a lista antes de ler.
+  firstPage.catch(() => undefined);
 
   async function* iterate(): AsyncGenerator<unknown> {
     let offset = query.offset ?? 0;

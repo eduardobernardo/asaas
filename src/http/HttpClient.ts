@@ -67,8 +67,10 @@ export class HttpClient {
         return await this.send<T>(method, path, url, init, options);
       } catch (error) {
         const canRetry = method === 'GET' && attempt < this.maxRetries;
-        const delay = canRetry ? retryDelay(error, attempt) : null;
-        if (delay === null || delay > this.maxRetryDelay) throw error;
+        const delay = canRetry
+          ? retryDelay(error, attempt, this.maxRetryDelay)
+          : null;
+        if (delay === null) throw error;
         await sleep(delay);
       }
     }
@@ -180,19 +182,25 @@ function readErrors(data: unknown): IAsaasErrorItem[] {
   if (!Array.isArray(errors)) return [];
   const text = (value: unknown) =>
     typeof value === 'string' ? value : undefined;
-  return errors.map((item) => ({
-    code: text(item?.code),
-    description: text(item?.description),
-  }));
+  return errors.flatMap((item) => {
+    if (item === null || typeof item !== 'object') return [];
+    const record = item as { code?: unknown; description?: unknown };
+    const code = text(record.code);
+    const description = text(record.description);
+    return code !== undefined || description !== undefined
+      ? [{ code, description }]
+      : [];
+  });
 }
 
-/** `RateLimit-Reset` vem no 429; `Retry-After`, no bloqueio com 403. */
+/** `RateLimit-Reset` ou `Retry-After` no 429; `Retry-After` no bloqueio com 403. */
 function readRetryAfter({ status, headers }: Response): number | undefined {
-  const names: Record<number, string> = {
-    403: 'retry-after',
-    429: 'ratelimit-reset',
-  };
-  const value = names[status] && headers.get(names[status]);
+  let value: string | null = null;
+  if (status === 429) {
+    value = headers.get('ratelimit-reset') ?? headers.get('retry-after');
+  } else if (status === 403) {
+    value = headers.get('retry-after');
+  }
   const seconds = value ? Number(value) : NaN;
   return Number.isFinite(seconds) && seconds >= 0 ? seconds : undefined;
 }
@@ -217,7 +225,11 @@ function describeFailure(error: unknown) {
 }
 
 /** Milissegundos até a próxima tentativa, ou `null` se não vale repetir. */
-function retryDelay(error: unknown, attempt: number): number | null {
+function retryDelay(
+  error: unknown,
+  attempt: number,
+  maxRetryDelay: number,
+): number | null {
   if (!(error instanceof AsaasError)) return null;
   const isRateLimit = error.status === 429;
   if (!isRateLimit && error.status !== undefined) return null;
@@ -225,6 +237,8 @@ function retryDelay(error: unknown, attempt: number): number | null {
     isRateLimit && error.retryAfter !== undefined
       ? error.retryAfter * 1000
       : MIN_RETRY_DELAY * 2 ** attempt;
+  const wait = Math.max(base, MIN_RETRY_DELAY);
+  if (wait > maxRetryDelay) return null;
   // A variação evita que chamadas paralelas voltem todas juntas.
-  return Math.max(base, MIN_RETRY_DELAY) + Math.random() * 250;
+  return Math.min(wait + Math.random() * 250, maxRetryDelay);
 }

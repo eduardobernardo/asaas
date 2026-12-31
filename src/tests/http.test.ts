@@ -49,6 +49,37 @@ describe('retries', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
+  test('caps jitter at maxRetryDelay instead of aborting the retry', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0.99);
+    const { client, fetch } = setup();
+    fetch
+      .mockResolvedValueOnce(rateLimited({ 'RateLimit-Reset': '60' }))
+      .mockResolvedValueOnce(json({ balance: 1 }));
+
+    const balance = client.finance.balance();
+    await jest.advanceTimersByTimeAsync(59_999);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await jest.advanceTimersByTimeAsync(1);
+
+    await expect(balance).resolves.toEqual({ balance: 1 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  test('falls back to Retry-After on a 429 without RateLimit-Reset', async () => {
+    const { client, fetch } = setup();
+    fetch
+      .mockResolvedValueOnce(rateLimited({ 'Retry-After': '5' }))
+      .mockResolvedValueOnce(json({ balance: 1 }));
+
+    const balance = client.finance.balance();
+    await jest.advanceTimersByTimeAsync(4_999);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await jest.advanceTimersByTimeAsync(1);
+
+    await expect(balance).resolves.toEqual({ balance: 1 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   test.each([
     ['a 429 without headers', () => Promise.resolve(rateLimited())],
     [
@@ -210,6 +241,20 @@ describe('request', () => {
     await expect(client.finance.balance()).resolves.toEqual({ balance: 2 });
     spy.mockRestore();
   });
+
+  test('drops invalid items from error responses', async () => {
+    const { client, fetch } = setup();
+    fetch.mockResolvedValue(
+      json(
+        { errors: [null, 'oops', {}, { code: 'x', description: 'y' }] },
+        { status: 400 },
+      ),
+    );
+
+    await expect(client.finance.balance()).rejects.toMatchObject({
+      errors: [{ code: 'x', description: 'y' }],
+    });
+  });
 });
 
 describe('ids in the URL', () => {
@@ -234,6 +279,23 @@ describe('ids in the URL', () => {
       const { client, fetch } = setup();
 
       await expect(client.payments.delete(id)).rejects.toThrow(TypeError);
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
+
+  test.each(['', '..'])(
+    'rejects %p asynchronously in requestList for await and for-await',
+    async (id) => {
+      const { client, fetch } = setup();
+      const list = client.installments.getPayments(id);
+
+      await expect(list).rejects.toThrow(TypeError);
+      await expect(
+        (async () => {
+          for await (const item of list) return item;
+          return undefined;
+        })(),
+      ).rejects.toThrow(TypeError);
       expect(fetch).not.toHaveBeenCalled();
     },
   );

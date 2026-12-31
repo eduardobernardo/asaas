@@ -93,7 +93,7 @@ export class PaymentDunningsAPI extends BaseAPI {
   ): AsaasList<IListPaymentDunningHistoryResponse> {
     return this.requestList(
       'Erro ao obter o histórico da negativação:',
-      apiPath`/paymentDunnings/${id}/history`,
+      () => apiPath`/paymentDunnings/${id}/history`,
       params,
     );
   }
@@ -104,7 +104,7 @@ export class PaymentDunningsAPI extends BaseAPI {
   ): AsaasList<IListPaymentDunningPartialPaymentsResponse> {
     return this.requestList(
       'Erro ao obter os pagamentos recebidos da negativação:',
-      apiPath`/paymentDunnings/${id}/partialPayments`,
+      () => apiPath`/paymentDunnings/${id}/partialPayments`,
       params,
     );
   }

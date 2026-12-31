@@ -41,7 +41,7 @@ export class PixRecurringAPI extends BaseAPI {
   ): AsaasList<IListPixRecurringItemsResponse> {
     return this.requestList(
       'Erro ao obter os itens da recorrência Pix:',
-      apiPath`/pix/transactions/recurrings/${id}/items`,
+      () => apiPath`/pix/transactions/recurrings/${id}/items`,
       params,
     );
   }

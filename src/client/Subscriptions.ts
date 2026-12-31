@@ -58,7 +58,7 @@ export class SubscriptionsAPI extends BaseAPI {
   ): AsaasList<IListSubscriptionPaymentsResponse> {
     return this.requestList(
       'Erro ao obter as cobranças da assinatura:',
-      apiPath`/subscriptions/${id}/payments`,
+      () => apiPath`/subscriptions/${id}/payments`,
       params,
     );
   }
@@ -115,7 +115,7 @@ export class SubscriptionsAPI extends BaseAPI {
   ): AsaasList<IListInvoicesResponse> {
     return this.requestList(
       'Erro ao obter as notas fiscais da assinatura:',
-      apiPath`/subscriptions/${id}/invoices`,
+      () => apiPath`/subscriptions/${id}/invoices`,
       params,
     );
   }

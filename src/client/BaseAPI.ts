@@ -1,6 +1,6 @@
 import { AsaasError } from '../errors/AsaasError';
 import { HttpClient, HttpMethod, IRequestOptions } from '../http/HttpClient';
-import { AsaasList, paginate } from '../http/paginate';
+import { AsaasList, paginate, rejectedList } from '../http/paginate';
 import { APIOptions, IAsaasPagination } from '../types/AsaasTypes';
 
 export class BaseAPI {
@@ -27,11 +27,17 @@ export class BaseAPI {
 
   protected requestList<TPage extends IAsaasPagination<unknown>>(
     errorMessage: string,
-    path: string,
+    path: string | (() => string),
     query: object = {},
   ): AsaasList<TPage> {
-    return paginate<TPage>(path, query, (pageQuery) =>
-      this.request(errorMessage, 'GET', path, { query: pageQuery }),
+    let resolvedPath: string;
+    try {
+      resolvedPath = typeof path === 'function' ? path() : path;
+    } catch (error) {
+      return rejectedList<TPage>(error);
+    }
+    return paginate<TPage>(resolvedPath, query, (pageQuery) =>
+      this.request(errorMessage, 'GET', resolvedPath, { query: pageQuery }),
     );
   }
 }

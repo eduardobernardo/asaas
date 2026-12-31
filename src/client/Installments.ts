@@ -86,7 +86,7 @@ export class InstallmentsAPI extends BaseAPI {
   ): AsaasList<IListAsaasPaymentsResponse> {
     return this.requestList(
       'Erro ao obter as cobranças do parcelamento:',
-      apiPath`/installments/${id}/payments`,
+      () => apiPath`/installments/${id}/payments`,
       params,
     );
   }
