@@ -1,0 +1,23 @@
+name: Setup
+description: Install Node.js, the pnpm version pinned in package.json and the dependencies
+inputs:
+  node-version:
+    description: Node.js version
+    default: '24'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        package-manager-cache: false
+    # Node.js 25+ no longer bundles corepack, which reads (and verifies the
+    # hash of) "packageManager" in package.json.
+    - name: Install pnpm
+      shell: bash
+      run: |
+        npm install --global corepack@0.37.0
+        corepack enable pnpm
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile --ignore-scripts

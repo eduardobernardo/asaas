@@ -13,7 +13,10 @@
     "build": "npm run clean && tsc -p tsconfig.build.json",
     "prepack": "npm run build",
     "test:package": "node scripts/check-package.js",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "lint": "eslint --ext .ts --ext .tsx ./src --fix",
+    "spec:sync": "node scripts/spec-sync.mjs",
+    "spec:report": "node scripts/spec-report.mjs",
     "prepare": "husky install"
   },
   "keywords": [

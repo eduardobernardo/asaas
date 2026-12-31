@@ -1,0 +1,48 @@
+name: Spec sync
+
+# Requires "Allow GitHub Actions to create and approve pull requests" in
+# Settings > Actions > General.
+#
+# Pull requests created with GITHUB_TOKEN do not trigger other workflows, so CI
+# does not run on them by itself: close and reopen the pull request to run it.
+
+on:
+  schedule:
+    - cron: '17 9 * * 1' # Mondays, 06:17 in Brasília
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: spec-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: node scripts/spec-sync.mjs
+      - name: Report
+        run: |
+          node scripts/spec-report.mjs --output "$GITHUB_STEP_SUMMARY"
+          # GitHub limits a pull request body to 65536 characters.
+          node scripts/spec-report.mjs --max-length 60000 --output "$RUNNER_TEMP/report.md"
+      # The only step that receives the token.
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          ./scripts/spec-pull-request.sh "$RUNNER_TEMP/report.md"
