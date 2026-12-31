@@ -51,20 +51,23 @@ function check() {
     throw new Error(`O pacote contém testes:\n${tests.join('\n')}`);
   }
 
-  fs.copyFileSync(
-    path.join(__dirname, 'package-types', 'consumer.ts'),
-    path.join(temp, 'consumer.ts'),
-  );
-  for (const [module, moduleResolution] of [
-    ['commonjs', 'node10'],
-    ['node16', 'node16'],
+  const consumer = path.join(__dirname, 'package-types', 'consumer.ts');
+  // `.mts` resolve a condição `import` de `exports`; `.cts`, a `require`.
+  for (const extension of ['ts', 'mts', 'cts']) {
+    fs.copyFileSync(consumer, path.join(temp, `consumer.${extension}`));
+  }
+  for (const [file, module, moduleResolution] of [
+    ['consumer.ts', 'commonjs', 'node10'],
+    ['consumer.cts', 'node16', 'node16'],
+    ['consumer.mts', 'node16', 'node16'],
+    ['consumer.ts', 'es2022', 'bundler'],
   ]) {
-    console.log(`tsc --strict --skipLibCheck false (${moduleResolution})`);
+    console.log(`tsc --strict ${file} (${moduleResolution})`);
     run(
       process.execPath,
       [
         tsc,
-        'consumer.ts',
+        file,
         '--noEmit',
         '--strict',
         '--skipLibCheck',
@@ -80,11 +83,23 @@ function check() {
     );
   }
 
+  // Pelo nome do pacote, como o consumidor faz: passa por `exports`.
+  const checkClient = "new AsaasClient('key').payments.list";
   run(
     process.execPath,
-    ['-e', "new (require('asaas').AsaasClient)('key')"],
+    ['-e', `const { AsaasClient } = require('asaas'); ${checkClient}`],
     temp,
   );
+  run(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `import { AsaasClient } from 'asaas'; ${checkClient}`,
+    ],
+    temp,
+  );
+  run(process.execPath, [path.join(__dirname, 'package-smoke.mjs')], temp);
 }
 
 try {
