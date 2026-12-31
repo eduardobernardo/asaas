@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   ICreateMobilePhoneRechargeParams,
@@ -34,7 +35,7 @@ export class MobilePhoneRechargesAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a recarga de celular:',
       'GET',
-      `/mobilePhoneRecharges/${id}`,
+      apiPath`/mobilePhoneRecharges/${id}`,
     );
   }
 
@@ -42,7 +43,7 @@ export class MobilePhoneRechargesAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar a recarga de celular:',
       'POST',
-      `/mobilePhoneRecharges/${id}/cancel`,
+      apiPath`/mobilePhoneRecharges/${id}/cancel`,
     );
   }
 
@@ -51,7 +52,7 @@ export class MobilePhoneRechargesAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a operadora do número:',
       'GET',
-      `/mobilePhoneRecharges/${phoneNumber}/provider`,
+      apiPath`/mobilePhoneRecharges/${phoneNumber}/provider`,
     );
   }
 }

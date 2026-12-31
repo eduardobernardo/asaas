@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   IAsaasDeleteResponse,
@@ -30,7 +31,7 @@ export class InstallmentsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a cobrança:',
       'GET',
-      `/installments/${id}`,
+      apiPath`/installments/${id}`,
     );
   }
 
@@ -42,7 +43,7 @@ export class InstallmentsAPI extends BaseAPI {
     return this.request(
       'Erro ao gerar o carnê do parcelamento:',
       'GET',
-      `/installments/${id}/paymentBook`,
+      apiPath`/installments/${id}/paymentBook`,
       { query: params, responseType: 'bytes' },
     );
   }
@@ -51,7 +52,7 @@ export class InstallmentsAPI extends BaseAPI {
     return this.request(
       'Erro ao deletar o parcelamento:',
       'DELETE',
-      `/installments/${id}`,
+      apiPath`/installments/${id}`,
     );
   }
 
@@ -63,7 +64,7 @@ export class InstallmentsAPI extends BaseAPI {
     return this.request(
       'Erro ao estornar o parcelamento:',
       'POST',
-      `/installments/${id}/refund`,
+      apiPath`/installments/${id}/refund`,
       { body: params },
     );
   }
@@ -85,7 +86,7 @@ export class InstallmentsAPI extends BaseAPI {
   ): AsaasList<IListAsaasPaymentsResponse> {
     return this.requestList(
       'Erro ao obter as cobranças do parcelamento:',
-      `/installments/${id}/payments`,
+      apiPath`/installments/${id}/payments`,
       params,
     );
   }
@@ -97,7 +98,7 @@ export class InstallmentsAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar as cobranças do parcelamento:',
       'DELETE',
-      `/installments/${id}/payments`,
+      apiPath`/installments/${id}/payments`,
     );
   }
 
@@ -108,7 +109,7 @@ export class InstallmentsAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar os splits do parcelamento:',
       'PUT',
-      `/installments/${id}/splits`,
+      apiPath`/installments/${id}/splits`,
       { body: params },
     );
   }

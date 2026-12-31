@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { toFormData } from '../http/form-data';
 import { AsaasList } from '../http/paginate';
 import {
@@ -22,7 +23,7 @@ export class ChargebacksAPI extends BaseAPI {
     return this.request(
       'Erro ao obter o chargeback da cobrança:',
       'GET',
-      `/payments/${paymentId}/chargeback`,
+      apiPath`/payments/${paymentId}/chargeback`,
     );
   }
 
@@ -33,7 +34,7 @@ export class ChargebacksAPI extends BaseAPI {
     return this.request(
       'Erro ao criar a disputa do chargeback:',
       'POST',
-      `/chargebacks/${id}/dispute`,
+      apiPath`/chargebacks/${id}/dispute`,
       { body: toFormData(params) },
     );
   }

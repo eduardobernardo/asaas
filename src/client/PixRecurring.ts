@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import { IListParams } from '../types/AsaasTypes';
 import {
@@ -22,7 +23,7 @@ export class PixRecurringAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a recorrência Pix:',
       'GET',
-      `/pix/transactions/recurrings/${id}`,
+      apiPath`/pix/transactions/recurrings/${id}`,
     );
   }
 
@@ -30,7 +31,7 @@ export class PixRecurringAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar a recorrência Pix:',
       'POST',
-      `/pix/transactions/recurrings/${id}/cancel`,
+      apiPath`/pix/transactions/recurrings/${id}/cancel`,
     );
   }
 
@@ -40,7 +41,7 @@ export class PixRecurringAPI extends BaseAPI {
   ): AsaasList<IListPixRecurringItemsResponse> {
     return this.requestList(
       'Erro ao obter os itens da recorrência Pix:',
-      `/pix/transactions/recurrings/${id}/items`,
+      apiPath`/pix/transactions/recurrings/${id}/items`,
       params,
     );
   }
@@ -49,7 +50,7 @@ export class PixRecurringAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar o item da recorrência Pix:',
       'POST',
-      `/pix/transactions/recurrings/items/${itemId}/cancel`,
+      apiPath`/pix/transactions/recurrings/items/${itemId}/cancel`,
     );
   }
 }

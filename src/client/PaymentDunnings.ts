@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { toFormData } from '../http/form-data';
 import { AsaasList } from '../http/paginate';
 import { IListParams } from '../types/AsaasTypes';
@@ -62,7 +63,7 @@ export class PaymentDunningsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a negativação:',
       'GET',
-      `/paymentDunnings/${id}`,
+      apiPath`/paymentDunnings/${id}`,
     );
   }
 
@@ -70,7 +71,7 @@ export class PaymentDunningsAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar a negativação:',
       'POST',
-      `/paymentDunnings/${id}/cancel`,
+      apiPath`/paymentDunnings/${id}/cancel`,
     );
   }
 
@@ -81,7 +82,7 @@ export class PaymentDunningsAPI extends BaseAPI {
     return this.request(
       'Erro ao reenviar os documentos da negativação:',
       'POST',
-      `/paymentDunnings/${id}/documents`,
+      apiPath`/paymentDunnings/${id}/documents`,
       { body: toFormData(params) },
     );
   }
@@ -92,7 +93,7 @@ export class PaymentDunningsAPI extends BaseAPI {
   ): AsaasList<IListPaymentDunningHistoryResponse> {
     return this.requestList(
       'Erro ao obter o histórico da negativação:',
-      `/paymentDunnings/${id}/history`,
+      apiPath`/paymentDunnings/${id}/history`,
       params,
     );
   }
@@ -103,7 +104,7 @@ export class PaymentDunningsAPI extends BaseAPI {
   ): AsaasList<IListPaymentDunningPartialPaymentsResponse> {
     return this.requestList(
       'Erro ao obter os pagamentos recebidos da negativação:',
-      `/paymentDunnings/${id}/partialPayments`,
+      apiPath`/paymentDunnings/${id}/partialPayments`,
       params,
     );
   }

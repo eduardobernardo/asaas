@@ -212,6 +212,33 @@ describe('request', () => {
   });
 });
 
+describe('ids in the URL', () => {
+  test.each([
+    ['../customers/1', '..%2Fcustomers%2F1'],
+    ['1/refund', '1%2Frefund'],
+    ['1?a=b#c', '1%3Fa%3Db%23c'],
+    ['pay_080225913252', 'pay_080225913252'],
+  ])('%s stays inside its own resource', async (id, encoded) => {
+    const { client, fetch } = setup();
+    fetch.mockResolvedValue(json({ id: 'ok' }));
+
+    await client.payments.delete(id);
+
+    const { pathname, search } = new URL(fetch.mock.calls[0][0]);
+    expect(pathname + search).toBe(`/v3/payments/${encoded}`);
+  });
+
+  test.each(['', '.', '..', undefined as unknown as string])(
+    'rejects %p without calling the API',
+    async (id) => {
+      const { client, fetch } = setup();
+
+      await expect(client.payments.delete(id)).rejects.toThrow(TypeError);
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe('pagination', () => {
   /** Listagem de `total` itens numerados, como a API responderia. */
   const serve = (fetch: Fetch, total: number, extra: object = {}) =>

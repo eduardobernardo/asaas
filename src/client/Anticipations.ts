@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { toFormData } from '../http/form-data';
 import { AsaasList } from '../http/paginate';
 import {
@@ -42,7 +43,7 @@ export class AnticipationsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a antecipação:',
       'GET',
-      `/anticipations/${id}`,
+      apiPath`/anticipations/${id}`,
     );
   }
 
@@ -50,7 +51,7 @@ export class AnticipationsAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar a antecipação:',
       'POST',
-      `/anticipations/${id}/cancel`,
+      apiPath`/anticipations/${id}/cancel`,
     );
   }
 

@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   IBillResponse,
@@ -42,7 +43,7 @@ export class BillAPI extends BaseAPI {
     return this.request(
       'Erro ao obter o pagamento de contas:',
       'GET',
-      `/bill/${id}`,
+      apiPath`/bill/${id}`,
     );
   }
 
@@ -50,7 +51,7 @@ export class BillAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar o pagamento de contas:',
       'POST',
-      `/bill/${id}/cancel`,
+      apiPath`/bill/${id}/cancel`,
     );
   }
 }

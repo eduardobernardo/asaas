@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import {
   INotificationResponse,
   IUpdateNotificationParams,
@@ -15,7 +16,7 @@ export class NotificationsAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar a notificação:',
       'PUT',
-      `/notifications/${id}`,
+      apiPath`/notifications/${id}`,
       { body: params },
     );
   }

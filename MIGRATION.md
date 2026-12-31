@@ -111,6 +111,10 @@ new AsaasClient(key, { printError: true });
 
 There was no limit in 1.x. Change it with `timeout`, in milliseconds; `0` turns it off. After a timeout on a write you cannot know whether the API processed it: look the charge up by `externalReference` before trying again.
 
+### Ids are encoded in the URL
+
+In 1.x an id went into the URL as it was, so `payments.getById('../customers/1')` reached another resource. Ids are now encoded, and an empty one throws a `TypeError` before any request. Nothing changes for ids returned by the API.
+
 ### ⚠️ Queries are retried after a 429 or a network failure
 
 A `GET` is tried up to 2 more times, waiting for `RateLimit-Reset`. Creating, updating and deleting are never retried. If you already have your own retry, turn this one off:

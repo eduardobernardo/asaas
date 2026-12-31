@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import {
   ICheckoutResponse,
   ICreateCheckoutParams,
@@ -15,7 +16,7 @@ export class CheckoutsAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar o checkout:',
       'POST',
-      `/checkouts/${id}/cancel`,
+      apiPath`/checkouts/${id}/cancel`,
     );
   }
 }

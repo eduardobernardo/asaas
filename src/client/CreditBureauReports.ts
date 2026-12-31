@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   ICreateCreditBureauReportParams,
@@ -34,7 +35,7 @@ export class CreditBureauReportsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a consulta Serasa:',
       'GET',
-      `/creditBureauReport/${id}`,
+      apiPath`/creditBureauReport/${id}`,
     );
   }
 }

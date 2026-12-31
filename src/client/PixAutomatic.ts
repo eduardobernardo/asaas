@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   ICreatePixAutomaticAuthorizationParams,
@@ -39,7 +40,7 @@ export class PixAutomaticAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a autorização do Pix Automático:',
       'GET',
-      `/pix/automatic/authorizations/${id}`,
+      apiPath`/pix/automatic/authorizations/${id}`,
     );
   }
 
@@ -49,7 +50,7 @@ export class PixAutomaticAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar a autorização do Pix Automático:',
       'DELETE',
-      `/pix/automatic/authorizations/${id}`,
+      apiPath`/pix/automatic/authorizations/${id}`,
     );
   }
 
@@ -69,7 +70,7 @@ export class PixAutomaticAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a instrução de pagamento do Pix Automático:',
       'GET',
-      `/pix/automatic/paymentInstructions/${id}`,
+      apiPath`/pix/automatic/paymentInstructions/${id}`,
     );
   }
 
@@ -84,7 +85,7 @@ export class PixAutomaticAPI extends BaseAPI {
     return this.request(
       'Erro ao criar a retentativa da instrução de pagamento:',
       'POST',
-      `/pix/automatic/paymentInstructions/${id}/retries`,
+      apiPath`/pix/automatic/paymentInstructions/${id}/retries`,
       { body: params },
     );
   }

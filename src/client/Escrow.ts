@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { IEscrowConfig, IPaymentEscrowResponse } from '../types/AccountTypes';
 import { IAsaasPaymentResponse } from '../types/AsaasTypes';
 import { BaseAPI } from './BaseAPI';
@@ -25,7 +26,7 @@ export class EscrowAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a configuração da Conta Escrow da subconta:',
       'GET',
-      `/accounts/${accountId}/escrow`,
+      apiPath`/accounts/${accountId}/escrow`,
     );
   }
 
@@ -36,7 +37,7 @@ export class EscrowAPI extends BaseAPI {
     return this.request(
       'Erro ao salvar a configuração da Conta Escrow da subconta:',
       'POST',
-      `/accounts/${accountId}/escrow`,
+      apiPath`/accounts/${accountId}/escrow`,
       { body: params },
     );
   }
@@ -45,7 +46,7 @@ export class EscrowAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a garantia da cobrança na Conta Escrow:',
       'GET',
-      `/payments/${paymentId}/escrow`,
+      apiPath`/payments/${paymentId}/escrow`,
     );
   }
 
@@ -53,7 +54,7 @@ export class EscrowAPI extends BaseAPI {
     return this.request(
       'Erro ao encerrar a garantia da cobrança na Conta Escrow:',
       'POST',
-      `/escrow/${id}/finish`,
+      apiPath`/escrow/${id}/finish`,
     );
   }
 }

@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   IAsaasDeleteResponse,
@@ -33,7 +34,7 @@ export class LeanPaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a cobrança:',
       'GET',
-      `/lean/payments/${id}`,
+      apiPath`/lean/payments/${id}`,
     );
   }
 
@@ -44,7 +45,7 @@ export class LeanPaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar a cobrança:',
       'PUT',
-      `/lean/payments/${id}`,
+      apiPath`/lean/payments/${id}`,
       { body: params },
     );
   }
@@ -53,7 +54,7 @@ export class LeanPaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao deletar a cobrança:',
       'DELETE',
-      `/lean/payments/${id}`,
+      apiPath`/lean/payments/${id}`,
     );
   }
 
@@ -61,7 +62,7 @@ export class LeanPaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao restaurar a cobrança:',
       'POST',
-      `/lean/payments/${id}/restore`,
+      apiPath`/lean/payments/${id}/restore`,
     );
   }
 
@@ -72,7 +73,7 @@ export class LeanPaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao estornar a cobrança:',
       'POST',
-      `/lean/payments/${id}/refund`,
+      apiPath`/lean/payments/${id}/refund`,
       { body: params },
     );
   }
@@ -84,7 +85,7 @@ export class LeanPaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao confirmar recebimento em dinheiro da cobrança:',
       'POST',
-      `/lean/payments/${id}/receiveInCash`,
+      apiPath`/lean/payments/${id}/receiveInCash`,
       { body: params },
     );
   }
@@ -93,7 +94,7 @@ export class LeanPaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao desfazer a confirmação de recebimento em dinheiro da cobrança:',
       'POST',
-      `/lean/payments/${id}/undoReceivedInCash`,
+      apiPath`/lean/payments/${id}/undoReceivedInCash`,
     );
   }
 
@@ -102,7 +103,7 @@ export class LeanPaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao capturar a cobrança pré-autorizada:',
       'POST',
-      `/lean/payments/${id}/captureAuthorizedPayment`,
+      apiPath`/lean/payments/${id}/captureAuthorizedPayment`,
     );
   }
 }

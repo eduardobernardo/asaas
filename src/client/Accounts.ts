@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   IAccountAccessToken,
@@ -33,7 +34,11 @@ export class AccountsAPI extends BaseAPI {
   }
 
   async getById(id: string): Promise<IAccountResponse> {
-    return this.request('Erro ao obter a subconta:', 'GET', `/accounts/${id}`);
+    return this.request(
+      'Erro ao obter a subconta:',
+      'GET',
+      apiPath`/accounts/${id}`,
+    );
   }
 
   /**
@@ -44,7 +49,7 @@ export class AccountsAPI extends BaseAPI {
     return this.request(
       'Erro ao encerrar a subconta:',
       'DELETE',
-      `/accounts/${id}`,
+      apiPath`/accounts/${id}`,
     );
   }
 
@@ -52,7 +57,7 @@ export class AccountsAPI extends BaseAPI {
     return this.request(
       'Erro ao reenviar o link de ativação da subconta:',
       'POST',
-      `/accounts/${id}/resendActivationLink`,
+      apiPath`/accounts/${id}/resendActivationLink`,
       { responseType: 'none' },
     );
   }
@@ -63,7 +68,7 @@ export class AccountsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter as chaves de API da subconta:',
       'GET',
-      `/accounts/${id}/accessTokens`,
+      apiPath`/accounts/${id}/accessTokens`,
     );
   }
 
@@ -75,7 +80,7 @@ export class AccountsAPI extends BaseAPI {
     return this.request(
       'Erro ao criar a chave de API da subconta:',
       'POST',
-      `/accounts/${id}/accessTokens`,
+      apiPath`/accounts/${id}/accessTokens`,
       { body: params },
     );
   }
@@ -88,7 +93,7 @@ export class AccountsAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar a chave de API da subconta:',
       'PUT',
-      `/accounts/${id}/accessTokens/${accessTokenId}`,
+      apiPath`/accounts/${id}/accessTokens/${accessTokenId}`,
       { body: params },
     );
   }
@@ -97,7 +102,7 @@ export class AccountsAPI extends BaseAPI {
     return this.request(
       'Erro ao excluir a chave de API da subconta:',
       'DELETE',
-      `/accounts/${id}/accessTokens/${accessTokenId}`,
+      apiPath`/accounts/${id}/accessTokens/${accessTokenId}`,
       { responseType: 'none' },
     );
   }

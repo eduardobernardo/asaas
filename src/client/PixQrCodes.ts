@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import {
   IAsaasDeleteResponse,
   IPixStaticQrCode,
@@ -27,7 +28,7 @@ export class PixQrCodesAPI extends BaseAPI {
     return this.request(
       'Erro ao deletar o QR Code estático:',
       'DELETE',
-      `/pix/qrCodes/static/${id}`,
+      apiPath`/pix/qrCodes/static/${id}`,
     );
   }
 

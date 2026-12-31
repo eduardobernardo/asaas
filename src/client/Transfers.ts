@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   ICreateInternalTransferParams,
@@ -41,7 +42,7 @@ export class TransfersAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a transferência:',
       'GET',
-      `/transfers/${id}`,
+      apiPath`/transfers/${id}`,
     );
   }
 
@@ -49,7 +50,7 @@ export class TransfersAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar a transferência:',
       'POST',
-      `/transfers/${id}/cancel`,
+      apiPath`/transfers/${id}/cancel`,
     );
   }
 }

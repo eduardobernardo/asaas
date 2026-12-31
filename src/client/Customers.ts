@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   IAsaasCustomer,
@@ -26,14 +27,18 @@ export class CustomersAPI extends BaseAPI {
   }
 
   async getById(id: string): Promise<IAsaasCustomerResponse> {
-    return this.request('Erro ao obter o cliente:', 'GET', `/customers/${id}`);
+    return this.request(
+      'Erro ao obter o cliente:',
+      'GET',
+      apiPath`/customers/${id}`,
+    );
   }
 
   async delete(id: string): Promise<IAsaasDeleteResponse> {
     return this.request(
       'Erro ao deletar o cliente:',
       'DELETE',
-      `/customers/${id}`,
+      apiPath`/customers/${id}`,
     );
   }
 
@@ -41,7 +46,7 @@ export class CustomersAPI extends BaseAPI {
     return this.request(
       'Erro ao restaurar o cliente:',
       'POST',
-      `/customers/${id}/restore`,
+      apiPath`/customers/${id}/restore`,
     );
   }
 
@@ -52,7 +57,7 @@ export class CustomersAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar o cliente:',
       'POST',
-      `/customers/${id}`,
+      apiPath`/customers/${id}`,
       { body: customerData },
     );
   }
@@ -63,7 +68,7 @@ export class CustomersAPI extends BaseAPI {
   ): AsaasList<IListNotificationsResponse> {
     return this.requestList(
       'Erro ao obter as notificações do cliente:',
-      `/customers/${id}/notifications`,
+      apiPath`/customers/${id}/notifications`,
       params,
     );
   }

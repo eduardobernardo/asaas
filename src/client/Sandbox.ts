@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import {
   IAccountOpeningPermissionResponse,
   IAccountStatus,
@@ -32,7 +33,7 @@ export class SandboxAPI extends BaseAPI {
     return this.request(
       'Erro ao confirmar o pagamento:',
       'POST',
-      `/sandbox/payment/${paymentId}/confirm`,
+      apiPath`/sandbox/payment/${paymentId}/confirm`,
     );
   }
 
@@ -40,7 +41,7 @@ export class SandboxAPI extends BaseAPI {
     return this.request(
       'Erro ao forçar o vencimento da cobrança:',
       'POST',
-      `/sandbox/payment/${paymentId}/overdue`,
+      apiPath`/sandbox/payment/${paymentId}/overdue`,
     );
   }
 
@@ -48,7 +49,7 @@ export class SandboxAPI extends BaseAPI {
     return this.request(
       'Erro ao confirmar o estorno da cobrança:',
       'POST',
-      `/sandbox/payment/${paymentId}/refund/confirm`,
+      apiPath`/sandbox/payment/${paymentId}/refund/confirm`,
     );
   }
 
@@ -56,7 +57,7 @@ export class SandboxAPI extends BaseAPI {
     return this.request(
       'Erro ao falhar o estorno da cobrança:',
       'POST',
-      `/sandbox/payment/${paymentId}/refund/fail`,
+      apiPath`/sandbox/payment/${paymentId}/refund/fail`,
     );
   }
 
@@ -64,7 +65,7 @@ export class SandboxAPI extends BaseAPI {
     return this.request(
       'Erro ao iniciar o chargeback:',
       'POST',
-      `/sandbox/payment/${paymentId}/chargeback`,
+      apiPath`/sandbox/payment/${paymentId}/chargeback`,
     );
   }
 
@@ -72,7 +73,7 @@ export class SandboxAPI extends BaseAPI {
     return this.request(
       'Erro ao contestar o chargeback:',
       'POST',
-      `/sandbox/payment/${paymentId}/chargeback/dispute`,
+      apiPath`/sandbox/payment/${paymentId}/chargeback/dispute`,
     );
   }
 
@@ -80,7 +81,7 @@ export class SandboxAPI extends BaseAPI {
     return this.request(
       'Erro ao vencer a contestação do chargeback:',
       'POST',
-      `/sandbox/payment/${paymentId}/chargeback/dispute/win`,
+      apiPath`/sandbox/payment/${paymentId}/chargeback/dispute/win`,
     );
   }
 
@@ -88,7 +89,7 @@ export class SandboxAPI extends BaseAPI {
     return this.request(
       'Erro ao perder a contestação do chargeback:',
       'POST',
-      `/sandbox/payment/${paymentId}/chargeback/dispute/lose`,
+      apiPath`/sandbox/payment/${paymentId}/chargeback/dispute/lose`,
     );
   }
 }

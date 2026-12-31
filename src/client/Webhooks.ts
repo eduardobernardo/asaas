@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import { IAsaasDeleteResponse } from '../types/AsaasTypes';
 import {
@@ -28,14 +29,18 @@ export class WebhooksAPI extends BaseAPI {
   }
 
   async getById(id: string): Promise<IWebhookResponse> {
-    return this.request('Erro ao obter o webhook:', 'GET', `/webhooks/${id}`);
+    return this.request(
+      'Erro ao obter o webhook:',
+      'GET',
+      apiPath`/webhooks/${id}`,
+    );
   }
 
   async delete(id: string): Promise<IAsaasDeleteResponse> {
     return this.request(
       'Erro ao deletar o webhook:',
       'DELETE',
-      `/webhooks/${id}`,
+      apiPath`/webhooks/${id}`,
     );
   }
 
@@ -46,7 +51,7 @@ export class WebhooksAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar o webhook:',
       'PUT',
-      `/webhooks/${id}`,
+      apiPath`/webhooks/${id}`,
       { body: params },
     );
   }
@@ -56,7 +61,7 @@ export class WebhooksAPI extends BaseAPI {
     return this.request(
       'Erro ao remover a penalização do webhook:',
       'POST',
-      `/webhooks/${id}/removeBackoff`,
+      apiPath`/webhooks/${id}/removeBackoff`,
       { responseType: 'none' },
     );
   }

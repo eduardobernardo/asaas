@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { toFormData } from '../http/form-data';
 import { AsaasList } from '../http/paginate';
 import {
@@ -47,14 +48,18 @@ export class PaymentsAPI extends BaseAPI {
   }
 
   async getById(id: string): Promise<IAsaasPaymentResponse> {
-    return this.request('Erro ao obter a cobrança:', 'GET', `/payments/${id}`);
+    return this.request(
+      'Erro ao obter a cobrança:',
+      'GET',
+      apiPath`/payments/${id}`,
+    );
   }
 
   async delete(id: string): Promise<IAsaasDeleteResponse> {
     return this.request(
       'Erro ao deletar a cobrança:',
       'DELETE',
-      `/payments/${id}`,
+      apiPath`/payments/${id}`,
     );
   }
 
@@ -62,7 +67,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao restaurar a cobrança:',
       'POST',
-      `/payments/${id}/restore`,
+      apiPath`/payments/${id}/restore`,
     );
   }
 
@@ -73,7 +78,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar a cobrança:',
       'POST',
-      `/payments/${id}`,
+      apiPath`/payments/${id}`,
       { body: paymentData },
     );
   }
@@ -85,7 +90,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao estornar a cobrança:',
       'POST',
-      `/payments/${id}/refund`,
+      apiPath`/payments/${id}/refund`,
       { body: refundData },
     );
   }
@@ -96,7 +101,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a linha digiável do boleto da cobrança:',
       'GET',
-      `/payments/${id}/identificationField`,
+      apiPath`/payments/${id}/identificationField`,
     );
   }
 
@@ -104,7 +109,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter o QR Code Pix da cobrança:',
       'GET',
-      `/payments/${id}/pixQrCode`,
+      apiPath`/payments/${id}/pixQrCode`,
     );
   }
 
@@ -115,7 +120,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao confirmar recebimento em dinheiro da cobrança:',
       'POST',
-      `/payments/${id}/receiveInCash`,
+      apiPath`/payments/${id}/receiveInCash`,
       { body: paymentData },
     );
   }
@@ -124,7 +129,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao desfazer a confirmação de recebimento em dinheiro da cobrança:',
       'POST',
-      `/payments/${id}/undoReceivedInCash`,
+      apiPath`/payments/${id}/undoReceivedInCash`,
     );
   }
 
@@ -143,7 +148,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao pagar a cobrança com cartão de crédito:',
       'POST',
-      `/payments/${id}/payWithCreditCard`,
+      apiPath`/payments/${id}/payWithCreditCard`,
       { body: params },
     );
   }
@@ -153,7 +158,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao capturar a cobrança pré-autorizada:',
       'POST',
-      `/payments/${id}/captureAuthorizedPayment`,
+      apiPath`/payments/${id}/captureAuthorizedPayment`,
     );
   }
 
@@ -161,7 +166,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter o status da cobrança:',
       'GET',
-      `/payments/${id}/status`,
+      apiPath`/payments/${id}/status`,
     );
   }
 
@@ -169,7 +174,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter as informações de pagamento da cobrança:',
       'GET',
-      `/payments/${id}/billingInfo`,
+      apiPath`/payments/${id}/billingInfo`,
     );
   }
 
@@ -181,7 +186,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao pagar a cobrança com cartão:',
       'POST',
-      `/payments/${id}/payWithCard`,
+      apiPath`/payments/${id}/payWithCard`,
       { body: params },
     );
   }
@@ -203,7 +208,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter as visualizações da cobrança:',
       'GET',
-      `/payments/${id}/viewingInfo`,
+      apiPath`/payments/${id}/viewingInfo`,
     );
   }
 
@@ -213,7 +218,7 @@ export class PaymentsAPI extends BaseAPI {
   ): AsaasList<IListPaymentRefundsResponse> {
     return this.requestList(
       'Erro ao obter os estornos da cobrança:',
-      `/payments/${id}/refunds`,
+      apiPath`/payments/${id}/refunds`,
       params,
     );
   }
@@ -223,7 +228,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao estornar o boleto:',
       'POST',
-      `/payments/${id}/bankSlip/refund`,
+      apiPath`/payments/${id}/bankSlip/refund`,
     );
   }
 
@@ -234,7 +239,7 @@ export class PaymentsAPI extends BaseAPI {
   ): AsaasList<IListContractualEffectRestrictionsResponse> {
     return this.requestList(
       'Erro ao obter os efeitos de contrato da cobrança:',
-      `/payments/${id}/contractualEffectRestrictions`,
+      apiPath`/payments/${id}/contractualEffectRestrictions`,
       params,
     );
   }
@@ -245,7 +250,7 @@ export class PaymentsAPI extends BaseAPI {
   ): AsaasList<IListPaymentDocumentsResponse> {
     return this.requestList(
       'Erro ao obter os documentos da cobrança:',
-      `/payments/${id}/documents`,
+      apiPath`/payments/${id}/documents`,
       params,
     );
   }
@@ -257,7 +262,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao enviar o documento da cobrança:',
       'POST',
-      `/payments/${id}/documents`,
+      apiPath`/payments/${id}/documents`,
       { body: toFormData(params) },
     );
   }
@@ -269,7 +274,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter o documento da cobrança:',
       'GET',
-      `/payments/${id}/documents/${documentId}`,
+      apiPath`/payments/${id}/documents/${documentId}`,
     );
   }
 
@@ -281,7 +286,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar o documento da cobrança:',
       'PUT',
-      `/payments/${id}/documents/${documentId}`,
+      apiPath`/payments/${id}/documents/${documentId}`,
       { body: params },
     );
   }
@@ -293,7 +298,7 @@ export class PaymentsAPI extends BaseAPI {
     return this.request(
       'Erro ao excluir o documento da cobrança:',
       'DELETE',
-      `/payments/${id}/documents/${documentId}`,
+      apiPath`/payments/${id}/documents/${documentId}`,
     );
   }
 }

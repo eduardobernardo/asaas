@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   IListPaidSplitsParams,
@@ -22,7 +23,7 @@ export class SplitsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter o split pago:',
       'GET',
-      `/payments/splits/paid/${id}`,
+      apiPath`/payments/splits/paid/${id}`,
     );
   }
 
@@ -40,7 +41,7 @@ export class SplitsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter o split recebido:',
       'GET',
-      `/payments/splits/received/${id}`,
+      apiPath`/payments/splits/received/${id}`,
     );
   }
 }

@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   ICreatePixAddressKeyParams,
@@ -36,7 +37,7 @@ export class PixAddressKeysAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a chave Pix:',
       'GET',
-      `/pix/addressKeys/${id}`,
+      apiPath`/pix/addressKeys/${id}`,
     );
   }
 
@@ -44,7 +45,7 @@ export class PixAddressKeysAPI extends BaseAPI {
     return this.request(
       'Erro ao remover a chave Pix:',
       'DELETE',
-      `/pix/addressKeys/${id}`,
+      apiPath`/pix/addressKeys/${id}`,
     );
   }
 

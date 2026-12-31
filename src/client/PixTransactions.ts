@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   IListPixTransactionsParams,
@@ -21,7 +22,7 @@ export class PixTransactionsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter o transação Pix:',
       'GET',
-      `/pix/transactions/${id}`,
+      apiPath`/pix/transactions/${id}`,
     );
   }
 
@@ -29,7 +30,7 @@ export class PixTransactionsAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar o transação Pix:',
       'POST',
-      `/pix/transactions/${id}/cancel`,
+      apiPath`/pix/transactions/${id}/cancel`,
     );
   }
 }

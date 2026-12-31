@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { toFormData } from '../http/form-data';
 import {
   IAccountDocumentResponse,
@@ -27,7 +28,7 @@ export class AccountDocumentsAPI extends BaseAPI {
     return this.request(
       'Erro ao enviar o documento:',
       'POST',
-      `/myAccount/documents/${id}`,
+      apiPath`/myAccount/documents/${id}`,
       { body: toFormData(params) },
     );
   }
@@ -36,7 +37,7 @@ export class AccountDocumentsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter o documento enviado:',
       'GET',
-      `/myAccount/documents/files/${id}`,
+      apiPath`/myAccount/documents/files/${id}`,
     );
   }
 
@@ -47,7 +48,7 @@ export class AccountDocumentsAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar o documento enviado:',
       'POST',
-      `/myAccount/documents/files/${id}`,
+      apiPath`/myAccount/documents/files/${id}`,
       { body: toFormData(params) },
     );
   }
@@ -56,7 +57,7 @@ export class AccountDocumentsAPI extends BaseAPI {
     return this.request(
       'Erro ao remover o documento enviado:',
       'DELETE',
-      `/myAccount/documents/files/${id}`,
+      apiPath`/myAccount/documents/files/${id}`,
     );
   }
 }

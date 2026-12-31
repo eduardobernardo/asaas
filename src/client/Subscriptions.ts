@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   IAsaasDeleteResponse,
@@ -47,7 +48,7 @@ export class SubscriptionsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a assinatura:',
       'GET',
-      `/subscriptions/${id}`,
+      apiPath`/subscriptions/${id}`,
     );
   }
 
@@ -57,7 +58,7 @@ export class SubscriptionsAPI extends BaseAPI {
   ): AsaasList<IListSubscriptionPaymentsResponse> {
     return this.requestList(
       'Erro ao obter as cobranças da assinatura:',
-      `/subscriptions/${id}/payments`,
+      apiPath`/subscriptions/${id}/payments`,
       params,
     );
   }
@@ -66,7 +67,7 @@ export class SubscriptionsAPI extends BaseAPI {
     return this.request(
       'Erro ao deletar a assinatura:',
       'DELETE',
-      `/subscriptions/${id}`,
+      apiPath`/subscriptions/${id}`,
     );
   }
 
@@ -77,7 +78,7 @@ export class SubscriptionsAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar a assinatura:',
       'POST',
-      `/subscriptions/${id}`,
+      apiPath`/subscriptions/${id}`,
       { body: params },
     );
   }
@@ -90,7 +91,7 @@ export class SubscriptionsAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar o cartão da assinatura:',
       'POST',
-      `/subscriptions/${id}/updateCreditCard`,
+      apiPath`/subscriptions/${id}/updateCreditCard`,
       { body: params },
     );
   }
@@ -103,7 +104,7 @@ export class SubscriptionsAPI extends BaseAPI {
     return this.request(
       'Erro ao gerar o carnê da assinatura:',
       'GET',
-      `/subscriptions/${id}/paymentBook`,
+      apiPath`/subscriptions/${id}/paymentBook`,
       { query: params, responseType: 'bytes' },
     );
   }
@@ -114,7 +115,7 @@ export class SubscriptionsAPI extends BaseAPI {
   ): AsaasList<IListInvoicesResponse> {
     return this.requestList(
       'Erro ao obter as notas fiscais da assinatura:',
-      `/subscriptions/${id}/invoices`,
+      apiPath`/subscriptions/${id}/invoices`,
       params,
     );
   }
@@ -123,7 +124,7 @@ export class SubscriptionsAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a configuração de notas fiscais da assinatura:',
       'GET',
-      `/subscriptions/${id}/invoiceSettings`,
+      apiPath`/subscriptions/${id}/invoiceSettings`,
     );
   }
 
@@ -134,7 +135,7 @@ export class SubscriptionsAPI extends BaseAPI {
     return this.request(
       'Erro ao criar a configuração de notas fiscais da assinatura:',
       'POST',
-      `/subscriptions/${id}/invoiceSettings`,
+      apiPath`/subscriptions/${id}/invoiceSettings`,
       { body: params },
     );
   }
@@ -146,7 +147,7 @@ export class SubscriptionsAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar a configuração de notas fiscais da assinatura:',
       'PUT',
-      `/subscriptions/${id}/invoiceSettings`,
+      apiPath`/subscriptions/${id}/invoiceSettings`,
       { body: params },
     );
   }
@@ -155,7 +156,7 @@ export class SubscriptionsAPI extends BaseAPI {
     return this.request(
       'Erro ao remover a configuração de notas fiscais da assinatura:',
       'DELETE',
-      `/subscriptions/${id}/invoiceSettings`,
+      apiPath`/subscriptions/${id}/invoiceSettings`,
     );
   }
 }

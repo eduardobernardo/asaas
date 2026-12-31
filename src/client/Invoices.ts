@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { AsaasList } from '../http/paginate';
 import {
   ICancelInvoiceParams,
@@ -31,7 +32,7 @@ export class InvoicesAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a nota fiscal:',
       'GET',
-      `/invoices/${id}`,
+      apiPath`/invoices/${id}`,
     );
   }
 
@@ -42,7 +43,7 @@ export class InvoicesAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar a nota fiscal:',
       'POST',
-      `/invoices/${id}`,
+      apiPath`/invoices/${id}`,
       { body: params },
     );
   }
@@ -51,7 +52,7 @@ export class InvoicesAPI extends BaseAPI {
     return this.request(
       'Erro ao emitir nota fiscal:',
       'POST',
-      `/invoices/${id}/authorize`,
+      apiPath`/invoices/${id}/authorize`,
     );
   }
 
@@ -62,7 +63,7 @@ export class InvoicesAPI extends BaseAPI {
     return this.request(
       'Erro ao cancelar nota fiscal:',
       'POST',
-      `/invoices/${id}/cancel`,
+      apiPath`/invoices/${id}/cancel`,
       { body: params },
     );
   }

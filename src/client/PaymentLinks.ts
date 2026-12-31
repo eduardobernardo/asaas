@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import { toFormData } from '../http/form-data';
 import { AsaasList } from '../http/paginate';
 import { IAsaasDeleteResponse } from '../types/AsaasTypes';
@@ -37,7 +38,7 @@ export class PaymentLinksAPI extends BaseAPI {
     return this.request(
       'Erro ao obter o link de pagamentos:',
       'GET',
-      `/paymentLinks/${id}`,
+      apiPath`/paymentLinks/${id}`,
     );
   }
 
@@ -48,7 +49,7 @@ export class PaymentLinksAPI extends BaseAPI {
     return this.request(
       'Erro ao atualizar o link de pagamentos:',
       'PUT',
-      `/paymentLinks/${id}`,
+      apiPath`/paymentLinks/${id}`,
       { body: params },
     );
   }
@@ -57,7 +58,7 @@ export class PaymentLinksAPI extends BaseAPI {
     return this.request(
       'Erro ao remover o link de pagamentos:',
       'DELETE',
-      `/paymentLinks/${id}`,
+      apiPath`/paymentLinks/${id}`,
     );
   }
 
@@ -65,7 +66,7 @@ export class PaymentLinksAPI extends BaseAPI {
     return this.request(
       'Erro ao restaurar o link de pagamentos:',
       'POST',
-      `/paymentLinks/${id}/restore`,
+      apiPath`/paymentLinks/${id}/restore`,
     );
   }
 
@@ -76,7 +77,7 @@ export class PaymentLinksAPI extends BaseAPI {
     return this.request(
       'Erro ao adicionar a imagem ao link de pagamentos:',
       'POST',
-      `/paymentLinks/${id}/images`,
+      apiPath`/paymentLinks/${id}/images`,
       {
         body: toFormData({
           image: { content: image, fileName, contentType },
@@ -89,7 +90,7 @@ export class PaymentLinksAPI extends BaseAPI {
   listImages(id: string): AsaasList<IListPaymentLinkImagesResponse> {
     return this.requestList(
       'Erro ao obter as imagens do link de pagamentos:',
-      `/paymentLinks/${id}/images`,
+      apiPath`/paymentLinks/${id}/images`,
     );
   }
 
@@ -100,7 +101,7 @@ export class PaymentLinksAPI extends BaseAPI {
     return this.request(
       'Erro ao obter a imagem do link de pagamentos:',
       'GET',
-      `/paymentLinks/${id}/images/${imageId}`,
+      apiPath`/paymentLinks/${id}/images/${imageId}`,
     );
   }
 
@@ -111,7 +112,7 @@ export class PaymentLinksAPI extends BaseAPI {
     return this.request(
       'Erro ao remover a imagem do link de pagamentos:',
       'DELETE',
-      `/paymentLinks/${id}/images/${imageId}`,
+      apiPath`/paymentLinks/${id}/images/${imageId}`,
     );
   }
 
@@ -122,7 +123,7 @@ export class PaymentLinksAPI extends BaseAPI {
     return this.request(
       'Erro ao definir a imagem principal do link de pagamentos:',
       'PUT',
-      `/paymentLinks/${id}/images/${imageId}/setAsMain`,
+      apiPath`/paymentLinks/${id}/images/${imageId}/setAsMain`,
     );
   }
 }
