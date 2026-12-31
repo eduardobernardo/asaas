@@ -427,6 +427,15 @@ describe('error logging', () => {
     expectNoSecrets();
   });
 
+  test.each(requests)('%s never logs the API key', async (...row) => {
+    reply = { status: 401, body: { errors: [] } };
+
+    await expect(row[1](createClient(apiKey))).rejects.toThrow();
+
+    expect(logged).toContain('401');
+    expect(logged).not.toContain(apiKey);
+  });
+
   test('does not leak secrets when there is no response', async () => {
     const client = new AsaasClient(apiKey, { baseUrl: 'http://127.0.0.1:1' });
 
