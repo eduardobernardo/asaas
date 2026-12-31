@@ -1,6 +1,5 @@
-import axios, { AxiosRequestTransformer } from 'axios';
+import { HttpClient } from '../http/HttpClient';
 import { AsaasOptions } from '../types/AsaasTypes';
-import { serializeDates } from '../utils/serialize-dates';
 import { CustomersAPI } from './Customers';
 import { InstallmentsAPI } from './Installments';
 import { PaymentsAPI } from './Payments';
@@ -40,43 +39,32 @@ export class AsaasClient {
   public paymentLinks: PaymentLinksAPI;
   public finance: FinanceAPI;
 
-  constructor(private apiKey: string, options: AsaasOptions = {}) {
-    const apiClient = axios.create({
-      baseURL: this.getUrl(options),
-      headers: {
-        common: {
-          'User-Agent': options.userAgent ?? 'npm/asaas',
-          access_token: this.apiKey,
-        },
-      },
-      transformRequest: ([serializeDates] as AxiosRequestTransformer[]).concat(
-        // Opcional: quem simula o axios em testes nem sempre define `defaults`.
-        axios.defaults?.transformRequest ?? [],
-      ),
+  constructor(apiKey: string, options: AsaasOptions = {}) {
+    const http = new HttpClient({
+      ...options,
+      apiKey,
+      baseUrl: this.getUrl(options),
     });
+    const apiOptions = { printError: options.printError };
 
-    const printError =
-      options.printError !== undefined ? options.printError : true;
-    const apiOptions = { printError };
-
-    this.customers = new CustomersAPI(apiClient, apiOptions);
-    this.payments = new PaymentsAPI(apiClient, apiOptions);
-    this.installments = new InstallmentsAPI(apiClient, apiOptions);
-    this.subscriptions = new SubscriptionsAPI(apiClient, apiOptions);
-    this.webhooks = new WebhooksAPI(apiClient, apiOptions);
-    this.pixTransactions = new PixTransactionsAPI(apiClient, apiOptions);
-    this.pixQrCodes = new PixQrCodesAPI(apiClient, apiOptions);
-    this.invoices = new InvoicesAPI(apiClient, apiOptions);
-    this.bill = new BillAPI(apiClient, apiOptions);
-    this.transfers = new TransfersAPI(apiClient, apiOptions);
-    this.myAccount = new MyAccountAPI(apiClient, apiOptions);
-    this.accounts = new AccountsAPI(apiClient, apiOptions);
-    this.checkouts = new CheckoutsAPI(apiClient, apiOptions);
-    this.pixAutomatic = new PixAutomaticAPI(apiClient, apiOptions);
-    this.pixAddressKeys = new PixAddressKeysAPI(apiClient, apiOptions);
-    this.creditCards = new CreditCardsAPI(apiClient, apiOptions);
-    this.paymentLinks = new PaymentLinksAPI(apiClient, apiOptions);
-    this.finance = new FinanceAPI(apiClient, apiOptions);
+    this.customers = new CustomersAPI(http, apiOptions);
+    this.payments = new PaymentsAPI(http, apiOptions);
+    this.installments = new InstallmentsAPI(http, apiOptions);
+    this.subscriptions = new SubscriptionsAPI(http, apiOptions);
+    this.webhooks = new WebhooksAPI(http, apiOptions);
+    this.pixTransactions = new PixTransactionsAPI(http, apiOptions);
+    this.pixQrCodes = new PixQrCodesAPI(http, apiOptions);
+    this.invoices = new InvoicesAPI(http, apiOptions);
+    this.bill = new BillAPI(http, apiOptions);
+    this.transfers = new TransfersAPI(http, apiOptions);
+    this.myAccount = new MyAccountAPI(http, apiOptions);
+    this.accounts = new AccountsAPI(http, apiOptions);
+    this.checkouts = new CheckoutsAPI(http, apiOptions);
+    this.pixAutomatic = new PixAutomaticAPI(http, apiOptions);
+    this.pixAddressKeys = new PixAddressKeysAPI(http, apiOptions);
+    this.creditCards = new CreditCardsAPI(http, apiOptions);
+    this.paymentLinks = new PaymentLinksAPI(http, apiOptions);
+    this.finance = new FinanceAPI(http, apiOptions);
   }
 
   getUrl(options: AsaasOptions = {}) {

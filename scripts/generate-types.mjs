@@ -61,13 +61,27 @@ const asInput = (schema) => {
   if (schema.format === 'binary') return { ...schema, [TS_TYPE]: 'IAsaasFile' };
   return schema;
 };
-const asOutput = (schema) =>
-  schema[NULL_EXAMPLE] ? { ...schema, nullable: true } : schema;
+const asOutput = (schema) => {
+  // In a list, a null example means an empty list, not a list of nulls.
+  const items = schema.items && { ...schema.items, nullable: undefined };
+  return {
+    ...schema,
+    ...(items && { items }),
+    ...(schema[NULL_EXAMPLE] && { nullable: true }),
+  };
+};
+
+// Asaas repeats the enum of the items on the array itself, which would turn
+// the array into a single value.
+const withoutArrayEnum = ({ enum: values, ...schema }) =>
+  values && !(schema.type === 'array' && schema.items)
+    ? { ...schema, enum: values }
+    : schema;
 
 /** Schemas only, with the query of each operation as one more schema. */
 export function prepareSchemas(spec) {
   const operations = [...operationsOf(spec)];
-  const { schemas } = spec.components;
+  const schemas = mapSchemas(spec.components.schemas, withoutArrayEnum);
   const inputs = reachableSchemas(
     schemas,
     operations.map(({ operation }) => operation.requestBody),
@@ -99,7 +113,7 @@ export function prepareSchemas(spec) {
       properties: Object.fromEntries(
         parameters.map(({ name, description, schema }) => [
           name,
-          asInput({ description, ...schema }),
+          asInput(withoutArrayEnum({ description, ...schema })),
         ]),
       ),
       required: parameters

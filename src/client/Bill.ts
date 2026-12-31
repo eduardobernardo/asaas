@@ -1,3 +1,4 @@
+import { AsaasList } from '../http/paginate';
 import {
   ICreateBillParams,
   IListBillsResponse,
@@ -6,62 +7,50 @@ import {
   IListSimulateBillParams,
   ISimulateBillResponse,
 } from '../types/BillTypes';
-import { AxiosInstance } from 'axios';
 import { BaseAPI } from './BaseAPI';
-import { APIOptions } from '../types/AsaasTypes';
 
 export class BillAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
   async create(params?: ICreateBillParams): Promise<IBillResponse> {
-    try {
-      const response = await this.apiClient.post('/bill', params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao criar um pagamento de conta:');
-    }
+    return this.request(
+      'Erro ao criar um pagamento de conta:',
+      'POST',
+      '/bill',
+      { body: params },
+    );
   }
 
-  async list(params?: IListBillsParams): Promise<IListBillsResponse> {
-    try {
-      const response = await this.apiClient.get('/bill', { params });
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter a lista de pagamento de contas:',
-      );
-    }
+  list(params?: IListBillsParams): AsaasList<IListBillsResponse> {
+    return this.requestList(
+      'Erro ao obter a lista de pagamento de contas:',
+      '/bill',
+      params,
+    );
   }
 
   async simulate(
     params?: IListSimulateBillParams,
   ): Promise<ISimulateBillResponse> {
-    try {
-      const response = await this.apiClient.post(`/bill/simulate`, params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao simular o pagamento de contas:');
-    }
+    return this.request(
+      'Erro ao simular o pagamento de contas:',
+      'POST',
+      `/bill/simulate`,
+      { body: params },
+    );
   }
 
   async getById(id: string): Promise<IBillResponse> {
-    try {
-      const response = await this.apiClient.get(`/bill/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter o pagamento de contas:');
-    }
+    return this.request(
+      'Erro ao obter o pagamento de contas:',
+      'GET',
+      `/bill/${id}`,
+    );
   }
 
   async cancel(id: string): Promise<IBillResponse> {
-    try {
-      const response = await this.apiClient.post(`/bill/${id}/cancel`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao cancelar o pagamento de contas:');
-    }
+    return this.request(
+      'Erro ao cancelar o pagamento de contas:',
+      'POST',
+      `/bill/${id}/cancel`,
+    );
   }
 }

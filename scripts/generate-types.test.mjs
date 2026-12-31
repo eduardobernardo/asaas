@@ -32,6 +32,11 @@ const spec = {
         properties: {
           date: { type: 'string', format: 'date' },
           file: { type: 'string', format: 'binary' },
+          list: {
+            type: 'array',
+            enum: ['A', 'B'],
+            items: { type: 'string', enum: ['A', 'B'] },
+          },
           note: { type: 'string', 'x-null-example': true },
           shared: ref('Shared'),
         },
@@ -40,6 +45,10 @@ const spec = {
         type: 'object',
         properties: {
           date: { type: 'string', format: 'date' },
+          list: {
+            type: 'array',
+            items: { type: 'string', 'x-null-example': true },
+          },
           note: { type: 'string', 'x-null-example': true },
           shared: ref('Shared'),
         },
@@ -66,11 +75,13 @@ test('separates what is sent from what is received', async () => {
   assert.deepEqual(body('In'), [
     'date: AsaasDateInput;',
     'file?: IAsaasFile;',
+    'list?: ("A" | "B")[];',
     'note?: string;',
     'shared?: components["schemas"]["Shared"];',
   ]);
   assert.deepEqual(body('Out'), [
     'date?: string;',
+    'list?: string[];',
     'note?: string | null;',
     'shared?: components["schemas"]["Shared"];',
   ]);

@@ -1,9 +1,6 @@
-import {
-  AsaasDateInput,
-  IAsaasPagination,
-  IPixTransaction,
-} from './AsaasTypes';
+import { AsaasDateInput, IAsaasPagination } from './AsaasTypes';
 import { PersonType } from './AccountTypes';
+import { AsaasQueries, AsaasSchemas } from './Schemas';
 import { PixAddressKeyType } from './TransferTypes';
 
 /* ---------------- ADDRESS KEYS ---------------- */
@@ -96,24 +93,32 @@ export interface IPixPayer {
   cpfCnpj: string;
 }
 
-/**
- * Transação Pix como a API a documenta. Difere de `IPixTransaction`, mantido
- * por compatibilidade, nos objetos aninhados e nos campos que podem ser nulos.
- */
-export interface IPixTransactionDetails
-  extends Pick<
-    IPixTransaction,
-    | 'id'
-    | 'value'
-    | 'refundedValue'
-    | 'dateCreated'
-    | 'effectiveDate'
-    | 'status'
-    | 'type'
-    | 'chargedFeeValue'
-    | 'canBeRefunded'
-    | 'canBeCanceled'
-  > {
+export type PixTransactionStatusType =
+  AsaasSchemas['PixTransactionGetResponsePixTransactionStatus'];
+
+export type PixTransactionType =
+  AsaasSchemas['PixTransactionGetResponsePixTransactionType'];
+
+export interface PixTransactionExternalAccount {
+  ispb: string;
+  ispbName?: string;
+  name: string;
+  cpfCnpj: string;
+  addressKey?: string | null;
+  addressKeyType?: PixAddressKeyType | null;
+}
+
+export interface IPixTransaction {
+  id: string;
+  value: number;
+  refundedValue: number;
+  dateCreated: string;
+  effectiveDate: string;
+  status: PixTransactionStatusType;
+  type: PixTransactionType;
+  chargedFeeValue: number;
+  canBeRefunded: boolean;
+  canBeCanceled: boolean;
   transferId?: string | null;
   endToEndIdentifier?: string | null;
   finality?: PixQrCodeFinalityType | null;
@@ -137,14 +142,7 @@ export interface IPixTransactionDetails
     value: number;
     effectiveDate: string;
   } | null;
-  externalAccount: {
-    ispb: string;
-    ispbName?: string;
-    name: string;
-    cpfCnpj: string;
-    addressKey?: string | null;
-    addressKeyType?: PixAddressKeyType | null;
-  };
+  externalAccount: PixTransactionExternalAccount;
   qrCode?: {
     payer?: IPixPayer | null;
     conciliationIdentifier?: string | null;
@@ -157,6 +155,13 @@ export interface IPixTransactionDetails
     description?: string | null;
   } | null;
 }
+
+/** Mesmo tipo de `IPixTransaction`. */
+export type IPixTransactionDetails = IPixTransaction;
+
+export type IListPixTransactionsParams = AsaasQueries['GET /pix/transactions'];
+
+export type IListPixTransactionsResponse = IAsaasPagination<IPixTransaction>;
 
 export interface IDecodePixQrCodeParams {
   payload: string;

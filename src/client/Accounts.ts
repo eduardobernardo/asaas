@@ -1,3 +1,4 @@
+import { AsaasList } from '../http/paginate';
 import {
   IAccountResponse,
   IAccountResponseWithApiKey,
@@ -5,42 +6,27 @@ import {
   IListAccountsParams,
   IListAccountsResponse,
 } from '../types/AccountTypes';
-import { AxiosInstance } from 'axios';
 import { BaseAPI } from './BaseAPI';
-import { APIOptions } from '../types/AsaasTypes';
 
 export class AccountsAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
   // apiKey é retornada apenas na criação
   async create(
     params?: ICreateAccountParams,
   ): Promise<IAccountResponseWithApiKey> {
-    try {
-      const response = await this.apiClient.post('/accounts', params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao criar subconta:');
-    }
+    return this.request('Erro ao criar subconta:', 'POST', '/accounts', {
+      body: params,
+    });
   }
 
-  async list(params?: IListAccountsParams): Promise<IListAccountsResponse> {
-    try {
-      const response = await this.apiClient.get('/accounts', { params });
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a lista de subcontas:');
-    }
+  list(params?: IListAccountsParams): AsaasList<IListAccountsResponse> {
+    return this.requestList(
+      'Erro ao obter a lista de subcontas:',
+      '/accounts',
+      params,
+    );
   }
 
   async getById(id: string): Promise<IAccountResponse> {
-    try {
-      const response = await this.apiClient.get(`/accounts/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a subconta:');
-    }
+    return this.request('Erro ao obter a subconta:', 'GET', `/accounts/${id}`);
   }
 }

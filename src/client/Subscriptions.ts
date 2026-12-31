@@ -1,6 +1,5 @@
-import { AxiosInstance } from 'axios';
+import { AsaasList } from '../http/paginate';
 import {
-  APIOptions,
   IAsaasDeleteResponse,
   IListSubscriptionPaymentsResponse,
   ISubscription,
@@ -13,78 +12,61 @@ import {
 import { BaseAPI } from './BaseAPI';
 
 export class SubscriptionsAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
   async create(
     params?:
       | ICreateSubscriptionParams
       | ICreateSubscriptionWithCreditCardParams,
   ): Promise<ISubscription> {
-    try {
-      const response = await this.apiClient.post('/subscriptions', params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao criar uma nova assinatura:');
-    }
+    return this.request(
+      'Erro ao criar uma nova assinatura:',
+      'POST',
+      '/subscriptions',
+      { body: params },
+    );
   }
 
-  async list(
+  list(
     params?: IListSubscriptionsParams,
-  ): Promise<IListSubscriptionsResponse> {
-    try {
-      const response = await this.apiClient.get('/subscriptions', { params });
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a lista de assinaturas:');
-    }
+  ): AsaasList<IListSubscriptionsResponse> {
+    return this.requestList(
+      'Erro ao obter a lista de assinaturas:',
+      '/subscriptions',
+      params,
+    );
   }
 
   async getById(id: string): Promise<ISubscription> {
-    try {
-      const response = await this.apiClient.get(`/subscriptions/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a assinatura:');
-    }
+    return this.request(
+      'Erro ao obter a assinatura:',
+      'GET',
+      `/subscriptions/${id}`,
+    );
   }
 
-  async getPayments(id: string): Promise<IListSubscriptionPaymentsResponse> {
-    try {
-      const response = await this.apiClient.get(
-        `/subscriptions/${id}/payments`,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter as cobranças da assinatura:',
-      );
-    }
+  getPayments(id: string): AsaasList<IListSubscriptionPaymentsResponse> {
+    return this.requestList(
+      'Erro ao obter as cobranças da assinatura:',
+      `/subscriptions/${id}/payments`,
+    );
   }
 
   async delete(id: string): Promise<IAsaasDeleteResponse> {
-    try {
-      const response = await this.apiClient.delete(`/subscriptions/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao deletar a assinatura:');
-    }
+    return this.request(
+      'Erro ao deletar a assinatura:',
+      'DELETE',
+      `/subscriptions/${id}`,
+    );
   }
 
   async updateById(
     id: string,
     params?: IUpdateSubscriptionParams,
   ): Promise<ISubscription> {
-    try {
-      const response = await this.apiClient.post(
-        `/subscriptions/${id}`,
-        params,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao atualizar a assinatura:');
-    }
+    return this.request(
+      'Erro ao atualizar a assinatura:',
+      'POST',
+      `/subscriptions/${id}`,
+      { body: params },
+    );
   }
 }

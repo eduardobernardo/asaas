@@ -1,6 +1,4 @@
-import { AxiosInstance } from 'axios';
 import {
-  APIOptions,
   IAsaasDeleteResponse,
   IPixStaticQrCode,
   IPixStaticQrCodeResponse,
@@ -14,47 +12,42 @@ import {
 import { BaseAPI } from './BaseAPI';
 
 export class PixQrCodesAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
   async newStatic(
     params?: IPixStaticQrCode,
   ): Promise<IPixStaticQrCodeResponse> {
-    try {
-      const response = await this.apiClient.post('/pix/qrCodes/static', params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao criar QR Code estático:');
-    }
+    return this.request(
+      'Erro ao criar QR Code estático:',
+      'POST',
+      '/pix/qrCodes/static',
+      { body: params },
+    );
   }
 
   async deleteStatic(id: string): Promise<IAsaasDeleteResponse> {
-    try {
-      const response = await this.apiClient.delete(`/pix/qrCodes/static/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao deletar o QR Code estático:');
-    }
+    return this.request(
+      'Erro ao deletar o QR Code estático:',
+      'DELETE',
+      `/pix/qrCodes/static/${id}`,
+    );
   }
 
   async decode(
     params: IDecodePixQrCodeParams,
   ): Promise<IDecodedPixQrCodeResponse> {
-    try {
-      const response = await this.apiClient.post('/pix/qrCodes/decode', params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao decodificar o QR Code:');
-    }
+    return this.request(
+      'Erro ao decodificar o QR Code:',
+      'POST',
+      '/pix/qrCodes/decode',
+      { body: params },
+    );
   }
 
   async pay(params: IPayPixQrCodeParams): Promise<IPixTransactionDetails> {
-    try {
-      const response = await this.apiClient.post('/pix/qrCodes/pay', params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao pagar o QR Code:');
-    }
+    return this.request(
+      'Erro ao pagar o QR Code:',
+      'POST',
+      '/pix/qrCodes/pay',
+      { body: params },
+    );
   }
 }

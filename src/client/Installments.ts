@@ -1,4 +1,4 @@
-import { AxiosInstance } from 'axios';
+import { AsaasList } from '../http/paginate';
 import {
   IAsaasDeleteResponse,
   IAsaasPaymentBoletoResponse,
@@ -7,68 +7,53 @@ import {
   IInstallmentsParams,
   IListAsaasInstallmentsResponse,
   IListInstallmentsParams,
-  APIOptions,
 } from '../types/AsaasTypes';
 import { BaseAPI } from './BaseAPI';
 
 export class InstallmentsAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
-  async list(
+  list(
     params?: IListInstallmentsParams,
-  ): Promise<IListAsaasInstallmentsResponse> {
-    try {
-      const response = await this.apiClient.get('/installments', { params });
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a lista de cobranças:');
-    }
+  ): AsaasList<IListAsaasInstallmentsResponse> {
+    return this.requestList(
+      'Erro ao obter a lista de cobranças:',
+      '/installments',
+      params,
+    );
   }
 
   async getById(id: string): Promise<IAsaasPaymentInstallment> {
-    try {
-      const response = await this.apiClient.get(`/installments/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a cobrança:');
-    }
+    return this.request(
+      'Erro ao obter a cobrança:',
+      'GET',
+      `/installments/${id}`,
+    );
   }
 
   async paymentBook(
     id: string,
     params?: IInstallmentsParams,
   ): Promise<IAsaasPaymentBoletoResponse> {
-    try {
-      const response = await this.apiClient.get(
-        `/installments/${id}/paymentBook`,
-        { params },
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter a linha digiável do boleto da cobrança:',
-      );
-    }
+    return this.request(
+      'Erro ao obter a linha digiável do boleto da cobrança:',
+      'GET',
+      `/installments/${id}/paymentBook`,
+      { query: params },
+    );
   }
 
   async delete(id: string): Promise<IAsaasDeleteResponse> {
-    try {
-      const response = await this.apiClient.delete(`/installments/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao deletar o parcelamento:');
-    }
+    return this.request(
+      'Erro ao deletar o parcelamento:',
+      'DELETE',
+      `/installments/${id}`,
+    );
   }
 
   async refund(id: string): Promise<IAsaasPaymentResponse> {
-    try {
-      const response = await this.apiClient.post(`/installments/${id}/refund`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao estornar o parcelamento:');
-    }
+    return this.request(
+      'Erro ao estornar o parcelamento:',
+      'POST',
+      `/installments/${id}/refund`,
+    );
   }
 }

@@ -1,147 +1,67 @@
 import { IAsaasPagination, ICity } from './AsaasTypes';
+import { IAsaasFile } from './InputTypes';
+import { AsaasQueries, AsaasSchemas, WithId, WithRequired } from './Schemas';
 import { ICreateWebhookParams } from './WebhookTypes';
 
 /* ---------------- MY ACCOUNT ---------------- */
 
 export type PersonType = 'FISICA' | 'JURIDICA';
 
-export type CompanyType = 'MEI' | 'LIMITED' | 'INDIVIDUAL' | 'ASSOCIATION';
+export type CompanyType = AsaasSchemas['AccountSaveRequestCompanyType'];
 
-export type TaxRegimeType =
-  | 'MEI'
-  | 'NATIONAL_SIMPLE'
-  | 'NORMAL_REGIME'
-  | 'UNKNOWN';
+export type TaxRegimeType = AsaasSchemas['AccountSaveRequestCustomerTaxRegime'];
 
-export interface IUpdateCommercialInfo {
-  personType?: PersonType;
-  cpfCnpj?: string;
-  name?: string;
-  companyName?: string;
-  birthDate?: string;
-  companyType?: CompanyType;
-  incomeValue?: number;
-  email?: string;
-  phone?: string;
-  mobilePhone?: string;
-  site?: string;
-  postalCode?: string;
-  address?: string;
-  addressNumber?: string;
-  complement?: string;
-  province?: string;
-}
+export type IUpdateCommercialInfo =
+  AsaasSchemas['AccountInfoSaveRequestDTO'] & { name?: string };
 
 export type CommercialInfoStatusType =
-  | 'APPROVED'
-  | 'AWAITING_ACTION_AUTHORIZATION'
-  | 'DENIED'
-  | 'PENDING';
+  AsaasSchemas['AccountInfoGetResponseStatus'];
 
-export interface ICommercialInfoResponse
-  extends Required<IUpdateCommercialInfo> {
-  status: CommercialInfoStatusType;
-  incomeRange: string;
+export type ICommercialInfoResponse = Omit<
+  Required<AsaasSchemas['AccountInfoGetResponseDTO']>,
+  | 'availableCompanyNames'
+  | 'city'
+  | 'commercialInfoExpiration'
+  | 'companyType'
+  | 'taxRegime'
+> & {
+  /** Somente pessoa jurídica. */
+  companyType: CompanyType | null;
+  taxRegime?: TaxRegimeType | null;
   city: ICity;
-  denialReason: string;
-}
+  /** Faixa de renda. Não aparece na documentação atual. */
+  incomeRange?: string | null;
+  availableCompanyNames?: string[];
+  commercialInfoExpiration?: AsaasSchemas['AccountInfoCommercialInfoExpirationResponseDTO'];
+};
 
-export interface IUpdatePaymentCheckoutConfig {
-  logoBackgroundColor: string;
-  infoBackgroundColor: string;
-  fontColor: string;
-  enabled?: boolean;
-  logoFile?: string;
-}
+export type IUpdatePaymentCheckoutConfig = Omit<
+  AsaasSchemas['PaymentCheckoutConfigSaveRequestDTO'],
+  'logoFile'
+> & { logoFile?: IAsaasFile };
 
 export type UpdatePaymentCheckoutConfigStatusType =
   | 'AWAITING_APPROVAL'
   | 'APPROVED'
   | 'REJECTED';
 
-export interface IPaymentCheckoutConfigResponse
-  extends IUpdatePaymentCheckoutConfig {
-  object: string;
-  observations: string;
-  status: UpdatePaymentCheckoutConfigStatusType;
-}
+export type IPaymentCheckoutConfigResponse = Required<
+  AsaasSchemas['PaymentCheckoutConfigGetResponseDTO']
+>;
 
-export interface IAccountNumberResponse {
-  agency: string;
-  account: string;
-  accountDigit: string;
-}
+export type IAccountNumberResponse = Required<
+  AsaasSchemas['MyAccountGetAccountNumberResponseDTO']
+>;
 
-export interface IAccountFeesResponse {
-  payment: {
-    bankSlip: {
-      defaultValue: number;
-      discountValue: number;
-      expirationDate: string;
-      daysToReceive: number;
-    };
-    creditCard: {
-      operationValue: number;
-      oneInstallmentPercentage: number;
-      upToSixInstallmentsPercentage: number;
-      upToTwelveInstallmentsPercentage: number;
-      discountOneInstallmentPercentage?: number;
-      discountUpToSixInstallmentsPercentage?: number;
-      discountUpToTwelveInstallmentsPercentage?: number;
-      discountExpiration?: string;
-      daysToReceive: number;
-    };
-    debitCard: {
-      operationValue: number;
-      defaultPercentage: number;
-      daysToReceive: number;
-    };
-    pix: {
-      fixedFeeValue?: number;
-      fixedFeeValueWithDiscount?: number;
-      percentageFee: number;
-      minimumFeeValue: number;
-      maximumFeeValue: number;
-      discountExpiration?: string;
-      monthlyCreditsWithoutFee: number;
-      creditsReceivedOfCurrentMonth: number;
-    };
-  };
-  transfer: {
-    monthlyTransfersWithoutFee: number;
-    ted: {
-      feeValue: number;
-      consideredInMonthlyTransfersWithoutFee: boolean;
-    };
-    pix: {
-      feeValue: number;
-      discountValue: number;
-      expirationDate: number;
-      consideredInMonthlyTransfersWithoutFee: boolean;
-    };
-  };
-  notification: {
-    phoneCallFeeValue: number;
-    whatsAppFeeValue: number;
-    messagingFeeValue: number;
-  };
-  creditBureauReport: {
-    naturalPersonFeeValue: number;
-    legalPersonFeeValue: number;
-  };
-  invoice: {
-    feeValue: number;
-  };
-  anticipation: {
-    creditCard: {
-      detachedMonthlyFeeValue: number;
-      installmentMonthlyFeeValue: number;
-    };
-    bankSlip: {
-      monthlyFeePercentage: number;
-    };
-  };
-}
+type DeepRequired<T> = {
+  [K in keyof T]-?: NonNullable<T[K]> extends object
+    ? DeepRequired<NonNullable<T[K]>>
+    : T[K];
+};
+
+export type IAccountFeesResponse = DeepRequired<
+  AsaasSchemas['MyAccountGetAccountFeesResponseDTO']
+>;
 
 export type AccountStatusType =
   | 'PENDING'
@@ -149,13 +69,10 @@ export type AccountStatusType =
   | 'REJECTED'
   | 'AWAITING_APPROVAL';
 
-export interface IAccountStatus {
-  id: string;
-  commercialInfo: AccountStatusType;
-  bankAccountInfo: AccountStatusType;
-  documentation: AccountStatusType;
-  general: AccountStatusType;
-}
+export type IAccountStatus = WithRequired<
+  AsaasSchemas['MyAccountGetStatusResponseDTO'],
+  'id' | 'commercialInfo' | 'bankAccountInfo' | 'documentation' | 'general'
+>;
 
 export interface IWallet {
   object: string;
@@ -172,79 +89,26 @@ export interface IDeleteAccountResponse {
   observations: string;
 }
 
+/** Situação da consulta ao BC Protege+. */
+export type IAccountOpeningPermissionResponse =
+  AsaasSchemas['MyAccountFindBacenAccountOpeningPermissionResponseDTO'];
+
 /* ---------------- ACCOUNTS ---------------- */
 
 export type AccessTokenPermissionName =
-  | 'ACCOUNT_DOCUMENT'
-  | 'ACCOUNT_INFO'
-  | 'ANTICIPATION'
-  | 'ANTICIPATION_CONFIG'
-  | 'BILL'
-  | 'CARD_SALE'
-  | 'CHARGEBACK'
-  | 'CHECKOUT'
-  | 'CREDIT_BUREAU'
-  | 'CREDIT_CARD'
-  | 'CUSTOMER'
-  | 'CUSTOMER_NOTIFICATION'
-  | 'ESCROW'
-  | 'ESCROW_CONFIG'
-  | 'FINANCIAL_TRANSACTION'
-  | 'FISCAL_INFO'
-  | 'INSTALLMENT'
-  | 'INVOICE'
-  | 'MOBILE_PHONE_RECHARGE'
-  | 'PAYMENT'
-  | 'PAYMENT_CHECKOUT_CONFIG'
-  | 'PAYMENT_DUNNING'
-  | 'PAYMENT_LINK'
-  | 'PAYMENT_REFUND'
-  | 'PIX_ADDRESS_KEY'
-  | 'PIX_AUTOMATIC'
-  | 'PIX_QR_CODE'
-  | 'PIX_RECURRING'
-  | 'PIX_REFUND'
-  | 'PIX_TRANSACTION'
-  | 'POS_TERMINAL'
-  | 'SUBSCRIPTION'
-  | 'SUB_ACCOUNT'
-  | 'TRANSFER'
-  | 'WEBHOOK';
+  AsaasSchemas['CustomerApiAccessTokenPermissionRequestCustomerApiAccessTokenPermissionName'];
 
-export interface IAccessTokenPermission {
-  name: AccessTokenPermissionName;
-  scope: 'READ' | 'READ_WRITE';
-}
+export type IAccessTokenPermission =
+  AsaasSchemas['CustomerApiAccessTokenPermissionRequestDTO'];
 
 /** Chave de API criada junto com a subconta. */
-export interface IAccessTokenConfig {
-  name?: string;
-  /** Data e hora, no formato `YYYY-MM-DD HH:mm:ss`. */
-  expirationDate?: string;
-  permissions?: IAccessTokenPermission[];
-}
+export type IAccessTokenConfig =
+  AsaasSchemas['AccountSaveAccessTokenConfigRequestDTO'];
 
-export interface ICreateAccountParams {
-  name: string;
-  email: string;
-  loginEmail?: string;
-  cpfCnpj: string;
-  birthDate?: string;
-  companyType?: CompanyType;
-  phone?: string;
-  mobilePhone: string;
-  site?: string;
-  incomeValue: number;
-  address: string;
-  addressNumber: string;
-  complement?: string;
-  province: string;
-  postalCode: string;
-  webhooks?: ICreateWebhookParams[];
-  /** Somente pessoa jurídica. */
-  taxRegime?: TaxRegimeType;
-  accessTokenConfig?: IAccessTokenConfig;
-}
+export type ICreateAccountParams = Omit<
+  AsaasSchemas['AccountSaveRequestDTO'],
+  'webhooks'
+> & { webhooks?: ICreateWebhookParams[] };
 
 export type IncomingRangeType =
   | 'UP_TO_5K'
@@ -258,43 +122,96 @@ export type IncomingRangeType =
   | 'FROM_1MM_TO_5MM'
   | 'ABOVE_5MM';
 
-export interface IAccountResponse
-  extends Omit<ICreateAccountParams, 'webhooks' | 'accessTokenConfig'> {
-  object: string;
-  id: string;
-  personType: PersonType;
-  city: number;
-  state: string;
-  country: string;
-  tradingName: string;
-  incomeRange: IncomingRangeType;
-  walletId: string;
+export type IAccountResponse = Omit<
+  WithRequired<
+    AsaasSchemas['AccountGetResponseDTO'],
+    | 'object'
+    | 'id'
+    | 'name'
+    | 'email'
+    | 'cpfCnpj'
+    | 'personType'
+    | 'phone'
+    | 'mobilePhone'
+    | 'address'
+    | 'addressNumber'
+    | 'complement'
+    | 'province'
+    | 'postalCode'
+    | 'city'
+    | 'state'
+    | 'country'
+    | 'tradingName'
+    | 'walletId'
+  >,
+  'accountNumber' | 'birthDate' | 'companyType' | 'site'
+> & {
   accountNumber: IAccountNumberResponse;
-}
+  /** Somente pessoa física. */
+  birthDate?: string | null;
+  /** Somente pessoa jurídica. */
+  companyType?: CompanyType | null;
+  site?: string | null;
+  /** Renda ou faturamento. Não aparecem na documentação atual da resposta. */
+  incomeValue?: number | null;
+  incomeRange?: IncomingRangeType | null;
+};
 
-export interface IAccountResponseWithApiKey extends IAccountResponse {
+export type IAccountResponseWithApiKey = IAccountResponse & {
   apiKey: string;
   accessToken?: IAccountAccessToken;
-}
+};
 
-export interface IAccountAccessToken {
-  id: string;
-  name: string;
-  enabled: boolean;
-  disabledReason?: string | null;
+export type IAccountAccessTokenInfo = Omit<
+  WithRequired<
+    AsaasSchemas['CustomerApiAccessTokenBaseResponseDTO'],
+    'id' | 'name' | 'enabled' | 'dateCreated'
+  >,
+  'disabledReason' | 'expirationDate' | 'projectedExpirationDateByLackOfUse'
+> & {
+  disabledReason?:
+    | AsaasSchemas['CustomerApiAccessTokenBaseResponseCustomerApiAccessTokenDisabledReason']
+    | null;
   expirationDate?: string | null;
-  dateCreated: string;
   projectedExpirationDateByLackOfUse?: string | null;
-  apiKey: string;
+};
+
+/** Só a resposta da criação traz a `apiKey`: guarde-a. */
+export type IAccountAccessToken = IAccountAccessTokenInfo & { apiKey: string };
+
+export interface IListAccountAccessTokensResponse {
+  accessTokens: IAccountAccessTokenInfo[];
 }
 
-export interface IListAccountsParams {
-  cpfCnpj?: string;
-  email?: string;
-  name?: string;
-  walletId?: string;
-  offset?: number;
-  limit?: number;
-}
+export type ICreateAccountAccessTokenParams =
+  AsaasSchemas['CustomerApiAccessTokenSaveRequestDTO'];
+
+export type IUpdateAccountAccessTokenParams =
+  AsaasSchemas['CustomerApiAccessTokenUpdateRequestDTO'];
+
+export type IListAccountsParams = AsaasQueries['GET /accounts'];
 
 export type IListAccountsResponse = IAsaasPagination<IAccountResponse>;
+
+/* ---------------- DOCUMENTS ---------------- */
+
+export type IAccountDocumentsResponse =
+  AsaasSchemas['AccountDocumentShowResponseDTO'];
+
+export type IAccountDocumentResponse = WithId<
+  AsaasSchemas['AccountDocumentGetResponseDTO']
+>;
+
+export type ISendAccountDocumentParams =
+  AsaasSchemas['AccountDocumentSaveRequestDTO'];
+
+export type IUpdateAccountDocumentParams =
+  AsaasSchemas['AccountDocumentUpdateRequestDTO'];
+
+/* ---------------- ESCROW ---------------- */
+
+export type IEscrowConfig = AsaasSchemas['AccountPaymentEscrowConfigDTO'];
+
+export type IPaymentEscrowResponse = WithId<
+  AsaasSchemas['PaymentEscrowGetResponseDTO']
+>;

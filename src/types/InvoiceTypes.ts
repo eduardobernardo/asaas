@@ -1,68 +1,43 @@
 import { IAsaasPagination } from './AsaasTypes';
+import { AsaasQueries, AsaasSchemas, WithRequired } from './Schemas';
 
-export interface IInvoiceTaxes {
-  retainIss: boolean;
-  iss: number;
-  cofins: number;
-  csll: number;
-  inss: number;
-  ir: number;
-  pis: number;
-}
+export type IInvoiceTaxes = AsaasSchemas['InvoiceTaxesRequestDTO'];
 
-export interface ICreateInvoiceParams {
-  payment?: string;
-  installment?: string;
-  customer?: string;
-  serviceDescription: string;
-  observations: string;
-  externalReference?: string;
-  value: number;
-  deductions: number;
-  effectiveDate: string;
-  municipalServiceId?: string;
-  municipalServiceCode?: string;
-  municipalServiceName: string;
-  updatePayment?: boolean;
-  taxes: IInvoiceTaxes;
-}
+export type ICreateInvoiceParams = AsaasSchemas['InvoiceSaveRequestDTO'];
 
 export type IUpdateInvoiceParams = Partial<ICreateInvoiceParams>;
 
 export type InvoiceStatusType =
-  | 'SCHEDULED'
-  | 'SYNCHRONIZED'
-  | 'AUTHORIZED'
-  | 'PROCESSING_CANCELLATION'
-  | 'CANCELED'
-  | 'CANCELLATION_DENIED'
-  | 'ERROR';
+  | AsaasSchemas['InvoiceGetResponseInvoiceStatus']
+  /** Só aparece no evento `INVOICE_SYNCHRONIZED` e no filtro das assinaturas. */
+  | 'SYNCHRONIZED';
 
-export interface IInvoiceResponse extends ICreateInvoiceParams {
-  object: string;
-  id: string;
-  type: string;
-  status: InvoiceStatusType;
-  statusDescription: string;
-  pdfUrl: string;
-  xmlUrl: string;
-  rpsSerie: string;
-  rpsNumber: string;
-  number: string;
-  validationCode: string;
-  estimatedTaxesDescription: string;
-}
+export type IInvoiceResponse = Omit<
+  WithRequired<
+    AsaasSchemas['InvoiceGetResponseDTO'],
+    | 'object'
+    | 'id'
+    | 'type'
+    | 'statusDescription'
+    | 'serviceDescription'
+    | 'observations'
+    | 'value'
+    | 'deductions'
+    | 'effectiveDate'
+    | 'municipalServiceName'
+    | 'taxes'
+    | 'pdfUrl'
+    | 'xmlUrl'
+    | 'rpsSerie'
+    | 'rpsNumber'
+    | 'number'
+    | 'validationCode'
+    | 'estimatedTaxesDescription'
+  >,
+  'status'
+> & { status: InvoiceStatusType };
 
-export interface IListInvoicesParams {
-  'effectiveDate[ge]'?: string;
-  'effectiveDate[le]'?: string;
-  payment?: string;
-  installment?: string;
-  externalReference?: string;
-  status?: InvoiceStatusType;
-  customer?: string;
-  offset?: number;
-  limit?: number;
-}
+/** A documentação grafa estes filtros como `[Ge]` e `[Le]`. */
+export type IListInvoicesParams = AsaasQueries['GET /invoices'];
 
 export type IListInvoicesResponse = IAsaasPagination<IInvoiceResponse>;

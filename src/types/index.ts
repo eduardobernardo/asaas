@@ -7,5 +7,6 @@ export * from './FinanceTypes';
 export * from './InvoiceTypes';
 export * from './PaymentLinkTypes';
 export * from './PixTypes';
+export * from './Schemas';
 export * from './TransferTypes';
 export * from './WebhookTypes';

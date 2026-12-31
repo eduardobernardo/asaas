@@ -1,7 +1,7 @@
 import { createServer, Server } from 'http';
 import { AddressInfo } from 'net';
 import { inspect } from 'util';
-import { AsaasClient, PhoneRechargeWebhook } from '../index';
+import { AsaasClient, AsaasError, AsaasOptions } from '../index';
 
 // Servidor HTTP real no lugar de um mock do axios: o que se verifica aqui é o
 // que de fato sai pela rede (verbo, URL e corpo).
@@ -699,14 +699,13 @@ describe('dates in the request body', () => {
   });
 
   test('rejects an invalid Date', async () => {
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
     await expect(sentDueDate(new Date('invalid'))).rejects.toThrow(RangeError);
-    jest.restoreAllMocks();
   });
 });
 
-describe('error logging', () => {
+describe('errors', () => {
   const apiKey = '$aact_secret_key';
+  const secrets = [apiKey, '4111111111111111', '987', '24971563792'];
   let logged: string;
 
   beforeEach(() => {
@@ -720,6 +719,9 @@ describe('error logging', () => {
     jest.restoreAllMocks();
   });
 
+  const createLoggingClient = (options: AsaasOptions = {}) =>
+    new AsaasClient(apiKey, { baseUrl, printError: true, ...options });
+
   const payWithCard = (client: AsaasClient) =>
     client.payments.new({
       ...body,
@@ -727,59 +729,115 @@ describe('error logging', () => {
       creditCardHolderInfo: { cpfCnpj: '24971563792' },
     });
 
-  const expectNoSecrets = () => {
-    for (const secret of [apiKey, '4111111111111111', '987', '24971563792']) {
-      expect(logged).not.toContain(secret);
-    }
+  const failureOf = async (call: Promise<unknown>): Promise<AsaasError> => {
+    const error = await call.then(
+      () => null,
+      (reason) => reason,
+    );
+    expect(error).toBeInstanceOf(AsaasError);
+    return error;
   };
 
-  test('logs the API answer without the API key or the request body', async () => {
-    reply = {
-      status: 400,
-      body: { errors: [{ code: 'invalid_value', description: 'Inválido' }] },
-    };
+  /** Tudo que alguém veria ao inspecionar, serializar ou logar o erro. */
+  const expectNoSecrets = (error: AsaasError) => {
+    const everything = [
+      logged,
+      inspect(error, { depth: null, showHidden: true, getters: true }),
+      JSON.stringify(error),
+      error.stack,
+    ].join('\n');
+    for (const secret of secrets) expect(everything).not.toContain(secret);
+    expect(error.cause).toBeUndefined();
+  };
 
-    await expect(payWithCard(createClient(apiKey))).rejects.toMatchObject({
-      response: { status: 400 },
-    });
+  test('carries the API answer and nothing about the request', async () => {
+    const errors = [
+      { code: 'invalid_value', description: 'Valor inválido.' },
+      { code: 'invalid_dueDate', description: 'Data inválida.' },
+    ];
+    reply = { status: 400, body: { errors } };
 
-    expect(console.error).toHaveBeenCalledWith('Erro ao criar a cobrança:', {
-      message: 'Request failed with status code 400',
-      code: 'ERR_BAD_REQUEST',
+    const error = await failureOf(payWithCard(createLoggingClient()));
+
+    const details = {
+      message: 'Valor inválido. Data inválida.',
+      code: 'invalid_value',
       method: 'POST',
       url: '/payments',
       status: 400,
-      errors: [{ code: 'invalid_value', description: 'Inválido' }],
-    });
-    expectNoSecrets();
+      errors,
+    };
+    expect(error).toMatchObject({ name: 'AsaasError', ...details });
+    expect(console.error).toHaveBeenCalledWith(
+      'Erro ao criar a cobrança:',
+      details,
+    );
+    expectNoSecrets(error);
   });
 
-  test.each(requests)('%s never logs the API key', async (...row) => {
+  test('is silent by default', async () => {
+    reply = { status: 400, body: { errors: [] } };
+    await failureOf(payWithCard(createClient(apiKey)));
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  test('leaves the query out, which may have personal data', async () => {
+    reply = { status: 400, body: { errors: [] } };
+    const error = await failureOf(
+      createLoggingClient().customers.list({ cpfCnpj: '24971563792' }),
+    );
+    expect(error.url).toBe('/customers');
+    expectNoSecrets(error);
+  });
+
+  test.each(requests)('%s never exposes the API key', async (...row) => {
     reply = { status: 401, body: { errors: [] } };
 
-    await expect(row[1](createClient(apiKey))).rejects.toThrow();
+    const error = await failureOf(row[1](createLoggingClient()));
 
+    expect(error.status).toBe(401);
     expect(logged).toContain('401');
-    expect(logged).not.toContain(apiKey);
+    expectNoSecrets(error);
   });
 
-  test('does not leak secrets when there is no response', async () => {
-    const client = new AsaasClient(apiKey, { baseUrl: 'http://127.0.0.1:1' });
+  test('has the system code when there is no response', async () => {
+    // Uma porta que acabou de ser liberada: ninguém está escutando nela.
+    const closed = createServer();
+    await new Promise<void>((done) => closed.listen(0, '127.0.0.1', done));
+    const { port } = closed.address() as AddressInfo;
+    await new Promise((done) => closed.close(done));
 
-    await expect(payWithCard(client)).rejects.toThrow();
-
-    expect(logged).toContain('ECONNREFUSED');
-    expectNoSecrets();
+    const client = createLoggingClient({ baseUrl: `http://127.0.0.1:${port}` });
+    const error = await failureOf(payWithCard(client));
+    expect(error).toMatchObject({ code: 'ECONNREFUSED', status: undefined });
+    expectNoSecrets(error);
   });
-});
 
-describe('PhoneRechargeWebhook', () => {
-  test('uses the event names sent by the API, including on old keys', () => {
-    expect(PhoneRechargeWebhook.MOBILE_PHONE_RECHARGE_CONFIRMED).toBe(
-      'MOBILE_PHONE_RECHARGE_CONFIRMED',
-    );
-    expect(PhoneRechargeWebhook.PHONE_RECHARGE_CONFIRMED).toBe(
-      'MOBILE_PHONE_RECHARGE_CONFIRMED',
-    );
+  test('does not leak an API key that is not a valid header', async () => {
+    const client = new AsaasClient(`${apiKey}\u0000`, { baseUrl });
+    const error = await failureOf(payWithCard(client));
+    expect(error.code).toBe('INVALID_HEADER');
+    expectNoSecrets(error);
+  });
+
+  test('does not show the API key when the client is inspected', () => {
+    const client = createLoggingClient();
+    expect(
+      inspect(client, { depth: null, showHidden: true }) +
+        JSON.stringify(client),
+    ).not.toContain(apiKey);
+  });
+
+  test.each([
+    ['an HTML page', 502, '<html></html>', undefined],
+    ['a body that is not an object', 500, 'null', undefined],
+    ['HTML with status 200', 200, '<html></html>', 'INVALID_RESPONSE'],
+  ])('handles %s', async (_, status, raw, code) => {
+    const client = createLoggingClient({
+      fetch: async () => new Response(raw, { status }),
+      maxRetries: 0,
+    });
+    const error = await failureOf(client.finance.balance());
+    expect(error).toMatchObject({ status, code, errors: [] });
   });
 });

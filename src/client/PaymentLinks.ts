@@ -1,5 +1,6 @@
-import { AxiosInstance } from 'axios';
-import { APIOptions, IAsaasDeleteResponse } from '../types/AsaasTypes';
+import { toFormData } from '../http/form-data';
+import { AsaasList } from '../http/paginate';
+import { IAsaasDeleteResponse } from '../types/AsaasTypes';
 import {
   IAddPaymentLinkImageParams,
   ICreatePaymentLinkParams,
@@ -13,160 +14,115 @@ import {
 import { BaseAPI } from './BaseAPI';
 
 export class PaymentLinksAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
   async create(
     params: ICreatePaymentLinkParams,
   ): Promise<IPaymentLinkResponse> {
-    try {
-      const response = await this.apiClient.post('/paymentLinks', params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao criar o link de pagamentos:');
-    }
+    return this.request(
+      'Erro ao criar o link de pagamentos:',
+      'POST',
+      '/paymentLinks',
+      { body: params },
+    );
   }
 
-  async list(
-    params?: IListPaymentLinksParams,
-  ): Promise<IListPaymentLinksResponse> {
-    try {
-      const response = await this.apiClient.get('/paymentLinks', { params });
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter a lista de links de pagamentos:',
-      );
-    }
+  list(params?: IListPaymentLinksParams): AsaasList<IListPaymentLinksResponse> {
+    return this.requestList(
+      'Erro ao obter a lista de links de pagamentos:',
+      '/paymentLinks',
+      params,
+    );
   }
 
   async getById(id: string): Promise<IPaymentLinkResponse> {
-    try {
-      const response = await this.apiClient.get(`/paymentLinks/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter o link de pagamentos:');
-    }
+    return this.request(
+      'Erro ao obter o link de pagamentos:',
+      'GET',
+      `/paymentLinks/${id}`,
+    );
   }
 
   async updateById(
     id: string,
     params: IUpdatePaymentLinkParams,
   ): Promise<IPaymentLinkResponse> {
-    try {
-      const response = await this.apiClient.put(`/paymentLinks/${id}`, params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao atualizar o link de pagamentos:');
-    }
+    return this.request(
+      'Erro ao atualizar o link de pagamentos:',
+      'PUT',
+      `/paymentLinks/${id}`,
+      { body: params },
+    );
   }
 
   async delete(id: string): Promise<IAsaasDeleteResponse> {
-    try {
-      const response = await this.apiClient.delete(`/paymentLinks/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao remover o link de pagamentos:');
-    }
+    return this.request(
+      'Erro ao remover o link de pagamentos:',
+      'DELETE',
+      `/paymentLinks/${id}`,
+    );
   }
 
   async restore(id: string): Promise<IPaymentLinkResponse> {
-    try {
-      const response = await this.apiClient.post(`/paymentLinks/${id}/restore`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao restaurar o link de pagamentos:');
-    }
+    return this.request(
+      'Erro ao restaurar o link de pagamentos:',
+      'POST',
+      `/paymentLinks/${id}/restore`,
+    );
   }
 
-  /** Envia uma imagem. Usa o `FormData` global: requer Node.js 18 ou superior. */
   async addImage(
     id: string,
-    params: IAddPaymentLinkImageParams,
+    { image, fileName, contentType, main }: IAddPaymentLinkImageParams,
   ): Promise<IPaymentLinkImageResponse> {
-    try {
-      const form = new FormData();
-      form.append(
-        'image',
-        new Blob([params.image], { type: params.contentType }),
-        params.fileName,
-      );
-      if (params.main !== undefined) form.append('main', String(params.main));
-      const response = await this.apiClient.post(
-        `/paymentLinks/${id}/images`,
-        form,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao adicionar a imagem ao link de pagamentos:',
-      );
-    }
+    return this.request(
+      'Erro ao adicionar a imagem ao link de pagamentos:',
+      'POST',
+      `/paymentLinks/${id}/images`,
+      {
+        body: toFormData({
+          image: { content: image, fileName, contentType },
+          main,
+        }),
+      },
+    );
   }
 
-  async listImages(id: string): Promise<IListPaymentLinkImagesResponse> {
-    try {
-      const response = await this.apiClient.get(`/paymentLinks/${id}/images`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter as imagens do link de pagamentos:',
-      );
-    }
+  listImages(id: string): AsaasList<IListPaymentLinkImagesResponse> {
+    return this.requestList(
+      'Erro ao obter as imagens do link de pagamentos:',
+      `/paymentLinks/${id}/images`,
+    );
   }
 
   async getImageById(
     id: string,
     imageId: string,
   ): Promise<IPaymentLinkImageResponse> {
-    try {
-      const response = await this.apiClient.get(
-        `/paymentLinks/${id}/images/${imageId}`,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter a imagem do link de pagamentos:',
-      );
-    }
+    return this.request(
+      'Erro ao obter a imagem do link de pagamentos:',
+      'GET',
+      `/paymentLinks/${id}/images/${imageId}`,
+    );
   }
 
   async deleteImage(
     id: string,
     imageId: string,
   ): Promise<IAsaasDeleteResponse> {
-    try {
-      const response = await this.apiClient.delete(
-        `/paymentLinks/${id}/images/${imageId}`,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao remover a imagem do link de pagamentos:',
-      );
-    }
+    return this.request(
+      'Erro ao remover a imagem do link de pagamentos:',
+      'DELETE',
+      `/paymentLinks/${id}/images/${imageId}`,
+    );
   }
 
   async setMainImage(
     id: string,
     imageId: string,
   ): Promise<IPaymentLinkImageResponse> {
-    try {
-      const response = await this.apiClient.put(
-        `/paymentLinks/${id}/images/${imageId}/setAsMain`,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao definir a imagem principal do link de pagamentos:',
-      );
-    }
+    return this.request(
+      'Erro ao definir a imagem principal do link de pagamentos:',
+      'PUT',
+      `/paymentLinks/${id}/images/${imageId}/setAsMain`,
+    );
   }
 }

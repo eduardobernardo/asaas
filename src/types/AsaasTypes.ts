@@ -1,17 +1,35 @@
-import { InvoiceStatusType } from './InvoiceTypes';
+import { AsaasDateInput } from './InputTypes';
+import {
+  AsaasQueries,
+  AsaasSchemas,
+  WithId,
+  WithNullable,
+  WithRequired,
+} from './Schemas';
 
-/**
- * Data de entrada. Strings seguem como estão e devem ser `YYYY-MM-DD`; um
- * `Date` é enviado nesse formato, com o dia em UTC.
- */
-export type AsaasDateInput = string | Date;
+export * from './InputTypes';
 
 export interface AsaasOptions {
   sandbox?: boolean;
   sandboxUrl?: string;
   baseUrl?: string;
   userAgent?: string;
+  /** Registra as falhas com `console.error`. Padrão: `false`. */
   printError?: boolean;
+  /** Tempo limite de cada tentativa, em ms. `0` desliga. Padrão: 60000. */
+  timeout?: number;
+  /**
+   * Quantas vezes repetir uma consulta (`GET`) após um 429 ou uma falha de
+   * rede. Escritas nunca são repetidas. Padrão: 2.
+   */
+  maxRetries?: number;
+  /**
+   * Maior espera aceita entre tentativas, em ms. Se a API pedir mais do que
+   * isso, como na cota de 12 horas, o erro sai na hora. Padrão: 60000.
+   */
+  maxRetryDelay?: number;
+  /** Substitui o `fetch` global, por exemplo para usar um proxy. */
+  fetch?: typeof fetch;
 }
 
 export interface APIOptions {
@@ -27,68 +45,19 @@ export interface IAsaasPagination<T> {
   data: T[];
 }
 
-export interface IAsaasCustomer {
-  name: string;
-  cpfCnpj: string;
-  email?: string;
-  phone?: string;
-  mobilePhone?: string;
-  postalCode?: string;
-  address?: string;
-  addressNumber?: string;
-  complement?: string;
-  province?: string;
-  externalReference?: string;
-  notificationDisabled?: boolean;
-  additionalEmails?: string;
-  municipalInscription?: string;
-  stateInscription?: string;
-  observations?: string;
-  /** Grupo do cliente. Para mais de um grupo, use `groupNames`. */
-  groupName?: string;
-  /** Máximo de 20 grupos por chamada. */
-  groupNames?: string[];
-  company?: string;
-  /** `true` para pagador estrangeiro. */
-  foreignCustomer?: boolean;
-}
-
-export interface IAsaasCustomerResponse {
-  object?: string;
-  id: string;
-  dateCreated?: string;
-  name?: string;
-  email?: string;
-  phone?: string;
-  mobilePhone?: string;
-  address?: string;
-  addressNumber?: string;
-  complement?: string;
-  province?: string;
-  postalCode?: string;
-  cpfCnpj?: string;
-  personType?: string;
-  deleted?: boolean;
-  additionalEmails?: string;
-  externalReference?: string;
-  notificationDisabled?: boolean;
-  city?: number;
-  state?: string;
-  country?: string;
-  observations?: string;
-  cityName?: string;
-  foreignCustomer?: boolean;
-}
-
-export interface IListCustomersParams {
-  name?: string;
-  email?: string;
-  cpfCnpj?: string;
-  groupName?: string;
-  externalReference?: string;
+export interface IListParams {
   offset?: number;
+  /** De 1 a 100. Padrão da API: 10. */
   limit?: number;
 }
+
+export type IAsaasCustomer = AsaasSchemas['CustomerSaveRequestDTO'];
+
+export type IAsaasCustomerResponse = WithId<
+  AsaasSchemas['CustomerGetResponseDTO']
+>;
+
+export type IListCustomersParams = AsaasQueries['GET /customers'];
 
 export type IListAsaasCustomerResponse =
   IAsaasPagination<IAsaasCustomerResponse>;
@@ -99,162 +68,63 @@ export interface IAsaasDeleteResponse {
 }
 
 //Payments
-export interface IAsaasPayment {
-  customer: string;
-  billingType: string;
-  dueDate: AsaasDateInput;
-  value: number;
-  description?: string;
-  externalReference?: string;
-  paymentExternalReference?: string;
-  creditCard?: CreditCard;
-  creditCardHolderInfo?: CreditCardHolderInfo;
-  creditCardToken?: string;
-  installmentCount?: number;
-  installmentValue?: number;
-  totalValue?: number;
-  remoteIp?: string;
-  discount?: Discount;
-  fine?: Fine;
-  interest?: Fine;
-  postalService?: boolean;
-  /**
-   * Pré-autoriza o cartão sem cobrar; depois use `captureAuthorizedPayment`.
-   */
-  authorizeOnly?: boolean;
-  /** @deprecated A API não documenta este nome. Use `authorizeOnly`. */
-  authorizedOnly?: boolean;
-  split?: Split[];
-  callback?: Callback;
-  /** Dias após o vencimento para cancelar o registro (somente boleto). */
-  daysAfterDueDateToRegistrationCancellation?: number;
-  /** Autorização `ACTIVE` do Pix Automático à qual a cobrança pertence. */
-  pixAutomaticAuthorizationId?: string;
-}
+export type BillingType = AsaasSchemas['PaymentSaveRequestBillingType'];
 
-export interface IAsaasPaymentResponse {
-  object?: string;
-  id?: string;
-  dateCreated?: Date;
-  customer?: string;
-  /** Presente somente quando a cobrança pertence a uma assinatura. */
-  subscription?: string;
-  checkoutSession?: string | null;
-  paymentLink?: string | null;
-  installment?: string;
-  dueDate?: Date;
-  value?: number;
-  netValue?: number;
-  billingType?: string;
-  canBePaidAfterDueDate?: boolean;
-  pixTransaction?: string | null;
-  status?: string;
-  description?: string;
-  externalReference?: string;
-  confirmedDate?: Date;
-  originalValue?: number | null;
-  interestValue?: number | null;
-  originalDueDate?: Date;
-  paymentDate?: string | null;
-  clientPaymentDate?: string | null;
-  installmentNumber?: number | null;
-  transactionReceiptUrl?: string | null;
-  nossoNumero?: string;
-  invoiceUrl?: string;
-  bankSlipUrl?: string;
-  invoiceNumber?: string;
-  discount?: Discount;
-  fine?: Fine;
-  interest?: Fine;
-  deleted?: boolean;
-  postalService?: boolean;
-  anticipated?: boolean;
-  anticipable?: boolean;
+export type IAsaasPayment = AsaasSchemas['PaymentSaveRequestDTO'] &
+  Partial<AsaasSchemas['PaymentSaveWithCreditCardRequestDTO']> & {
+    paymentExternalReference?: string;
+  };
+
+export type IAsaasPaymentResponse = WithNullable<
+  Omit<WithId<AsaasSchemas['PaymentGetResponseDTO']>, 'refunds'>,
+  | 'bankSlipUrl'
+  | 'chargeback'
+  | 'checkoutSession'
+  | 'creditDate'
+  | 'description'
+  | 'escrow'
+  | 'estimatedCreditDate'
+  | 'externalReference'
+  | 'nossoNumero'
+  | 'split'
+> & {
+  /** Vem nos webhooks e nas cobranças com dados resumidos. */
+  confirmedDate?: string | null;
   refunds?: IAsaasPaymentRefundResponse[] | null;
-  creditCard?: CreditCardResponse;
-  pixQrCodeId?: string | null;
-  creditDate?: string | null;
-  estimatedCreditDate?: string | null;
-  daysAfterDueDateToRegistrationCancellation?: number | null;
-  /** Para onde redirecionar o titular do cartão para concluir o 3D Secure. */
-  threeDSecureChallengeUrl?: string | null;
-}
+};
 
-export interface IListPaymentsParams {
-  customer?: string;
-  customerGroupName?: string;
-  billingType?: string;
-  status?: string;
-  subscription?: string;
-  installment?: string;
-  externalReference?: string;
-  paymentDate?: string;
-  estimatedCreditDate?: string;
-  pixQrCodeId?: string;
-  anticipated?: boolean;
-  anticipable?: boolean;
-  invoiceStatus?: InvoiceStatusType;
-  checkoutSession?: string;
-  'dateCreated[ge]'?: string;
-  'dateCreated[le]'?: string;
-  'paymentDate[ge]'?: string;
-  'paymentDate[le]'?: string;
-  'estimatedCreditDate[ge]'?: string;
-  'estimatedCreditDate[le]'?: string;
-  'dueDate[ge]'?: string;
-  'dueDate[le]'?: string;
-  user?: string;
-  offset?: number;
-  limit?: number;
-}
+export type IListPaymentsParams = AsaasQueries['GET /payments'];
 
 export type IListAsaasPaymentsResponse =
   IAsaasPagination<IAsaasPaymentResponse>;
 
-export interface IAsaasPaymentRefund {
-  value?: number;
-  description?: string;
-}
+export type IAsaasPaymentRefund = AsaasSchemas['PaymentRefundRequestDTO'];
 
-export interface IAsaasPaymentRefundResponse {
-  dateCreated: string;
-  status:
-    | 'PENDING'
-    | 'AWAITING_CRITICAL_ACTION_AUTHORIZATION'
-    | 'AWAITING_CUSTOMER_EXTERNAL_AUTHORIZATION'
-    | 'CANCELLED'
-    | 'DONE';
-  value: number;
-  /** Somente Pix. */
-  endToEndIdentifier?: string | null;
-  description?: string | null;
-  /** Somente Pix. */
-  effectiveDate?: string | null;
-  transactionReceiptUrl?: string | null;
-  refundedSplits?: { id: string; value: number; done: boolean }[] | null;
-}
+export type IAsaasPaymentRefundResponse = WithNullable<
+  Omit<
+    WithRequired<
+      AsaasSchemas['PaymentRefundGetResponseDTO'],
+      'dateCreated' | 'status' | 'value'
+    >,
+    'refundedSplits'
+  >,
+  | 'description'
+  | 'effectiveDate'
+  | 'endToEndIdentifier'
+  | 'transactionReceiptUrl'
+> & {
+  refundedSplits?:
+    | Required<AsaasSchemas['PaymentRefundedSplitResponseDTO']>[]
+    | null;
+};
 
-export interface IAsaasPaymentBoletoResponse {
-  identificationField?: string;
-  nossoNumero?: string;
-  barCode?: string;
-}
+export type IListPaymentRefundsResponse =
+  IAsaasPagination<IAsaasPaymentRefundResponse>;
 
-export type PaymentStatusType =
-  | 'PENDING'
-  | 'RECEIVED'
-  | 'CONFIRMED'
-  | 'OVERDUE'
-  | 'REFUNDED'
-  | 'RECEIVED_IN_CASH'
-  | 'REFUND_REQUESTED'
-  | 'REFUND_IN_PROGRESS'
-  | 'CHARGEBACK_REQUESTED'
-  | 'CHARGEBACK_DISPUTE'
-  | 'AWAITING_CHARGEBACK_REVERSAL'
-  | 'DUNNING_REQUESTED'
-  | 'DUNNING_RECEIVED'
-  | 'AWAITING_RISK_ANALYSIS';
+export type IAsaasPaymentBoletoResponse =
+  AsaasSchemas['PaymentIdentificationFieldResponseDTO'];
+
+export type PaymentStatusType = AsaasSchemas['PaymentGetResponsePaymentStatus'];
 
 export interface IPaymentStatusResponse {
   status: PaymentStatusType;
@@ -276,128 +146,54 @@ export interface IPaymentBillingInfoResponse {
     | null;
 }
 
-export interface IAsaasPaymentPixQrCodeResponse {
-  encodedImage?: string;
-  payload?: string;
-  expirationDate?: Date;
-}
+export type IAsaasPaymentPixQrCodeResponse =
+  AsaasSchemas['PaymentPixQrCodeResponseDTO'];
 
-export interface IAsaasPaymentReceivedInCash {
-  paymentDate?: AsaasDateInput;
-  value?: number;
-  notifyCustomer?: boolean;
-}
+export type IAsaasPaymentReceivedInCash =
+  AsaasSchemas['PaymentReceiveInCashRequestDTO'];
 
-export interface CreditCard {
-  holderName?: string;
-  number?: string;
-  expiryMonth?: string;
-  expiryYear?: string;
-  ccv?: string;
-}
+export type CreditCard = AsaasSchemas['CreditCardRequestDTO'];
 
-export interface CreditCardHolderInfo {
-  name?: string;
-  email?: string;
-  cpfCnpj?: string;
-  postalCode?: string;
-  addressNumber?: string;
-  addressComplement?: string | null;
-  phone?: string;
-  mobilePhone?: string;
-}
+export type CreditCardHolderInfo =
+  AsaasSchemas['CreditCardHolderInfoRequestDTO'];
 
-export interface CreditCardResponse {
-  creditCardNumber?: string;
-  creditCardBrand?: string;
-  creditCardToken?: string;
-}
+export type CreditCardResponse =
+  AsaasSchemas['PaymentSaveWithCreditCardCreditCardDTO'];
 
-export type DiscountType = 'FIXED' | 'PERCENTAGE';
+export type DiscountType = AsaasSchemas['PaymentDiscountDiscountType'];
 
-export interface Discount {
-  value?: number;
-  dueDateLimitDays?: number;
-  type?: DiscountType;
-}
+export type Discount = AsaasSchemas['PaymentDiscountDTO'];
 
-export interface Fine {
-  value?: number;
-  type?: DiscountType;
-}
+export type Fine = AsaasSchemas['PaymentFineRequestDTO'];
 
-export interface Split {
-  walletId: string;
-  fixedValue?: number;
-  percentualValue?: number;
-  description?: string;
-}
+export type Split = AsaasSchemas['PaymentSplitRequestDTO'];
 
-export interface IAsaasPaymentLimitResponse {
-  creation?: Creation;
-}
+export type IAsaasPaymentLimitResponse =
+  AsaasSchemas['PaymentLimitsResponseDTO'];
 
-export interface Creation {
-  daily?: Daily;
-}
+export type Creation = AsaasSchemas['PaymentLimitsResponseCreationDTO'];
 
-export interface Daily {
-  limit?: number;
-  used?: number;
-  wasReached?: boolean;
-}
+export type Daily = AsaasSchemas['PaymentLimitsResponseCreationDailyDTO'];
 
-export interface IListInstallmentsParams {
-  offset?: number;
-  limit?: number;
-}
+export type IListInstallmentsParams = AsaasQueries['GET /installments'];
 
-export interface IAsaasPaymentInstallment {
-  object?: string;
-  id?: string;
-  value?: number;
-  netValue?: number;
-  paymentValue?: number;
-  installmentCount?: number;
-  billingType?: string;
-  paymentDate?: null;
-  description?: string;
-  expirationDay?: number;
-  deleted?: boolean;
-  dateCreated?: Date;
-  customer?: string;
-  paymentLink?: string;
-  transactionReceiptUrl?: null;
-  chargeback?: Chargeback;
-}
+export type IAsaasPaymentInstallment = WithNullable<
+  WithId<AsaasSchemas['InstallmentGetResponseDTO']>,
+  'chargeback' | 'checkoutSession' | 'description' | 'paymentLink' | 'refunds'
+>;
 
-export interface Chargeback {
-  status?: string;
-  reason?: string;
-}
+export type Chargeback = AsaasSchemas['PaymentChargebackResponseDTO'];
 
 export type IListAsaasInstallmentsResponse =
   IAsaasPagination<IAsaasPaymentInstallment>;
 
-export interface IInstallmentsParams {
-  sort?: string;
-  order?: string;
-}
+export type IInstallmentsParams =
+  AsaasQueries['GET /installments/{id}/paymentBook'];
 
 export type SubscriptionCycleType =
-  | 'WEEKLY'
-  | 'BIWEEKLY'
-  | 'MONTHLY'
-  | 'BIMONTHLY'
-  | 'QUARTERLY'
-  | 'SEMIANNUALLY'
-  | 'YEARLY';
+  AsaasSchemas['SubscriptionSaveRequestCycle'];
 
-export type SubscriptionBillingType =
-  | 'UNDEFINED'
-  | 'BOLETO'
-  | 'CREDIT_CARD'
-  | 'PIX';
+export type SubscriptionBillingType = BillingType;
 
 /**
  * Oferta do Pix Automático na assinatura: não oferecido, opcional ou
@@ -410,185 +206,56 @@ export type PixAutomaticAuthorizationMode =
 
 // Subscriptions
 // https://docs.asaas.com/reference/criar-nova-assinatura
-export interface ICreateSubscriptionParams {
-  customer: string;
-  billingType: SubscriptionBillingType;
-  value: number;
-  nextDueDate: string;
-  discount?: Discount;
-  interest?: Fine;
-  fine?: Fine;
-  cycle: SubscriptionCycleType;
-  description?: string;
-  endDate?: string;
-  maxPayments?: number;
-  externalReference?: string;
-  split?: Split[];
-  callback?: Callback;
-  pixAutomaticAuthorizationMode?: PixAutomaticAuthorizationMode;
-}
+export type ICreateSubscriptionParams =
+  AsaasSchemas['SubscriptionSaveRequestDTO'];
 
 // https://docs.asaas.com/reference/criar-assinatura-com-cartao-de-credito
-export interface ICreateSubscriptionWithCreditCardParams
-  extends ICreateSubscriptionParams {
-  creditCard?: CreditCard;
-  creditCardHolderInfo?: CreditCardHolderInfo;
-  creditCardToken?: string;
-  remoteIp?: string;
-}
+export type ICreateSubscriptionWithCreditCardParams =
+  ICreateSubscriptionParams &
+    Partial<AsaasSchemas['SubscriptionSaveWithCreditCardRequestDTO']>;
 
-export interface IListSubscriptionsParams {
-  customer?: string;
-  customerGroupName?: string;
-  billingType?: string;
-  status?: string;
+export type IListSubscriptionsParams = Omit<
+  AsaasQueries['GET /subscriptions'],
+  'deletedOnly' | 'includeDeleted'
+> & {
   deletedOnly?: boolean;
   includeDeleted?: boolean;
-  externalReference?: string;
-  order?: string;
-  sort?: string;
-  offset?: number;
-  limit?: number;
-}
+};
 
 export type IListSubscriptionsResponse = IAsaasPagination<ISubscription>;
 
 export type SubscriptionStatusType = 'ACTIVE' | 'INACTIVE';
 
-export interface IUpdateSubscriptionParams
-  extends Partial<ICreateSubscriptionParams> {
+export type IUpdateSubscriptionParams = Partial<ICreateSubscriptionParams> & {
   updatePendingPayments?: boolean;
   status?: SubscriptionStatusType;
-}
+};
 
-export interface ISubscription {
-  object?: string;
-  id?: string;
-  dateCreated?: string;
-  customer?: string;
-  paymentLink?: string;
-  billingType?: string;
-  value?: number;
-  cycle?: string;
-  nextDueDate?: string;
-  description?: string;
-  status?: string;
-  deleted?: boolean;
-  discount?: Discount;
-  fine?: Fine;
-  interest?: Fine;
-  creditCard?: CreditCardResponse;
-  endDate?: string | null;
-  maxPayments?: number | null;
-  externalReference?: string | null;
-  checkoutSession?: string | null;
+export type ISubscription = WithNullable<
+  Omit<WithId<AsaasSchemas['SubscriptionGetResponseDTO']>, 'split'>,
+  'checkoutSession' | 'description' | 'endDate' | 'maxPayments'
+> & {
   split?: ISubscriptionSplit[] | null;
-  pixAutomaticAuthorizationMode?: PixAutomaticAuthorizationMode;
-}
+  /** Vem quando a assinatura é paga com cartão. */
+  creditCard?: CreditCardResponse;
+};
 
-export interface ISubscriptionSplit {
-  walletId: string;
-  fixedValue?: number | null;
-  percentualValue?: number | null;
-  externalReference?: string | null;
-  description?: string | null;
-  status?: 'ACTIVE' | 'DISABLED';
-  disabledReason?: string | null;
-}
+export type ISubscriptionSplit = WithNullable<
+  WithRequired<AsaasSchemas['SubscriptionSplitResponseDTO'], 'walletId'>,
+  | 'description'
+  | 'disabledReason'
+  | 'externalReference'
+  | 'fixedValue'
+  | 'percentualValue'
+>;
 
-export interface ISubscriptionPayment {
-  object?: string;
-  id?: string;
-  dateCreated?: string;
-  customer?: string;
-  paymentLink?: string;
-  value?: number;
-  netValue?: number;
-  originalValue?: string;
-  interestValue?: string;
-  description?: string;
-  billingType?: string;
-  canBePaidAfterDueDate?: boolean;
-  status?: string;
-  dueDate?: string;
-  originalDueDate?: string;
-  paymentDate?: string;
-  clientPaymentDate?: string;
-  installmentNumber?: string;
-  invoiceUrl?: string;
-  invoiceNumber?: string;
-  externalReference?: string;
-  deleted?: boolean;
-  bankSlipUrl?: string;
-  postalService?: boolean;
-  anticipated?: boolean;
-  anticipable?: boolean;
-}
+/** Mesma cobrança de `payments`. */
+export type ISubscriptionPayment = IAsaasPaymentResponse;
 
 export type IListSubscriptionPaymentsResponse =
   IAsaasPagination<ISubscriptionPayment>;
 
-export interface IPixTransaction {
-  id: string;
-  transferId: string;
-  endToEndIdentifier?: string;
-  finality?: string;
-  value: number;
-  changeValue?: number;
-  refundedValue: number;
-  dateCreated: string;
-  effectiveDate: string;
-  scheduledDate?: string;
-  status: string;
-  type: string;
-  originType: string;
-  conciliationIdentifier?: string;
-  description?: string;
-  transactionReceiptUrl?: string;
-  chargedFeeValue: number;
-  canBeRefunded: boolean;
-  refundDisabledReason?: string;
-  refusalReason?: string;
-  canBeCanceled: boolean;
-  originalTransaction?: string;
-  externalAccount: PixTransactionExternalAccount;
-  qrCode?: string;
-  payment?: string;
-  addressKey?: string;
-  addressKeyType?: string;
-  externalReference?: string;
-}
-
-export interface PixTransactionExternalAccount {
-  ispb: number;
-  ispbName: string;
-  name: string;
-  agency: string;
-  account: string;
-  accountDigit: string;
-  accountType: string;
-  cpfCnpj: string;
-  addressKey?: string;
-  addressKeyType?: string;
-}
-
-export type IListPixTransactionsResponse = IAsaasPagination<IPixTransaction>;
-
-export interface IListPixTransactionsParams {
-  offset?: number;
-}
-
-export interface IPixStaticQrCode {
-  addressKey: string;
-  description?: string;
-  value: number;
-  format?: string;
-  /** Data e hora, no formato `YYYY-MM-DD HH:mm:ss`. */
-  expirationDate?: string;
-  expirationSeconds?: number;
-  allowsMultiplePayments?: boolean;
-  externalReference?: string;
-}
+export type IPixStaticQrCode = AsaasSchemas['PixQrCodeSaveRequestDTO'];
 
 export interface IPixStaticQrCodeResponse {
   id: string;

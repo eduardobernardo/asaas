@@ -1,5 +1,4 @@
-import { AxiosInstance } from 'axios';
-import { APIOptions } from '../types/AsaasTypes';
+import { AsaasList } from '../http/paginate';
 import {
   ICreatePixAutomaticAuthorizationParams,
   IListPixAutomaticAuthorizationsParams,
@@ -13,107 +12,65 @@ import {
 import { BaseAPI } from './BaseAPI';
 
 export class PixAutomaticAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
   async createAuthorization(
     params: ICreatePixAutomaticAuthorizationParams,
   ): Promise<IPixAutomaticAuthorizationResponse> {
-    try {
-      const response = await this.apiClient.post(
-        '/pix/automatic/authorizations',
-        params,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao criar a autorização do Pix Automático:',
-      );
-    }
+    return this.request(
+      'Erro ao criar a autorização do Pix Automático:',
+      'POST',
+      '/pix/automatic/authorizations',
+      { body: params },
+    );
   }
 
-  async listAuthorizations(
+  listAuthorizations(
     params?: IListPixAutomaticAuthorizationsParams,
-  ): Promise<IListPixAutomaticAuthorizationsResponse> {
-    try {
-      const response = await this.apiClient.get(
-        '/pix/automatic/authorizations',
-        { params },
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter a lista de autorizações do Pix Automático:',
-      );
-    }
+  ): AsaasList<IListPixAutomaticAuthorizationsResponse> {
+    return this.requestList(
+      'Erro ao obter a lista de autorizações do Pix Automático:',
+      '/pix/automatic/authorizations',
+      params,
+    );
   }
 
   async getAuthorizationById(
     id: string,
   ): Promise<IPixAutomaticAuthorizationResponse> {
-    try {
-      const response = await this.apiClient.get(
-        `/pix/automatic/authorizations/${id}`,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter a autorização do Pix Automático:',
-      );
-    }
+    return this.request(
+      'Erro ao obter a autorização do Pix Automático:',
+      'GET',
+      `/pix/automatic/authorizations/${id}`,
+    );
   }
 
   async cancelAuthorization(
     id: string,
   ): Promise<IPixAutomaticAuthorizationResponse> {
-    try {
-      const response = await this.apiClient.delete(
-        `/pix/automatic/authorizations/${id}`,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao cancelar a autorização do Pix Automático:',
-      );
-    }
+    return this.request(
+      'Erro ao cancelar a autorização do Pix Automático:',
+      'DELETE',
+      `/pix/automatic/authorizations/${id}`,
+    );
   }
 
-  async listPaymentInstructions(
+  listPaymentInstructions(
     params?: IListPixAutomaticPaymentInstructionsParams,
-  ): Promise<IListPixAutomaticPaymentInstructionsResponse> {
-    try {
-      const response = await this.apiClient.get(
-        '/pix/automatic/paymentInstructions',
-        { params },
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter a lista de instruções de pagamento do Pix Automático:',
-      );
-    }
+  ): AsaasList<IListPixAutomaticPaymentInstructionsResponse> {
+    return this.requestList(
+      'Erro ao obter a lista de instruções de pagamento do Pix Automático:',
+      '/pix/automatic/paymentInstructions',
+      params,
+    );
   }
 
   async getPaymentInstructionById(
     id: string,
   ): Promise<IPixAutomaticPaymentInstructionResponse> {
-    try {
-      const response = await this.apiClient.get(
-        `/pix/automatic/paymentInstructions/${id}`,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter a instrução de pagamento do Pix Automático:',
-      );
-    }
+    return this.request(
+      'Erro ao obter a instrução de pagamento do Pix Automático:',
+      'GET',
+      `/pix/automatic/paymentInstructions/${id}`,
+    );
   }
 
   /**
@@ -124,16 +81,11 @@ export class PixAutomaticAPI extends BaseAPI {
     id: string,
     params: IRetryPixAutomaticPaymentInstructionParams,
   ): Promise<void> {
-    try {
-      await this.apiClient.post(
-        `/pix/automatic/paymentInstructions/${id}/retries`,
-        params,
-      );
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao criar a retentativa da instrução de pagamento:',
-      );
-    }
+    return this.request(
+      'Erro ao criar a retentativa da instrução de pagamento:',
+      'POST',
+      `/pix/automatic/paymentInstructions/${id}/retries`,
+      { body: params, responseType: 'none' },
+    );
   }
 }
