@@ -287,6 +287,7 @@ export interface Discount {
 
 export interface Fine {
   value?: number;
+  type?: DiscountType;
 }
 
 export interface Split {
@@ -445,8 +446,18 @@ export interface ISubscription {
   maxPayments?: number | null;
   externalReference?: string | null;
   checkoutSession?: string | null;
-  split?: Split[] | null;
+  split?: ISubscriptionSplit[] | null;
   pixAutomaticAuthorizationMode?: PixAutomaticAuthorizationMode;
+}
+
+export interface ISubscriptionSplit {
+  walletId: string;
+  fixedValue?: number | null;
+  percentualValue?: number | null;
+  externalReference?: string | null;
+  description?: string | null;
+  status?: 'ACTIVE' | 'DISABLED';
+  disabledReason?: string | null;
 }
 
 export interface ISubscriptionPayment {

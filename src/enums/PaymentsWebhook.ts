@@ -118,4 +118,39 @@ export enum PaymentsWebhook {
    * Fatura da cobrança visualizada pelo cliente.
    */
   PAYMENT_CHECKOUT_VIEWED = 'PAYMENT_CHECKOUT_VIEWED',
+
+  /**
+   * Estorno negado. O motivo vem em `additionalInfo.denialReason`.
+   */
+  PAYMENT_REFUND_DENIED = 'PAYMENT_REFUND_DENIED',
+
+  /**
+   * Registro do boleto cancelado após o vencimento. A cobrança não é removida.
+   */
+  PAYMENT_BANK_SLIP_CANCELLED = 'PAYMENT_BANK_SLIP_CANCELLED',
+
+  /**
+   * Cartão de crédito inválido.
+   */
+  PAYMENT_CREDIT_CARD_INVALID = 'PAYMENT_CREDIT_CARD_INVALID',
+
+  /**
+   * Split da cobrança cancelado.
+   */
+  PAYMENT_SPLIT_CANCELLED = 'PAYMENT_SPLIT_CANCELLED',
+
+  /**
+   * Valor da cobrança bloqueado por divergência de split.
+   */
+  PAYMENT_SPLIT_DIVERGENCE_BLOCK = 'PAYMENT_SPLIT_DIVERGENCE_BLOCK',
+
+  /**
+   * Bloqueio da cobrança por divergência de split finalizado.
+   */
+  PAYMENT_SPLIT_DIVERGENCE_BLOCK_FINISHED = 'PAYMENT_SPLIT_DIVERGENCE_BLOCK_FINISHED',
+
+  /**
+   * Split da cobrança liquidado.
+   */
+  PAYMENT_SPLIT_DONE = 'PAYMENT_SPLIT_DONE',
 }
