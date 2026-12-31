@@ -2,6 +2,7 @@ import { createServer, Server } from 'http';
 import { AddressInfo } from 'net';
 import { inspect } from 'util';
 import { AsaasClient, PhoneRechargeWebhook } from '../index';
+import { describeError } from '../utils/describe-error';
 
 // Servidor HTTP real no lugar de um mock do axios: o que se verifica aqui é o
 // que de fato sai pela rede (verbo, URL e corpo).
@@ -367,7 +368,7 @@ describe('HTTP requests', () => {
   test('covers every public client method', () => {
     const client = createClient();
     const methods = Object.entries(client)
-      .filter(([, api]) => typeof api === 'object')
+      .filter(([, api]) => api !== null && typeof api === 'object')
       .flatMap(([name, api]) =>
         Object.getOwnPropertyNames(Object.getPrototypeOf(api))
           .filter((method) => method !== 'constructor')
@@ -443,6 +444,47 @@ describe('error logging', () => {
 
     expect(logged).toContain('ECONNREFUSED');
     expectNoSecrets();
+  });
+});
+
+describe('describeError', () => {
+  test('strips query string from config.url', () => {
+    expect(
+      describeError({
+        message: 'fail',
+        config: { url: '/customers?cpfCnpj=123' },
+      }),
+    ).toEqual({
+      message: 'fail',
+      url: '/customers',
+    });
+  });
+
+  test('ignores non-object and empty items in response.data.errors', () => {
+    expect(
+      describeError({
+        message: 'fail',
+        response: {
+          data: {
+            errors: [null, 'str', {}, { code: 'x', description: 'y' }],
+          },
+        },
+      }),
+    ).toEqual({
+      message: 'fail',
+      errors: [{ code: 'x', description: 'y' }],
+    });
+  });
+
+  test('tolerates non-string config.method without throwing', () => {
+    expect(
+      describeError({
+        message: 'fail',
+        config: { method: 123 },
+      }),
+    ).toEqual({
+      message: 'fail',
+    });
   });
 });
 
