@@ -1,50 +1,50 @@
-# Migrating from 1.x to 2.0.0
+# Migrando da 1.x para a 2.0.0
 
-Method names did not change: `payments.new`, `customers.list` and all the others are still there. What changed is how errors arrive, the runtime requirements and a set of types that did not match the API.
+Os nomes dos métodos não mudaram: `payments.new`, `customers.list` e todos os demais continuam iguais. O que mudou foi como os erros são lançados, os requisitos de runtime e um conjunto de tipos que não correspondia à API real.
 
-Update, run your type check and use the sections below for each error. The changes the compiler does **not** catch are marked with ⚠️; read those first.
+Atualize o pacote, rode o typecheck do seu projeto e use as seções abaixo para cada erro. As mudanças que o compilador **não** pega estão marcadas com ⚠️ — leia essas primeiro.
 
-- [Requirements and package](#requirements-and-package)
-- [Errors](#errors)
-- [Requests](#requests)
-- [Methods](#methods)
-- [Types](#types)
+- [Requisitos e pacote](#requisitos-e-pacote)
+- [Erros](#erros)
+- [Requisições](#requisições)
+- [Métodos](#métodos)
+- [Tipos](#tipos)
 
-## Requirements and package
+## Requisitos e pacote
 
-### Node.js 18 or later
+### Node.js 18 ou superior
 
-The SDK now uses the native `fetch` and has no runtime dependencies. In 1.x it used axios.
+O SDK agora usa o `fetch` nativo e não possui dependências de runtime. Na 1.x ele usava `axios`.
 
-### Only `asaas` can be imported
+### Apenas `asaas` pode ser importado
 
-The package declares `exports`, with ESM and CommonJS entries. Deep imports stop working.
+O pacote declara `exports` com entradas ESM e CommonJS. Imports profundos deixam de funcionar:
 
 ```ts
-// Before
+// Antes
 import { IAsaasPayment } from 'asaas/dist/types/AsaasTypes';
 
-// After
+// Depois
 import { IAsaasPayment } from 'asaas';
 ```
 
-### ⚠️ Mocks and interceptors of axios no longer apply
+### ⚠️ Mocks e interceptors do `axios` não se aplicam mais
 
-`jest.mock('axios')`, `nock` versions without `fetch` support and global axios interceptors no longer see the requests. Pass your own `fetch`:
+`jest.mock('axios')`, versões do `nock` sem suporte a `fetch` e interceptors globais do axios não enxergam mais as requisições. Passe seu próprio `fetch`:
 
 ```ts
-// Before
+// Antes
 jest.mock('axios');
 
-// After
+// Depois
 const asaas = new AsaasClient('key', {
   fetch: async () => Response.json({ id: 'cus_1' }),
 });
 ```
 
-### ⚠️ `HTTP_PROXY` and `HTTPS_PROXY` are not read automatically
+### ⚠️ `HTTP_PROXY` e `HTTPS_PROXY` não são lidos automaticamente
 
-axios read these variables; the native `fetch` does not by default. If you depend on a proxy, pass a `fetch` that uses it, for example with [undici](https://undici.nodejs.org):
+O `axios` lia essas variáveis; o `fetch` nativo não faz isso por padrão. Se você depende de proxy, passe um `fetch` configurado — por exemplo com [undici](https://undici.nodejs.org):
 
 ```ts
 import { EnvHttpProxyAgent, fetch as undiciFetch } from 'undici';
@@ -56,16 +56,16 @@ const asaas = new AsaasClient(process.env.ASAAS_API_KEY!, {
 });
 ```
 
-Uploads need the `FormData` of the same undici, so test them if you use this option.
+Uploads precisam do `FormData` do mesmo `undici`, então teste esse fluxo caso use essa opção.
 
-## Errors
+## Erros
 
-### ⚠️ Failures throw `AsaasError` instead of `AxiosError`
+### ⚠️ Falhas lançam `AsaasError` em vez de `AxiosError`
 
-`error.response`, `error.config` and `error.isAxiosError` no longer exist. Code such as `error.response?.data` does not break: it silently becomes `undefined`.
+`error.response`, `error.config` e `error.isAxiosError` não existem mais. Código como `error.response?.data` não quebra em tempo de compilação: ele passa a retornar `undefined` silenciosamente.
 
 ```ts
-// Before
+// Antes
 try {
   await asaas.payments.new(payment);
 } catch (error) {
@@ -74,7 +74,7 @@ try {
   }
 }
 
-// After
+// Depois
 try {
   await asaas.payments.new(payment);
 } catch (error) {
@@ -87,82 +87,82 @@ try {
 | 1.x | 2.0.0 |
 | :-- | :-- |
 | `error.response?.status` | `error.status` |
-| `error.response?.data.errors` | `error.errors` (always an array) |
+| `error.response?.data.errors` | `error.errors` (sempre um array) |
 | `error.response?.data.errors[0].code` | `error.code` |
-| `error.code` without a response (`ECONNABORTED`, `ECONNREFUSED`…) | `error.code` (`TIMEOUT`, `NETWORK_ERROR` or the system code) |
-| `error.config.method`, `error.config.url` | `error.method`, `error.url` (path only, without the query) |
-| `error.response?.headers['ratelimit-reset']` | `error.retryAfter`, in seconds |
+| `error.code` sem resposta (`ECONNABORTED`, `ECONNREFUSED`…) | `error.code` (`TIMEOUT`, `NETWORK_ERROR` ou código do sistema) |
+| `error.config.method`, `error.config.url` | `error.method`, `error.url` (apenas o caminho, sem query string) |
+| `error.response?.headers['ratelimit-reset']` | `error.retryAfter`, em segundos |
 
-`error.message` is now the description returned by the API, when there is one. The API key, the headers, the query and the request body are not in the error, so it is safe to log.
+`error.message` agora traz a descrição retornada pela API, quando existir. A API key, os headers, a query e o corpo da requisição nunca entram no erro, então é seguro logá-lo.
 
-### ⚠️ Errors are no longer printed by default
+### ⚠️ Erros não são mais impressos no console por padrão
 
 ```ts
-// Before: printed unless you passed printError: false
+// Antes: imprimia, a menos que passasse printError: false
 new AsaasClient(key);
 
-// After: to keep printing
+// Depois: para continuar imprimindo
 new AsaasClient(key, { printError: true });
 ```
 
-## Requests
+## Requisições
 
-### ⚠️ Requests time out after 60 seconds
+### ⚠️ Requisições têm timeout de 60 segundos
 
-There was no limit in 1.x. Change it with `timeout`, in milliseconds; `0` turns it off. After a timeout on a write you cannot know whether the API processed it: look the charge up by `externalReference` before trying again.
+Não havia limite na 1.x. Ajuste com `timeout`, em milissegundos; `0` desativa. Após um timeout em uma escrita, não há como saber se a API processou a operação: consulte a cobrança pelo `externalReference` antes de tentar novamente.
 
-### Ids are encoded in the URL
+### IDs são codificados na URL
 
-In 1.x an id went into the URL as it was, so `payments.getById('../customers/1')` reached another resource. Ids are now encoded, and an empty one throws a `TypeError` before any request. Nothing changes for ids returned by the API.
+Na 1.x, o id entrava cru na URL — `payments.getById('../customers/1')` alcançava outro recurso. Agora os ids são codificados com `encodeURIComponent`, e um id vazio ou inválido (`.` / `..`) rejeita com `TypeError` antes de qualquer requisição. Nada muda para ids devolvidos pela API.
 
-### ⚠️ Queries are retried after a 429 or a network failure
+### ⚠️ Consultas (`GET`) repetem em 429 ou falha de rede
 
-A `GET` is tried up to 2 more times, waiting for `RateLimit-Reset` (or `Retry-After` when `RateLimit-Reset` is absent). Creating, updating and deleting are never retried. If you already have your own retry, turn this one off:
+Um `GET` é repetido até 2 vezes por padrão, aguardando `RateLimit-Reset` (ou `Retry-After` quando `RateLimit-Reset` não vier). Criações, atualizações e remoções nunca são repetidas. Se você já possui lógica própria de retry, desative com:
 
 ```ts
 new AsaasClient(key, { maxRetries: 0 });
 ```
 
-## Methods
+## Métodos
 
-### `list` methods return a promise you can also iterate
+### Métodos `list` retornam uma promise que também é iterável
 
-`await` still returns the same page. The return type is now `AsaasList`, which only matters if you declared it or replaced the method in a test.
+O `await` continua retornando a mesma página. O tipo de retorno agora é `AsaasList`, o que só importa se você declarou o tipo explicitamente ou substituiu o método em testes.
 
 ```ts
-const page = await asaas.payments.list({ limit: 100 }); // unchanged
+const page = await asaas.payments.list({ limit: 100 }); // inalterado
 
 for await (const payment of asaas.payments.list({ limit: 100 })) {
-  // every payment, in as many requests as needed
+  // todas as cobranças, em quantas requisições forem necessárias
 }
 ```
 
-### `installments.paymentBook` returns the PDF
+### `installments.paymentBook` retorna os bytes do PDF
 
-It was typed as a bank slip, but the API answers with a PDF, which 1.x corrupted by decoding it as text.
+Antes estava tipado como boleto, mas a API devolve um PDF — que a 1.x corrompia ao decodificar como texto.
 
 ```ts
-// Before
+// Antes
 const { identificationField } = await asaas.installments.paymentBook(id);
 
-// After
+// Depois
 const pdf = await asaas.installments.paymentBook(id); // Uint8Array
-await writeFile('book.pdf', pdf);
+await writeFile('carne.pdf', pdf);
 ```
 
-### `installments.refund` returns the installment
+### `installments.refund` retorna o parcelamento
 
-It was typed as a payment. It also accepts `{ value }` for a partial refund.
+Antes estava tipado como uma cobrança. Agora também aceita `{ value }` para estorno parcial.
 
-### `myAccount.updatePaymentCheckoutConfig` sends a file
+### `myAccount.updatePaymentCheckoutConfig` envia arquivo via `multipart/form-data`
 
-The API expects `multipart/form-data`. The logo is now the file itself and the three colors are required.
+O logo agora é enviado como arquivo (`IAsaasFile`) e as três cores são obrigatórias:
 
 ```ts
-// Before
+// Antes
 await asaas.myAccount.updatePaymentCheckoutConfig({ logoFile: 'logo.png' });
 
-// After
+// Depois
 await asaas.myAccount.updatePaymentCheckoutConfig({
   logoBackgroundColor: '#FFFFFF',
   infoBackgroundColor: '#FFFFFF',
@@ -175,81 +175,81 @@ await asaas.myAccount.updatePaymentCheckoutConfig({
 });
 ```
 
-The response has `logoUrl` and no longer declares `logoFile`.
+A resposta traz `logoUrl` e não declara mais `logoFile`.
 
-### ⚠️ `parseWebhookPayload` validates known events
+### ⚠️ `parseWebhookPayload` valida eventos conhecidos
 
-In 1.x any string starting with a known prefix (such as `PAYMENT_UNKNOWN`) was accepted. Now only the 116 documented webhook events and 6 Pix Credit events are accepted; unknown or malformed payloads return `null`.
+Na 1.x qualquer string começando com um prefixo conhecido (como `PAYMENT_UNKNOWN`) era aceita. Agora apenas os 116 eventos documentados da API e os 6 eventos de crédito Pix são aceitos; eventos desconhecidos ou payloads inválidos retornam `null`.
 
-## Types
+## Tipos
 
-Request and response types now come from the API documentation. The exported names are the same. `AsaasSchemas` and `AsaasQueries` give access to every documented schema.
+Os tipos de entrada e saída agora são gerados diretamente da documentação da API. Os nomes exportados continuam iguais, e `AsaasSchemas` e `AsaasQueries` expõem todos os schemas documentados.
 
-### ⚠️ Response dates are `string`
+### ⚠️ Datas nas respostas agora são `string`
 
-The API always returned strings; the types said `Date`. This affects `dateCreated`, `dueDate`, `originalDueDate` and `confirmedDate` of payments, `dateCreated` of installments and `expirationDate` of the Pix QR Code. In JavaScript nothing changes. In TypeScript:
+A API sempre retornou strings, mas os tipos da 1.x declaravam `Date`. Isso afeta `dateCreated`, `dueDate`, `originalDueDate` e `confirmedDate` em cobranças, `dateCreated` em parcelamentos e `expirationDate` no QR Code Pix. Em JavaScript nada muda. Em TypeScript:
 
 ```ts
-// Before: compiled, and failed at runtime
+// Antes: compilava e falhava em runtime
 payment.dueDate?.getTime();
 
-// After
+// Depois
 if (payment.dueDate) new Date(payment.dueDate).getTime();
 ```
 
-Dates you **send** still accept `string` or `Date`, except `expirationDate` (which is a date-time without offset and throws a `TypeError` if passed a `Date` — pass a `YYYY-MM-DD HH:mm:ss` string).
+Datas **enviadas** continuam aceitando `string` ou `Date`, exceto `expirationDate` (que é data e hora sem offset e lança `TypeError` se receber `Date` — passe uma string `YYYY-MM-DD HH:mm:ss`).
 
-### Fields that can be `null`
+### Campos que podem ser `null`
 
 ```ts
-// Before
+// Antes
 invoice.pdfUrl.startsWith('https');
 
-// After
+// Depois
 invoice.pdfUrl?.startsWith('https');
 ```
 
-| Type | Fields that now include `null` |
+| Tipo | Campos que agora incluem `null` |
 | :-- | :-- |
 | `IInvoiceResponse` | `statusDescription`, `pdfUrl`, `xmlUrl`, `rpsSerie`, `rpsNumber`, `number`, `validationCode`, `estimatedTaxesDescription`, `installment`, `externalReference`, `municipalServiceId` |
 | `ITransferResponse` | `description`, `failReason`, `transactionReceiptUrl`, `externalReference`, `bankAccount` |
-| `IAccountResponse` | `tradingName`, `phone`, `mobilePhone`, `complement`, `companyType`, `birthDate`, `site`, `incomeValue`, `incomeRange` (the last two may also be absent) |
+| `IAccountResponse` | `tradingName`, `phone`, `mobilePhone`, `complement`, `companyType`, `birthDate`, `site`, `incomeValue`, `incomeRange` (os dois últimos também podem vir ausentes) |
 | `ICommercialInfoResponse` | `denialReason`, `companyName`, `companyType`, `phone`, `mobilePhone`, `site`, `complement`, `incomeRange` |
 | `IBillResponse` | `paymentDate`, `companyName`, `externalReference` |
 | `IAsaasPaymentResponse` | `subscription`, `installment`, `description`, `externalReference`, `confirmedDate`, `nossoNumero`, `bankSlipUrl` |
 | `ISubscription` | `description`, `paymentLink` |
 | `IAsaasPaymentInstallment` | `description`, `paymentLink` |
 
-### Values limited to the ones the API accepts
+### Valores restritos ao que a API aceita
 
-`billingType`, `status`, `cycle`, `personType` and similar fields were `string`. A literal in the call still compiles; a variable inferred as `string` does not.
+Campos como `billingType`, `status`, `cycle` e `personType` antes eram `string`. Um literal direto na chamada continua compilando; uma variável inferida como `string` não compila mais:
 
 ```ts
-// Before
+// Antes
 const payment = { customer, billingType: 'PIX', value: 10, dueDate };
 await asaas.payments.new(payment);
 
-// After
+// Depois
 const payment: IAsaasPayment = { customer, billingType: 'PIX', value: 10, dueDate };
 await asaas.payments.new(payment);
 ```
 
-### Card data is required
+### Dados do cartão são obrigatórios
 
-`CreditCard` and `CreditCardHolderInfo` declared every field as optional. Now only `addressComplement` and `mobilePhone` are, and `addressComplement` no longer accepts `null`: omit it.
+`CreditCard` e `CreditCardHolderInfo` declaravam todos os campos como opcionais. Agora apenas `addressComplement` e `mobilePhone` são opcionais, e `addressComplement` não aceita mais `null` (omita o campo).
 
-### Transfers and Pix transactions
+### Transferências e transações Pix
 
-- `ITransferResponse` no longer declares `pixAddressKey` and `pixAddressKeyType`: the key is in `bankAccount.pixAddressKey`.
-- `IBankAccountResponse.ispb` is now `bank.ispb`.
-- `IPixTransaction` follows the documented response of Pix transactions. `IPixTransactionDetails` is an alias of it.
-- `ISubscriptionPayment` is now the same as `IAsaasPaymentResponse`, with amounts as `number`.
+- `ITransferResponse` não declara mais `pixAddressKey` e `pixAddressKeyType`: a chave está em `bankAccount.pixAddressKey`.
+- `IBankAccountResponse.ispb` agora está em `bank.ispb`.
+- `IPixTransaction` segue a resposta documentada das transações Pix (`IPixTransactionDetails` é um alias).
+- `ISubscriptionPayment` agora é igual a `IAsaasPaymentResponse`, com valores numéricos (`number`).
 
-### Removed
+### Removidos
 
-| Removed | Use |
+| Removido | Use |
 | :-- | :-- |
-| `authorizedOnly`, in payments | `authorizeOnly`. ⚠️ The old name is not in the API documentation. In JavaScript it is still sent as is, so check your code: the charge may not be a pre-authorization. |
-| `effectiveDate[ge]` and `effectiveDate[le]`, in `invoices.list` | `effectiveDate[Ge]` and `effectiveDate[Le]` |
-| `PhoneRechargeWebhook.PHONE_RECHARGE_PENDING`, `_CANCELLED`, `_CONFIRMED` and `_REFUNDED` | The same names with the `MOBILE_` prefix |
-| `updatePayment`, in the invoice response | Nothing: it exists only in the request |
+| `authorizedOnly`, em cobranças | `authorizeOnly`. ⚠️ O nome antigo não existe na documentação da API. Em JavaScript ele continua sendo enviado como veio, então revise seu código: a cobrança pode não ser uma pré-autorização. |
+| `effectiveDate[ge]` e `effectiveDate[le]`, em `invoices.list` | `effectiveDate[Ge]` e `effectiveDate[Le]` |
+| `PhoneRechargeWebhook.PHONE_RECHARGE_PENDING`, `_CANCELLED`, `_CONFIRMED` e `_REFUNDED` | Os mesmos nomes com o prefixo `MOBILE_` |
+| `updatePayment`, na resposta de nota fiscal | Nada: o campo só existe na requisição |

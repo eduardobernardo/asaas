@@ -354,8 +354,6 @@ pnpm spec:report     # mostra diff da API, cobertura do SDK e eventos de webhook
 pnpm types:generate  # regenera src/types/generated a partir da spec (CI checa com types:check)
 ```
 
-Toda segunda-feira o workflow `Spec sync` executa `spec:sync`, `types:generate` e `spec:report`, abrindo ou atualizando automaticamente um PR na branch `bot/spec-sync` caso a API mude. Para ativá-lo, habilite **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
-
 ## Contribuindo
 
 Issues e pull requests são bem-vindos! Antes de abrir um PR:
