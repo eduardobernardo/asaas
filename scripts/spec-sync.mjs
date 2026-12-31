@@ -102,14 +102,20 @@ export function normalize(node, isNameMap = false) {
   if (!isObject(node)) return node;
 
   const entries = [];
+  let hasNullExample = false;
   for (const key of Object.keys(node).sort(byCodeUnit)) {
     const value = node[key];
     if (isNameMap) {
       entries.push([key, normalize(value)]);
       continue;
     }
-    if (key === 'example' && value === null && node.type) {
-      entries.push([NULL_EXAMPLE, true]);
+    if (
+      key === 'example' &&
+      value === null &&
+      node.type &&
+      !Object.hasOwn(node, NULL_EXAMPLE)
+    ) {
+      hasNullExample = true;
     }
     if (key === 'example' || key === 'examples') continue;
     if ((key === 'deprecated' || key === 'nullable') && value === false) {
@@ -139,6 +145,10 @@ export function normalize(node, isNameMap = false) {
       key,
       key === 'default' ? value : normalize(value, NAME_MAPS.has(key)),
     ]);
+  }
+  if (hasNullExample) {
+    entries.push([NULL_EXAMPLE, true]);
+    entries.sort(([a], [b]) => byCodeUnit(a, b));
   }
   // fromEntries defines own properties, so a "__proto__" key is harmless.
   return Object.fromEntries(entries);

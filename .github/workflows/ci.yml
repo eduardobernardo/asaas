@@ -30,9 +30,7 @@ jobs:
       - name: Load the built package
         run: node -e "new (require('./dist').AsaasClient)('key')"
       - name: Compile a consumer against the packed package
-        run: node scripts/check-package.mjs --skip-build
-      - name: Pack for the minimum Node.js version
-        run: npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+        run: node scripts/check-package.mjs --skip-build --keep-tarball "$RUNNER_TEMP/asaas.tgz"
       # The dev tools need a newer Node.js, so only the package runs here.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -40,11 +38,10 @@ jobs:
           package-manager-cache: false
       - name: Run the package on the minimum Node.js version
         run: |
-          mkdir "$RUNNER_TEMP/consumer"
-          cd "$RUNNER_TEMP/consumer"
-          npm init --yes
-          npm install --ignore-scripts "$RUNNER_TEMP"/asaas-*.tgz
-          node "$GITHUB_WORKSPACE/scripts/package-smoke.mjs"
+          mkdir -p "$RUNNER_TEMP/consumer/node_modules/asaas"
+          tar -xzf "$RUNNER_TEMP/asaas.tgz" --strip-components=1 -C "$RUNNER_TEMP/consumer/node_modules/asaas"
+          cp "$GITHUB_WORKSPACE/scripts/package-smoke.mjs" "$RUNNER_TEMP/consumer/smoke.mjs"
+          node "$RUNNER_TEMP/consumer/smoke.mjs"
 
   test:
     name: test (Node ${{ matrix.node }})

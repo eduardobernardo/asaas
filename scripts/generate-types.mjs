@@ -63,7 +63,8 @@ const asInput = (schema) => {
 };
 const asOutput = (schema) => {
   // In a list, a null example means an empty list, not a list of nulls.
-  const items = schema.items && { ...schema.items, nullable: undefined };
+  const items =
+    schema.items && (({ nullable: _nullable, ...rest }) => rest)(schema.items);
   return {
     ...schema,
     ...(items && { items }),

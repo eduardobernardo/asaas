@@ -200,20 +200,23 @@ test('does not write when a page fails or operations drop sharply', async (t) =>
 });
 
 test('keeps null examples, the only sign of a nullable field', () => {
-  assert.deepEqual(
-    normalize({
-      properties: {
-        example: { type: 'string', example: null },
-        name: { type: 'string', example: 'x' },
-      },
-    }),
-    {
-      properties: {
-        example: { 'x-null-example': true, type: 'string' },
-        name: { type: 'string' },
-      },
+  const normalized = normalize({
+    properties: {
+      example: { type: 'string', format: 'date', example: null },
+      name: { type: 'string', example: 'x' },
     },
-  );
+  });
+  assert.deepEqual(normalized, {
+    properties: {
+      example: { format: 'date', type: 'string', 'x-null-example': true },
+      name: { type: 'string' },
+    },
+  });
+  assert.deepEqual(Object.keys(normalized.properties.example), [
+    'format',
+    'type',
+    'x-null-example',
+  ]);
   const spec = mergeDefinitions([
     { slug: 'a', definition: definition('/v3/a') },
     {

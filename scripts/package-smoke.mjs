@@ -1,16 +1,12 @@
-// Executado por scripts/check-package.js e pelo CI dentro de um projeto que
-// tem o pacote instalado: carrega por `import` e por `require` e faz uma
-// chamada a um servidor local.
+// Copiado e executado por scripts/check-package.mjs e pelo CI dentro de um
+// projeto que tem o pacote instalado: carrega via `exports` por `import` e
+// por `require` e faz uma chamada a um servidor local.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import * as esm from 'asaas';
 
-const require = createRequire(`${process.cwd()}/`);
-const cjs = require('asaas');
-const esm = await import(
-  pathToFileURL(require.resolve('asaas').replace(/index\.js$/, 'index.mjs'))
-);
+const cjs = createRequire(import.meta.url)('asaas');
 
 assert.deepEqual(
   Object.keys(esm).sort(),

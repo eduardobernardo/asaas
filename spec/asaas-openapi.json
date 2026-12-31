@@ -23,8 +23,8 @@
             "in": "query",
             "name": "cpfCnpj",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -32,8 +32,8 @@
             "in": "query",
             "name": "email",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -50,8 +50,8 @@
             "in": "query",
             "name": "name",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -67,8 +67,8 @@
             "in": "query",
             "name": "walletId",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -827,8 +827,8 @@
             "in": "query",
             "name": "installment",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -853,8 +853,8 @@
             "in": "query",
             "name": "payment",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -1166,8 +1166,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -1227,8 +1227,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -1894,8 +1894,8 @@
             "in": "query",
             "name": "endDate",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -1920,8 +1920,8 @@
             "in": "query",
             "name": "startDate",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -2254,8 +2254,8 @@
             "in": "query",
             "name": "externalReference",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -2263,8 +2263,8 @@
             "in": "query",
             "name": "groupName",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4156,8 +4156,8 @@
             "in": "query",
             "name": "sort",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -4472,8 +4472,8 @@
             "in": "query",
             "name": "customer",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4497,8 +4497,8 @@
             "in": "query",
             "name": "externalReference",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4506,8 +4506,8 @@
             "in": "query",
             "name": "installment",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4532,8 +4532,8 @@
             "in": "query",
             "name": "payment",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4904,8 +4904,8 @@
             "in": "query",
             "name": "anticipable",
             "schema": {
-              "x-null-example": true,
-              "type": "boolean"
+              "type": "boolean",
+              "x-null-example": true
             }
           },
           {
@@ -4913,8 +4913,8 @@
             "in": "query",
             "name": "anticipated",
             "schema": {
-              "x-null-example": true,
-              "type": "boolean"
+              "type": "boolean",
+              "x-null-example": true
             }
           },
           {
@@ -4930,8 +4930,8 @@
             "in": "query",
             "name": "checkoutSession",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4939,8 +4939,8 @@
             "in": "query",
             "name": "customer",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4948,8 +4948,8 @@
             "in": "query",
             "name": "customerGroupName",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4957,8 +4957,8 @@
             "in": "query",
             "name": "dateCreated[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4966,8 +4966,8 @@
             "in": "query",
             "name": "dateCreated[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4975,8 +4975,8 @@
             "in": "query",
             "name": "dueDate[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4984,8 +4984,8 @@
             "in": "query",
             "name": "dueDate[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -4993,8 +4993,8 @@
             "in": "query",
             "name": "estimatedCreditDate",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -5002,8 +5002,8 @@
             "in": "query",
             "name": "estimatedCreditDate[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -5011,8 +5011,8 @@
             "in": "query",
             "name": "estimatedCreditDate[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -5020,8 +5020,8 @@
             "in": "query",
             "name": "externalReference",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -5029,8 +5029,8 @@
             "in": "query",
             "name": "installment",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -5063,8 +5063,8 @@
             "in": "query",
             "name": "paymentDate",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -5072,8 +5072,8 @@
             "in": "query",
             "name": "paymentDate[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -5081,8 +5081,8 @@
             "in": "query",
             "name": "paymentDate[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -5090,8 +5090,8 @@
             "in": "query",
             "name": "pixQrCodeId",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -5107,8 +5107,8 @@
             "in": "query",
             "name": "subscription",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -5116,8 +5116,8 @@
             "in": "query",
             "name": "user",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -5278,8 +5278,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -5334,8 +5334,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -5393,8 +5393,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -5460,8 +5460,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -5527,8 +5527,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -5594,8 +5594,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -5661,8 +5661,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -5728,8 +5728,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -7005,8 +7005,8 @@
             "in": "query",
             "name": "payment",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -7014,8 +7014,8 @@
             "in": "query",
             "name": "requestEndDate",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -7023,8 +7023,8 @@
             "in": "query",
             "name": "requestStartDate",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -7620,8 +7620,8 @@
             "in": "query",
             "name": "active",
             "schema": {
-              "x-null-example": true,
-              "type": "boolean"
+              "type": "boolean",
+              "x-null-example": true
             }
           },
           {
@@ -7629,8 +7629,8 @@
             "in": "query",
             "name": "externalReference",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -7638,8 +7638,8 @@
             "in": "query",
             "name": "includeDeleted",
             "schema": {
-              "x-null-example": true,
-              "type": "boolean"
+              "type": "boolean",
+              "x-null-example": true
             }
           },
           {
@@ -7656,8 +7656,8 @@
             "in": "query",
             "name": "name",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8349,8 +8349,8 @@
             "in": "query",
             "name": "anticipable",
             "schema": {
-              "x-null-example": true,
-              "type": "boolean"
+              "type": "boolean",
+              "x-null-example": true
             }
           },
           {
@@ -8358,8 +8358,8 @@
             "in": "query",
             "name": "anticipated",
             "schema": {
-              "x-null-example": true,
-              "type": "boolean"
+              "type": "boolean",
+              "x-null-example": true
             }
           },
           {
@@ -8375,8 +8375,8 @@
             "in": "query",
             "name": "checkoutSession",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8384,8 +8384,8 @@
             "in": "query",
             "name": "customer",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8393,8 +8393,8 @@
             "in": "query",
             "name": "customerGroupName",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8402,8 +8402,8 @@
             "in": "query",
             "name": "dateCreated[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8411,8 +8411,8 @@
             "in": "query",
             "name": "dateCreated[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8420,8 +8420,8 @@
             "in": "query",
             "name": "dueDate[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8429,8 +8429,8 @@
             "in": "query",
             "name": "dueDate[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8438,8 +8438,8 @@
             "in": "query",
             "name": "estimatedCreditDate",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8447,8 +8447,8 @@
             "in": "query",
             "name": "estimatedCreditDate[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8456,8 +8456,8 @@
             "in": "query",
             "name": "estimatedCreditDate[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8465,8 +8465,8 @@
             "in": "query",
             "name": "externalReference",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8474,8 +8474,8 @@
             "in": "query",
             "name": "installment",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8508,8 +8508,8 @@
             "in": "query",
             "name": "paymentDate",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8517,8 +8517,8 @@
             "in": "query",
             "name": "paymentDate[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8526,8 +8526,8 @@
             "in": "query",
             "name": "paymentDate[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8535,8 +8535,8 @@
             "in": "query",
             "name": "pixQrCodeId",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8552,8 +8552,8 @@
             "in": "query",
             "name": "subscription",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8561,8 +8561,8 @@
             "in": "query",
             "name": "user",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -8821,8 +8821,8 @@
             "in": "query",
             "name": "creditDate[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8830,8 +8830,8 @@
             "in": "query",
             "name": "creditDate[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8856,8 +8856,8 @@
             "in": "query",
             "name": "paymentConfirmedDate[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8865,8 +8865,8 @@
             "in": "query",
             "name": "paymentConfirmedDate[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8874,8 +8874,8 @@
             "in": "query",
             "name": "paymentId",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -8940,8 +8940,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -9000,8 +9000,8 @@
             "in": "query",
             "name": "creditDate[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -9009,8 +9009,8 @@
             "in": "query",
             "name": "creditDate[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -9035,8 +9035,8 @@
             "in": "query",
             "name": "paymentConfirmedDate[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -9044,8 +9044,8 @@
             "in": "query",
             "name": "paymentConfirmedDate[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -9053,8 +9053,8 @@
             "in": "query",
             "name": "paymentId",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -9119,8 +9119,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -9180,8 +9180,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -9236,8 +9236,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -9361,8 +9361,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -9428,8 +9428,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -9489,8 +9489,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -9616,8 +9616,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -9694,8 +9694,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -9753,8 +9753,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -9820,8 +9820,8 @@
             "name": "documentId",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -9830,8 +9830,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -9886,8 +9886,8 @@
             "name": "documentId",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -9896,8 +9896,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -9955,8 +9955,8 @@
             "name": "documentId",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -9965,8 +9965,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10032,8 +10032,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10093,8 +10093,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10154,8 +10154,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10221,8 +10221,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10288,8 +10288,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10349,8 +10349,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10416,8 +10416,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10483,8 +10483,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10544,8 +10544,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10611,8 +10611,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10672,8 +10672,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10739,8 +10739,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -10824,8 +10824,8 @@
             "in": "query",
             "name": "statusList",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -11366,8 +11366,8 @@
             "in": "query",
             "name": "authorizationId",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -11383,8 +11383,8 @@
             "in": "query",
             "name": "paymentId",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -11836,8 +11836,8 @@
             "in": "query",
             "name": "endToEndIdentifier",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -11943,8 +11943,8 @@
             "in": "query",
             "name": "searchText",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -12346,8 +12346,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -12519,8 +12519,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -12586,8 +12586,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -12653,8 +12653,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -12720,8 +12720,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -12787,8 +12787,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -12854,8 +12854,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -12921,8 +12921,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -12988,8 +12988,8 @@
             "name": "id",
             "required": true,
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           }
         ],
@@ -13062,8 +13062,8 @@
             "in": "query",
             "name": "customer",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -13071,8 +13071,8 @@
             "in": "query",
             "name": "customerGroupName",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -13080,8 +13080,8 @@
             "in": "query",
             "name": "deletedOnly",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -13089,8 +13089,8 @@
             "in": "query",
             "name": "externalReference",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -13098,8 +13098,8 @@
             "in": "query",
             "name": "includeDeleted",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -13124,8 +13124,8 @@
             "in": "query",
             "name": "order",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -13133,8 +13133,8 @@
             "in": "query",
             "name": "sort",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -13757,8 +13757,8 @@
             "in": "query",
             "name": "externalReference",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -13851,8 +13851,8 @@
             "in": "query",
             "name": "month",
             "schema": {
-              "x-null-example": true,
-              "type": "integer"
+              "type": "integer",
+              "x-null-example": true
             }
           },
           {
@@ -13868,8 +13868,8 @@
             "in": "query",
             "name": "sort",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -13877,8 +13877,8 @@
             "in": "query",
             "name": "year",
             "schema": {
-              "x-null-example": true,
-              "type": "integer"
+              "type": "integer",
+              "x-null-example": true
             }
           }
         ],
@@ -14072,8 +14072,8 @@
             "in": "query",
             "name": "dateCreated[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -14081,8 +14081,8 @@
             "in": "query",
             "name": "dateCreated[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -14090,8 +14090,8 @@
             "in": "query",
             "name": "transferDate[ge]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -14099,8 +14099,8 @@
             "in": "query",
             "name": "transferDate[le]",
             "schema": {
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             }
           },
           {
@@ -14990,8 +14990,8 @@
           },
           "rejectReasons": {
             "description": "Razão pela qual a aprovação da conta foi rejeitada",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -15058,8 +15058,8 @@
           },
           "complement": {
             "description": "Complemento do endereço",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "country": {
             "description": "País (Fixo Brasil)",
@@ -15083,8 +15083,8 @@
           },
           "mobilePhone": {
             "description": "Telefone Celular",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "name": {
             "description": "Nome da subconta",
@@ -15099,8 +15099,8 @@
           },
           "phone": {
             "description": "Telefone Fixo",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "postalCode": {
             "description": "CEP do endereço",
@@ -15123,8 +15123,8 @@
           },
           "tradingName": {
             "description": "Nome de exibição (preenchido automaticamente)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "walletId": {
             "description": "Unique wallet identifier to split charges or transfer between Asaas accounts",
@@ -15274,16 +15274,16 @@
           },
           "companyName": {
             "description": "Nome da empresa",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "companyType": {
             "$ref": "#/components/schemas/AccountInfoGetResponseCompanyType"
           },
           "complement": {
             "description": "Complemento do endereço",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "cpfCnpj": {
             "description": "CPF ou CNPJ do proprietário da conta",
@@ -15291,8 +15291,8 @@
           },
           "denialReason": {
             "description": "Motivo pelo qual é necessário reenviar as informações",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "email": {
             "description": "E-mail da conta",
@@ -15304,8 +15304,8 @@
           },
           "mobilePhone": {
             "description": "Telefone Celular",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "name": {
             "description": "Nome do proprietário da conta",
@@ -15316,8 +15316,8 @@
           },
           "phone": {
             "description": "Telefone",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "postalCode": {
             "description": "CEP do endereço",
@@ -15329,8 +15329,8 @@
           },
           "site": {
             "description": "Website",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "status": {
             "$ref": "#/components/schemas/AccountInfoGetResponseStatus"
@@ -15340,8 +15340,8 @@
           },
           "tradingName": {
             "description": "Nome de exibição (preenchido automaticamente)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -15408,8 +15408,8 @@
           },
           "complement": {
             "description": "Complemento do endereço",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "cpfCnpj": {
             "description": "CPF ou CNPJ do proprietário da conta",
@@ -15425,16 +15425,16 @@
           },
           "mobilePhone": {
             "description": "Telefone Celular",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "personType": {
             "$ref": "#/components/schemas/AccountInfoSaveRequestPersonType"
           },
           "phone": {
             "description": "Telefone",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "postalCode": {
             "description": "CEP do endereço",
@@ -15446,8 +15446,8 @@
           },
           "site": {
             "description": "Website",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "taxRegime": {
             "$ref": "#/components/schemas/AccountInfoSaveRequestCustomerTaxRegime"
@@ -15627,8 +15627,8 @@
           },
           "complement": {
             "description": "Complemento do endereço",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "cpfCnpj": {
             "description": "CPF ou CNPJ do proprietário da subconta",
@@ -15648,8 +15648,8 @@
           },
           "mobilePhone": {
             "description": "Telefone Celular",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "name": {
             "description": "Nome da subconta",
@@ -15657,8 +15657,8 @@
           },
           "phone": {
             "description": "Telefone Fixo",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "postalCode": {
             "description": "CEP do endereço",
@@ -15750,8 +15750,8 @@
           },
           "complement": {
             "description": "Complemento do endereço",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "country": {
             "description": "País (Fixo Brasil)",
@@ -15775,8 +15775,8 @@
           },
           "mobilePhone": {
             "description": "Telefone Celular",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "name": {
             "description": "Nome da subconta",
@@ -15791,8 +15791,8 @@
           },
           "phone": {
             "description": "Telefone Fixo",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "postalCode": {
             "description": "CEP do endereço",
@@ -15815,8 +15815,8 @@
           },
           "tradingName": {
             "description": "Nome de exibição (preenchido automaticamente)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "walletId": {
             "description": "Unique wallet identifier to split charges or transfer between Asaas accounts",
@@ -15846,8 +15846,8 @@
         "properties": {
           "creditCardAutomaticEnabled": {
             "description": "Definir configuração de antecipação automática",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -15879,8 +15879,8 @@
           },
           "denialObservation": {
             "description": "Motivo de rejeição da antecipação",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "dueDate": {
             "description": "Data de vencimento da solicitação",
@@ -15897,8 +15897,8 @@
           },
           "installment": {
             "description": "Identificador único do parcelamento a ser antecipado",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "netValue": {
             "description": "Valor líquido descontada a taxa de antecipação",
@@ -16015,8 +16015,8 @@
           },
           "installment": {
             "description": "ID do parcelamento a ser antecipado",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "payment": {
             "description": "ID da cobrança a ser antecipada",
@@ -16029,8 +16029,8 @@
         "properties": {
           "installment": {
             "description": "ID do parcelamento a ser antecipado",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "payment": {
             "description": "ID da cobrança a ser antecipada",
@@ -16062,8 +16062,8 @@
           },
           "installment": {
             "description": "Identificador único do parcelamento a ser antecipado",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "isDocumentationRequired": {
             "description": "Determina a obrigatoriedade do envio de notas fiscais eletrônicas ou contratos de prestação de serviços na solicitação da antecipação",
@@ -16161,8 +16161,8 @@
           },
           "companyName": {
             "description": "Empresa/Órgão emissor da cobrança",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "description": {
             "description": "Descrição do pagamento de conta",
@@ -16179,15 +16179,15 @@
           },
           "externalReference": {
             "description": "Identificador do boleto no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "failReasons": {
             "description": "Lista com motivos de falha no pagamento",
             "items": {
               "description": "Lista com motivos de falha no pagamento",
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             },
             "type": "array"
           },
@@ -16217,9 +16217,9 @@
           },
           "paymentDate": {
             "description": "Data em que o pagamento foi efetivado",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "scheduleDate": {
             "description": "Data de agendamento do pagamento",
@@ -16354,8 +16354,8 @@
           },
           "companyName": {
             "description": "Empresa/Órgão emissor do boleto",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "discountValue": {
             "description": "Valor dos descontos",
@@ -16417,8 +16417,8 @@
         "properties": {
           "barCode": {
             "description": "Código de barras do boleto",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "identificationField": {
             "description": "Linha digitável do boleto",
@@ -16545,9 +16545,9 @@
         "properties": {
           "files": {
             "description": "Arquivos para criar a disputa (Máximo: 11).",
-            "x-null-example": true,
             "format": "binary",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "required": [
@@ -16574,8 +16574,8 @@
             "description": "Nome dos arquivos enviados para a disputa.",
             "items": {
               "description": "Nome dos arquivos enviados para a disputa.",
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             },
             "type": "array"
           },
@@ -16986,8 +16986,8 @@
           },
           "reportFile": {
             "description": "PDF da consulta realizada em Base64 (este campo apenas é retornado no momento da criação da consulta)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -17035,8 +17035,8 @@
           },
           "customer": {
             "description": "Identificador único do cliente no Asaas",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -17055,8 +17055,8 @@
           },
           "remoteIp": {
             "description": "IP do dispositivo do titular do cartão. O envio deste campo é obrigatório para o uso do 3DS.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "screenHeight": {
             "description": "Altura da tela do dispositivo, em pixels",
@@ -17075,8 +17075,8 @@
           },
           "userAgent": {
             "description": "User-Agent do navegador utilizado pelo titular do cartão",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "required": [
@@ -17095,8 +17095,8 @@
         "properties": {
           "addressComplement": {
             "description": "Complemento do endereço do titular do cartão",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "addressNumber": {
             "description": "Número do endereço do titular do cartão",
@@ -17112,8 +17112,8 @@
           },
           "mobilePhone": {
             "description": "Celular do titular do cartão",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "name": {
             "description": "Nome do titular do cartão",
@@ -17121,8 +17121,8 @@
           },
           "phone": {
             "description": "Telefone com DDD do titular do cartão",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "postalCode": {
             "description": "CEP do titular do cartão",
@@ -17670,8 +17670,8 @@
           },
           "company": {
             "description": "Empresa",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "complement": {
             "description": "Complemento do endereço (máx. 255 caracteres)",
@@ -17695,8 +17695,8 @@
           },
           "groupName": {
             "description": "Nome do grupo ao qual o cliente pertence. Para associar o cliente a mais de um grupo, utilize o atributo \"groupNames\"",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "groupNames": {
             "description": "Lista de nomes dos grupos aos quais o cliente pertence (máximo de 20 por chamada). Pode ser utilizado em conjunto com \"groupName\"",
@@ -17765,8 +17765,8 @@
           },
           "company": {
             "description": "Empresa",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "complement": {
             "description": "Complemento do endereço",
@@ -17790,8 +17790,8 @@
           },
           "groupName": {
             "description": "Nome do grupo ao qual o cliente pertence. Para associar o cliente a mais de um grupo, utilize o atributo \"groupNames\"",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "groupNames": {
             "description": "Lista de nomes dos grupos aos quais o cliente pertence (máximo de 20 por chamada). Pode ser utilizado em conjunto com \"groupName\"",
@@ -17857,22 +17857,22 @@
         "properties": {
           "code": {
             "description": "Código do erro",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "description": {
             "description": "Descrição do erro",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "type": "object"
       },
       "File": {
         "description": "Arquivo",
-        "x-null-example": true,
         "format": "binary",
-        "type": "string"
+        "type": "string",
+        "x-null-example": true
       },
       "FinanceBalanceResponseDTO": {
         "properties": {
@@ -17941,8 +17941,8 @@
         "properties": {
           "anticipationId": {
             "description": "Identificador da antecipação (Se houver)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "balance": {
             "description": "Valor em conta no momento da transação",
@@ -17950,13 +17950,13 @@
           },
           "billId": {
             "description": "Identificador do pagamento de contas (Se houver)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "creditBureauReportId": {
             "description": "Identificador da consulta Serasa (Se houver)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "date": {
             "description": "Data da transação",
@@ -17973,8 +17973,8 @@
           },
           "invoiceId": {
             "description": "Identificador da nota fiscal (Se houver)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "object": {
             "description": "Tipo de objeto",
@@ -17982,18 +17982,18 @@
           },
           "paymentDunningId": {
             "description": "Identificador da negativação (Se houver)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "paymentId": {
             "description": "Identificador da cobrança (Se houver)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "splitId": {
             "description": "Identificador do split (Se houver)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "transferId": {
             "description": "Identificador da transferência (Se houver)",
@@ -18278,8 +18278,8 @@
           },
           "nationalPortalTaxCalculationRegime": {
             "description": "Identificador do regime de apuração tributária pelo Simples Nacional",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "nbsCode": {
             "description": "Código NBS (Nomenclatura Brasileira de Serviços). Deve constar na NFS-e quando exigido pela prefeitura e/ou para serviços de importação ou exportação. Consulte a necessidade desta informação com a sua prefeitura ou a sua contabilidade.",
@@ -18305,8 +18305,8 @@
           },
           "serviceListItem": {
             "description": "Item da lista de serviço, conforme http://www.planalto.gov.br/ccivil_03/leis/LCP/Lcp116.htm",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "serviceProvisionCityDefaultType": {
             "description": "Define qual cidade será utilizada como padrão na emissão de nota fiscal de serviço. MY_ACCOUNT_CITY utiliza a cidade da sua própria conta Asaas (prestador do serviço); CUSTOMER_CITY utiliza a cidade do seu cliente (tomador do serviço); CUSTOMER_CITY_WHEN_ISS_IS_RETAINED utiliza a cidade do seu cliente apenas quando há retenção de ISS, caso contrário utiliza a cidade da sua própria conta",
@@ -18458,8 +18458,8 @@
         "properties": {
           "accessTokenHelp": {
             "description": "Explicação sobre token",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "authenticationType": {
             "$ref": "#/components/schemas/FiscalInfoMunicipalOptionsGetResponseEnotasTipoAutenticacao"
@@ -18691,16 +18691,16 @@
         "properties": {
           "accessToken": {
             "description": "Token de acesso ao site da prefeitura (Caso o acesso ao site da sua prefeitura seja através por Token)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "certificateFile": {
             "$ref": "#/components/schemas/File"
           },
           "certificatePassword": {
             "description": "Senha do certificado digital enviado (Caso o acesso ao site da sua prefeitura através de certificado digital)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "cnae": {
             "description": "Código CNAE",
@@ -18726,8 +18726,8 @@
           },
           "nationalPortalTaxCalculationRegime": {
             "description": "Identificador do regime de apuração tributária pelo Simples Nacional. Deve ser preenchido somente por empresas enquadradas como ME ou EPP optantes do Simples Nacional. Consulte a necessidade desta informação com a sua prefeitura ou a sua contabilidade.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "nbsCode": {
             "description": "Código NBS (Nomenclatura Brasileira de Serviços). Deve constar na NFS-e quando exigido pela prefeitura e/ou para serviços de importação ou exportação. Consulte a necessidade desta informação com a sua prefeitura ou a sua contabilidade.",
@@ -18735,8 +18735,8 @@
           },
           "password": {
             "description": "Senha para acesso ao site da prefeitura",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "rpsNumber": {
             "description": "Número do RPS utilizado na última nota fiscal emitida pela sua empresa. Se a sua última NF emitida tem RPS igual a '100', esse campo deve ser preenchido com '101'. Se você nunca emitiu notas fiscais pelo site da sua prefeitura, informe '1' nesse campo",
@@ -18749,8 +18749,8 @@
           },
           "serviceListItem": {
             "description": "Item da lista de serviço, conforme http://www.planalto.gov.br/ccivil_03/leis/LCP/Lcp116.htm",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "serviceProvisionCityDefaultType": {
             "description": "Define qual cidade será utilizada como padrão na emissão de nota fiscal de serviço. MY_ACCOUNT_CITY utiliza a cidade da sua própria conta Asaas (prestador do serviço); CUSTOMER_CITY utiliza a cidade do seu cliente (tomador do serviço); CUSTOMER_CITY_WHEN_ISS_IS_RETAINED utiliza a cidade do seu cliente apenas quando há retenção de ISS, caso contrário utiliza a cidade da sua própria conta",
@@ -18783,8 +18783,8 @@
           "simplesNacional": {
             "deprecated": true,
             "description": "Indica se a empresa é optante pelo Simples Nacional. Descontinuado: utilize o simpleNationalType. Não pode ser enviado preenchido junto com o simpleNationalType preenchido: a requisição é recusada.",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "specialTaxRegime": {
             "description": "Identificador do regime especial de tributação",
@@ -19072,9 +19072,9 @@
           },
           "paymentDate": {
             "description": "Data de liquidação da cobrança no Asaas",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "paymentLink": {
             "description": "Identificador único do link de pagamentos ao qual o parcelamento pertence",
@@ -19093,13 +19093,13 @@
           },
           "threeDSecureChallengeUrl": {
             "description": "URL para onde o titular do cartão deve ser redirecionado para concluir o desafio de autenticação 3D Secure. Retornado apenas quando o desafio de autenticação é exigido pelo emissor do cartão",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "transactionReceiptUrl": {
             "description": "URL do comprovante de confirmação, recebimento, estorno ou remoção.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor do parcelamento",
@@ -19200,8 +19200,8 @@
           },
           "description": {
             "description": "Descrição do estorno",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "effectiveDate": {
             "description": "(Apenas pix) Data de efetivação do estorno",
@@ -19210,8 +19210,8 @@
           },
           "endToEndIdentifier": {
             "description": "(Apenas pix) Identificador da transação Pix no Banco Central",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "paymentId": {
             "description": "Identificador único da cobrança no Asaas",
@@ -19229,8 +19229,8 @@
           },
           "transactionReceiptUrl": {
             "description": "Link do recibo da transação",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor do estorno",
@@ -19343,8 +19343,8 @@
         "properties": {
           "authorizeOnly": {
             "description": "Realizar apenas a Pré-Autorização do parcelamento",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "billingType": {
             "$ref": "#/components/schemas/InstallmentSaveWithCreditCardRequestBillingType"
@@ -19404,8 +19404,8 @@
           },
           "remoteIp": {
             "description": "IP de onde o cliente está fazendo a compra. Não deve ser informado o IP do seu servidor.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "splits": {
             "description": "Configurações do split",
@@ -19446,13 +19446,13 @@
           },
           "description": {
             "description": "Descrição do split",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Identificador do split no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fixedValue": {
             "description": "Valor fixo a ser transferido para a conta quando a cobrança for recebida",
@@ -19464,14 +19464,14 @@
           },
           "installmentNumber": {
             "description": "Parcela à qual o split está vinculado",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "percentualValue": {
             "description": "Percentual sobre o valor líquido da cobrança a ser transferido quando for recebida",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "status": {
             "$ref": "#/components/schemas/InstallmentSplitGetResponsePaymentSplitStatus"
@@ -19527,39 +19527,39 @@
         "properties": {
           "description": {
             "description": "Descrição do split",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Identificador do split no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fixedValue": {
             "description": "Valor fixo a ser transferido para a conta quando a cobrança for recebida",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "installmentNumber": {
             "description": "Número da parcela em que o split será vinculado. Não pode ser informado junto com o campo 'totalFixedValue'",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "percentualValue": {
             "description": "Percentual sobre o valor líquido da cobrança a ser transferido quando for recebida",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "totalFixedValue": {
             "description": "(Somente parcelamentos). Valor que será feito split referente ao valor total que será parcelado.",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "walletId": {
             "description": "Identificador da carteira Asaas que será transferido",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "required": [
@@ -19595,8 +19595,8 @@
         "properties": {
           "cancelOnlyOnAsaas": {
             "description": "Cancelar nota fiscal somente no Asaas",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -19623,13 +19623,13 @@
           },
           "singlePercentage": {
             "description": "Percentual total de tributos aproximados. Preenchido apenas quando `type` for `CUSTOM`",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "source": {
             "description": "Fonte dos percentuais de tributos aproximados",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "statePercentage": {
             "description": "Percentual estadual de tributos aproximados. Preenchido apenas quando `type` for `IBPT`",
@@ -19663,13 +19663,13 @@
           },
           "estimatedTaxesDescription": {
             "description": "Tributos aproximados da nota fiscal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Identificador da nota fiscal no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "id": {
             "description": "Identificador único da nota fiscal no Asaas",
@@ -19677,8 +19677,8 @@
           },
           "installment": {
             "description": "Identificador único do parcelamento no Asaas",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "municipalServiceCode": {
             "description": "Código de serviço municipal",
@@ -19686,8 +19686,8 @@
           },
           "municipalServiceId": {
             "description": "Identificador único do serviço municipal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "municipalServiceName": {
             "description": "Nome do serviço municipal",
@@ -19695,8 +19695,8 @@
           },
           "number": {
             "description": "Número da nota fiscal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "object": {
             "description": "Tipo de objeto",
@@ -19712,18 +19712,18 @@
           },
           "pdfUrl": {
             "description": "Link para arquivo pdf da nota fiscal emitida",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "rpsNumber": {
             "description": "RPS convertido para a nota fiscal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "rpsSerie": {
             "description": "Série da nota fiscal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "serviceDescription": {
             "description": "Descrição dos serviços da nota fiscal",
@@ -19734,8 +19734,8 @@
           },
           "statusDescription": {
             "description": "Descrição da situação atual da nota fiscal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "taxes": {
             "$ref": "#/components/schemas/InvoiceTaxesResponseDTO"
@@ -19749,8 +19749,8 @@
           },
           "validationCode": {
             "description": "Código de verificação",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor total",
@@ -19758,8 +19758,8 @@
           },
           "xmlUrl": {
             "description": "Link para arquivo xml da nota fiscal emitida",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -19922,13 +19922,13 @@
           },
           "externalReference": {
             "description": "Identificador da nota fiscal no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "installment": {
             "description": "Identificador único do parcelamento no Asaas",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "municipalServiceCode": {
             "description": "Código de serviço municipal",
@@ -19936,8 +19936,8 @@
           },
           "municipalServiceId": {
             "description": "Identificador único do serviço municipal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "municipalServiceName": {
             "description": "Nome do serviço municipal. Se não for informado, será utilizado o atributo municipalServiceCode como nome para identificação.",
@@ -19953,16 +19953,16 @@
           },
           "serviceDescription": {
             "description": "Descrição dos serviços da nota fiscal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "taxes": {
             "$ref": "#/components/schemas/InvoiceTaxesRequestDTO"
           },
           "updatePayment": {
             "description": "Atualizar o valor da cobrança com os impostos da nota já descontados.",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor total",
@@ -20048,8 +20048,8 @@
             "description": "Lista de chaves de acesso das NFS-e referenciadas por esta nota, exigida para determinados tipos de operação",
             "items": {
               "description": "Lista de chaves de acesso das NFS-e referenciadas por esta nota, exigida para determinados tipos de operação",
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             },
             "type": "array"
           },
@@ -20163,8 +20163,8 @@
             "description": "Lista de chaves de acesso das NFS-e referenciadas por esta nota, exigida para determinados tipos de operação",
             "items": {
               "description": "Lista de chaves de acesso das NFS-e referenciadas por esta nota, exigida para determinados tipos de operação",
-              "x-null-example": true,
-              "type": "string"
+              "type": "string",
+              "x-null-example": true
             },
             "type": "array"
           },
@@ -20213,8 +20213,8 @@
           },
           "externalReference": {
             "description": "Identificador da nota fiscal no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "observations": {
             "description": "Observações adicionais",
@@ -20222,16 +20222,16 @@
           },
           "serviceDescription": {
             "description": "Descrição dos serviços da nota fiscal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "taxes": {
             "$ref": "#/components/schemas/InvoiceTaxesRequestDTO"
           },
           "updatePayment": {
             "description": "Atualizar o valor da cobrança com os impostos da nota já descontados.",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor total",
@@ -20248,13 +20248,13 @@
           },
           "description": {
             "description": "Descrição do split",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Identificador do split no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fixedValue": {
             "description": "Valor fixo a ser transferido para a conta quando a cobrança for recebida",
@@ -20266,8 +20266,8 @@
           },
           "percentualValue": {
             "description": "Percentual sobre o valor líquido da cobrança a ser transferido quando for recebida",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "status": {
             "$ref": "#/components/schemas/LeanPaymentSplitGetResponsePaymentSplitStatus"
@@ -20343,8 +20343,8 @@
           },
           "description": {
             "description": "Descrição do pacote",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "maxValue": {
             "description": "Valor máximo de recarga",
@@ -20370,8 +20370,8 @@
           "canBeCancelled": {
             "default": true,
             "description": "Se a recarga pode ser cancelada",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "id": {
             "description": "Identificador único da recarga de celular no Asaas",
@@ -20731,19 +20731,19 @@
           },
           "discountExpiration": {
             "description": "Data de expiração da taxa promocional (Se houver)",
-            "x-null-example": true,
             "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fixedFeeValue": {
             "description": "Taxa fixa (Se houver)",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "fixedFeeValueWithDiscount": {
             "description": "Taxa fixa promocional (Se houver)",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "maximumFeeValue": {
             "description": "Taxa fixa máxima em caso de taxa percentual",
@@ -20817,14 +20817,14 @@
           },
           "discountValue": {
             "description": "Taxa promocional (Se houver)",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "expirationDate": {
             "description": "Data de expiração da taxa promocional (Se houver)",
-            "x-null-example": true,
             "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "feeValue": {
             "description": "Taxa por envio de transferências via Pix",
@@ -21190,14 +21190,14 @@
         "properties": {
           "autoRedirect": {
             "description": "Definir se o cliente será redirecionado automaticamente ou será apenas informado com um botão para retornar ao site. O padrão é true, caso queira desativar informar false",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "successUrl": {
             "description": "URL que o cliente será redirecionado após o pagamento com sucesso da fatura ou link de pagamento",
-            "x-null-example": true,
             "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "required": [
@@ -21436,8 +21436,8 @@
           },
           "logoUrl": {
             "description": "Link para download da logo",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "object": {
             "description": "Tipo de objeto",
@@ -21724,8 +21724,8 @@
           "canBeCancelled": {
             "default": true,
             "description": "Se a negativação pode ser cancelada",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "cancellationFeeValue": {
             "deprecated": true,
@@ -21734,13 +21734,13 @@
           },
           "cannotBeCancelledReason": {
             "description": "Motivo de não ser possível solicitar o cancelamento",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "denialReason": {
             "description": "Motivo da negação da negativação",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "description": {
             "description": "Descrição da negativação",
@@ -21761,8 +21761,8 @@
           },
           "isNecessaryResendDocumentation": {
             "description": "Determina se é preciso reenviar a documentação",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "netValue": {
             "description": "Valor líquido a ser recuperado",
@@ -22090,8 +22090,8 @@
           "isAllowed": {
             "default": true,
             "description": "Se é possível solicitar uma negativação deste tipo",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "netValue": {
             "description": "Valor líquido a ser recuperado",
@@ -22099,8 +22099,8 @@
           },
           "notAllowedReason": {
             "description": "Motivo por não ser possível solicitar uma negativação para este tipo",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "startDate": {
             "description": "Data prevista de inicio da negativação",
@@ -22123,9 +22123,9 @@
         "properties": {
           "documents": {
             "description": "Nota fiscal e/ou contrato com firma reconhecida em cartório",
-            "x-null-example": true,
             "format": "binary",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "required": [
@@ -22138,8 +22138,8 @@
           "canBeCancelled": {
             "default": true,
             "description": "Se a negativação pode ser cancelada",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "cancellationFeeValue": {
             "deprecated": true,
@@ -22148,13 +22148,13 @@
           },
           "cannotBeCancelledReason": {
             "description": "Motivo de não ser possível solicitar o cancelamento",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "denialReason": {
             "description": "Motivo da negação da negativação",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "description": {
             "description": "Descrição da negativação",
@@ -22175,8 +22175,8 @@
           },
           "isNecessaryResendDocumentation": {
             "description": "Determina se é preciso reenviar a documentação",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "netValue": {
             "description": "Valor líquido a ser recuperado",
@@ -22274,9 +22274,9 @@
           },
           "documents": {
             "description": "Nota fiscal e/ou contrato com firma reconhecida em cartório",
-            "x-null-example": true,
             "format": "binary",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "payment": {
             "description": "Identificador único da cobrança a ser recuperada no Asaas",
@@ -22311,8 +22311,8 @@
           "canBeCancelled": {
             "default": true,
             "description": "Se a negativação pode ser cancelada",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "cancellationFeeValue": {
             "deprecated": true,
@@ -22321,13 +22321,13 @@
           },
           "cannotBeCancelledReason": {
             "description": "Motivo de não ser possível solicitar o cancelamento",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "denialReason": {
             "description": "Motivo da negação da negativação",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "description": {
             "description": "Descrição da negativação",
@@ -22348,8 +22348,8 @@
           },
           "isNecessaryResendDocumentation": {
             "description": "Determina se é preciso reenviar a documentação",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "netValue": {
             "description": "Valor líquido a ser recuperado",
@@ -22436,8 +22436,8 @@
           },
           "isAllowed": {
             "description": "Se é possível solicitar uma negativação deste tipo",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "netValue": {
             "description": "Valor líquido a ser recuperado",
@@ -22449,8 +22449,8 @@
           },
           "startDate": {
             "description": "Data prevista de inicio da negativação",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "type": {
             "$ref": "#/components/schemas/PaymentDunningSimulateResponseTypeSimulationItemPaymentDunningType"
@@ -22523,8 +22523,8 @@
           },
           "value": {
             "description": "Percentual de multa sobre o valor da cobrança para pagamento após o vencimento",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -22590,9 +22590,9 @@
           },
           "clientPaymentDate": {
             "description": "Data em que o cliente efetuou o pagamento do boleto",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "creditCard": {
             "$ref": "#/components/schemas/PaymentSaveWithCreditCardCreditCardDTO"
@@ -22613,9 +22613,9 @@
           },
           "daysAfterDueDateToRegistrationCancellation": {
             "description": "Dias após o vencimento para cancelamento do registro (somente para boleto bancário)",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "deleted": {
             "description": "Determina se a cobrança foi removida",
@@ -22654,22 +22654,22 @@
           },
           "installment": {
             "description": "Identificador único do parcelamento (quando cobrança parcelada)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "installmentNumber": {
             "description": "Número da parcela",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "interest": {
             "$ref": "#/components/schemas/PaymentInterestResponseDTO"
           },
           "interestValue": {
             "description": "Valor calculado de juros e multa que deve ser pago após o vencimento da cobrança",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "invoiceNumber": {
             "description": "Número da fatura",
@@ -22698,29 +22698,29 @@
           },
           "originalValue": {
             "description": "Valor original da cobrança (preenchido quando paga com juros e multa)",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "paymentDate": {
             "description": "Data de liquidação da cobrança no Asaas",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "paymentLink": {
             "description": "Identificador único do link de pagamentos ao qual a cobrança pertence",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "pixQrCodeId": {
             "description": "Identificador único do QrCode estático gerado para determinada chave Pix",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "pixTransaction": {
             "description": "Identificador único da transação Pix à qual a cobrança pertence",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "postalService": {
             "description": "Define se a cobrança será enviada via Correios",
@@ -22745,18 +22745,18 @@
           },
           "subscription": {
             "description": "Identificador único da assinatura (quando cobrança recorrente)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "threeDSecureChallengeUrl": {
             "description": "URL para onde o titular do cartão deve ser redirecionado para concluir o desafio de autenticação 3D Secure. Retornado apenas quando o desafio de autenticação é exigido pelo emissor do cartão",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "transactionReceiptUrl": {
             "description": "URL do comprovante de confirmação, recebimento, estorno ou remoção.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor da cobrança",
@@ -22807,8 +22807,8 @@
         "properties": {
           "value": {
             "description": "Percentual de juros *ao mês* sobre o valor da cobrança para pagamento após o vencimento",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -22868,9 +22868,9 @@
           },
           "customerPaymentDate": {
             "description": "Data em que o cliente efetuou o pagamento do boleto",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "dateCreated": {
             "description": "Data de criação da cobrança",
@@ -22895,8 +22895,8 @@
           },
           "duplicatedPaymentId": {
             "description": "Identificador de cobrança duplicada (caso verdadeiro)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Campo livre para busca",
@@ -22911,22 +22911,22 @@
           },
           "installmentId": {
             "description": "Identificador único do parcelamento (quando cobrança parcelada)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "installmentNumber": {
             "description": "Número da parcela",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "interest": {
             "$ref": "#/components/schemas/PaymentInterestResponseDTO"
           },
           "interestValue": {
             "description": "Valor calculado de juros e multa que deve ser pago após o vencimento da cobrança",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "netValue": {
             "description": "Valor líquido da cobrança após desconto da tarifa do Asaas",
@@ -22943,24 +22943,24 @@
           },
           "originalValue": {
             "description": "Valor original da cobrança (preenchido quando paga com juros e multa)",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "paymentDate": {
             "description": "Data de liquidação da cobrança no Asaas",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "paymentLinkId": {
             "description": "Identificador único do link de pagamentos ao qual a cobrança pertence",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "pixTransactionId": {
             "description": "Identificador único da transação Pix à qual a cobrança pertence",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "postalService": {
             "description": "Define se a cobrança será enviada via Correios",
@@ -22971,18 +22971,18 @@
           },
           "subscriptionId": {
             "description": "Identificador único da assinatura (quando cobrança recorrente)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "threeDSecureChallengeUrl": {
             "description": "URL para onde o titular do cartão deve ser redirecionado para concluir o desafio de autenticação 3D Secure. Retornado apenas quando o desafio de autenticação é exigido pelo emissor do cartão",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "transactionReceiptUrl": {
             "description": "URL do comprovante de confirmação, recebimento, estorno ou remoção.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor da cobrança",
@@ -23094,9 +23094,9 @@
           },
           "customerPaymentDate": {
             "description": "Data em que o cliente efetuou o pagamento do boleto",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "dateCreated": {
             "description": "Data de criação da cobrança",
@@ -23121,8 +23121,8 @@
           },
           "duplicatedPaymentId": {
             "description": "Identificador de cobrança duplicada (caso verdadeiro)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Campo livre para busca",
@@ -23137,22 +23137,22 @@
           },
           "installmentId": {
             "description": "Identificador único do parcelamento (quando cobrança parcelada)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "installmentNumber": {
             "description": "Número da parcela",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "interest": {
             "$ref": "#/components/schemas/PaymentInterestResponseDTO"
           },
           "interestValue": {
             "description": "Valor calculado de juros e multa que deve ser pago após o vencimento da cobrança",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "netValue": {
             "description": "Valor líquido da cobrança após desconto da tarifa do Asaas",
@@ -23169,24 +23169,24 @@
           },
           "originalValue": {
             "description": "Valor original da cobrança (preenchido quando paga com juros e multa)",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "paymentDate": {
             "description": "Data de liquidação da cobrança no Asaas",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "paymentLinkId": {
             "description": "Identificador único do link de pagamentos ao qual a cobrança pertence",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "pixTransactionId": {
             "description": "Identificador único da transação Pix à qual a cobrança pertence",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "postalService": {
             "description": "Define se a cobrança será enviada via Correios",
@@ -23197,18 +23197,18 @@
           },
           "subscriptionId": {
             "description": "Identificador único da assinatura (quando cobrança recorrente)",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "threeDSecureChallengeUrl": {
             "description": "URL para onde o titular do cartão deve ser redirecionado para concluir o desafio de autenticação 3D Secure. Retornado apenas quando o desafio de autenticação é exigido pelo emissor do cartão",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "transactionReceiptUrl": {
             "description": "URL do comprovante de confirmação, recebimento, estorno ou remoção.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor da cobrança",
@@ -23261,8 +23261,8 @@
           },
           "wasReached": {
             "description": "Indica se o limite foi atingido",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -23852,8 +23852,8 @@
           },
           "creditCardToken": {
             "description": "Token do cartão de crédito para uso da funcionalidade de tokenização de cartão de crédito. Caso informado, os campos acima não são obrigatórios.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "deviceInfo": {
             "$ref": "#/components/schemas/CreditCardDeviceInfoRequestDTO"
@@ -23919,8 +23919,8 @@
           },
           "description": {
             "description": "Descrição do estorno",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "effectiveDate": {
             "description": "(Apenas pix) Data de efetivação do estorno",
@@ -23929,8 +23929,8 @@
           },
           "endToEndIdentifier": {
             "description": "(Apenas pix) Identificador da transação Pix no Banco Central",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "refundedSplits": {
             "description": "Lista de splits estornados, se houver",
@@ -23944,8 +23944,8 @@
           },
           "transactionReceiptUrl": {
             "description": "Link do recibo da transação",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor do estorno",
@@ -24104,14 +24104,14 @@
           },
           "installmentCount": {
             "description": "Número de parcelas (somente no caso de cobrança parcelada)",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "installmentValue": {
             "description": "Valor de cada parcela (somente no caso de cobrança parcelada). Envie este campo em caso de querer definir o valor de cada parcela.",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "interest": {
             "$ref": "#/components/schemas/PaymentInterestRequestDTO"
@@ -24133,8 +24133,8 @@
           },
           "totalValue": {
             "description": "Informe o valor total de uma cobrança que será parcelada (somente no caso de cobrança parcelada). Caso enviado este campo o installmentValue não é necessário, o cálculo por parcela será automático.",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor da cobrança",
@@ -24180,8 +24180,8 @@
           },
           "creditCardToken": {
             "description": "Token do cartão de crédito caso a tokenização esteja ativa.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -24200,8 +24200,8 @@
         "properties": {
           "authorizeOnly": {
             "description": "Realizar apenas a Pré-Autorização da cobrança",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "billingType": {
             "$ref": "#/components/schemas/PaymentSaveWithCreditCardRequestBillingType"
@@ -24217,8 +24217,8 @@
           },
           "creditCardToken": {
             "description": "Token do cartão de crédito para uso da funcionalidade de tokenização de cartão de crédito",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "customer": {
             "description": "Identificador único do cliente no Asaas",
@@ -24253,14 +24253,14 @@
           },
           "installmentCount": {
             "description": "Número de parcelas (somente no caso de cobrança parcelada)",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "installmentValue": {
             "description": "Valor de cada parcela (somente no caso de cobrança parcelada). Envie este campo em caso de querer definir o valor de cada parcela.",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "interest": {
             "$ref": "#/components/schemas/PaymentInterestRequestDTO"
@@ -24275,8 +24275,8 @@
           },
           "remoteIp": {
             "description": "IP de onde o cliente está fazendo a compra. Não deve ser informado o IP do seu servidor.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "split": {
             "description": "Configurações do split",
@@ -24290,8 +24290,8 @@
           },
           "totalValue": {
             "description": "Informe o valor total de uma cobrança que será parcelada (somente no caso de cobrança parcelada). Caso enviado este campo o installmentValue não é necessário, o cálculo por parcela será automático.",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor da cobrança",
@@ -24364,8 +24364,8 @@
         "properties": {
           "feePercentage": {
             "description": "Taxa em porcentagem",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "feeValue": {
             "description": "Valor da taxa",
@@ -24452,8 +24452,8 @@
           },
           "description": {
             "description": "Descrição do split",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "destinationAccountId": {
             "description": "Identificador único da conta de destino do split",
@@ -24461,8 +24461,8 @@
           },
           "externalReference": {
             "description": "Identificador do split no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fixedValue": {
             "description": "Valor fixo a ser transferido para a conta quando a cobrança for recebida",
@@ -24481,8 +24481,8 @@
           },
           "percentualValue": {
             "description": "Percentual sobre o valor líquido da cobrança a ser transferido quando for recebida",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "status": {
             "$ref": "#/components/schemas/PaymentSplitGetResponsePaymentSplitStatus"
@@ -24606,8 +24606,8 @@
           },
           "externalReference": {
             "description": "Identificador externo da cobrança",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "id": {
             "description": "Identificador único da cobrança no Asaas",
@@ -24647,8 +24647,8 @@
           },
           "description": {
             "description": "Descrição do split",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "destinationAccountId": {
             "description": "Identificador único da conta de destino do split",
@@ -24656,8 +24656,8 @@
           },
           "externalReference": {
             "description": "Identificador do split no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fixedValue": {
             "description": "Valor fixo a ser transferido para a conta quando a cobrança for recebida",
@@ -24676,8 +24676,8 @@
           },
           "percentualValue": {
             "description": "Percentual sobre o valor líquido da cobrança a ser transferido quando for recebida",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "status": {
             "$ref": "#/components/schemas/PaymentSplitReceivedGetResponsePaymentSplitStatus"
@@ -24747,33 +24747,33 @@
         "properties": {
           "description": {
             "description": "Descrição do split",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Identificador do split no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fixedValue": {
             "description": "Valor fixo a ser transferido para a conta quando a cobrança for recebida",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "percentualValue": {
             "description": "Percentual sobre o valor líquido da cobrança a ser transferido quando for recebida",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "totalFixedValue": {
             "description": "(Somente parcelamentos). Valor que será feito split referente ao valor total que será parcelado.",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "walletId": {
             "description": "Identificador da carteira Asaas que será transferido",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "required": [
@@ -24997,8 +24997,8 @@
           },
           "cannotBeDeletedReason": {
             "description": "Motivo de não poder ser removida",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "dateCreated": {
             "description": "Data de criação da chave",
@@ -25154,8 +25154,8 @@
           },
           "refusalReason": {
             "description": "Motivo pelo qual a instrução de pagamento foi recusada",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "retryAttempt": {
             "description": "Número da retentativa da instrução de pagamento",
@@ -25240,24 +25240,24 @@
         "properties": {
           "effectiveDate": {
             "description": "Data da transação",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "endToEndIdentifier": {
             "description": "Identificador único da transação Pix no Banco Central",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "id": {
             "description": "Identificador único da transação",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor original da transação",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -25270,31 +25270,31 @@
           },
           "cpfCnpj": {
             "description": "CPF ou CNPJ do recebedor",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "ispb": {
             "description": "Código da instituição financeira",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "ispbName": {
             "description": "Nome da instituição financeira",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "name": {
             "description": "Nome do Recebedor",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "personType": {
             "$ref": "#/components/schemas/PixQrCodeDecodeReceiverPersonType"
           },
           "tradingName": {
             "description": "Nome fantasia do recebedor",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -25322,8 +25322,8 @@
         "properties": {
           "changeValue": {
             "description": "Valor do troco (para QRCode Troco)",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "expectedPaymentDate": {
             "description": "Data prevista para realizar o pagamento",
@@ -25356,8 +25356,8 @@
           },
           "cannotBePaidReason": {
             "description": "Informa o porquê do QRCode não pode ser pago",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "changeValue": {
             "description": "Valor do troco",
@@ -25369,8 +25369,8 @@
           },
           "description": {
             "description": "Descrição informada durante a criação do QRCode",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "discount": {
             "description": "Valor do desconto",
@@ -25492,15 +25492,15 @@
           },
           "expirationSeconds": {
             "description": "Determina a data de expiração em segundos.",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Campo livre para busca",
-            "x-null-example": true,
             "maxLength": 100,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "format": {
             "description": "Formato do QR Code",
@@ -25539,8 +25539,8 @@
           },
           "externalReference": {
             "description": "Campo livre para busca",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "id": {
             "description": "Imagem do qrCode em base64",
@@ -25557,9 +25557,9 @@
         "properties": {
           "cancellationDate": {
             "description": "Data de cancelamento da autorização",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "cancellationReason": {
             "$ref": "#/components/schemas/PixReceiverAutomaticRecurringAuthorizationGetResponsePixAutomaticRecurringAuthorizationCancellationReason"
@@ -25578,8 +25578,8 @@
           },
           "encodedImage": {
             "description": "Imagem do QR Code em base64",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "endToEndIdentifier": {
             "description": "Identificador fim a fim",
@@ -25609,8 +25609,8 @@
           },
           "payload": {
             "description": "Payload do QR Code",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "paymentCreationMode": {
             "$ref": "#/components/schemas/PixReceiverAutomaticRecurringAuthorizationGetResponsePixAutomaticRecurringPaymentCreationMode"
@@ -25924,8 +25924,8 @@
           },
           "refusalReasonDescription": {
             "description": "Motivo pelo qual o item de uma recorrência foi recusado",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "scheduledDate": {
             "description": "Data de agendamento do item de uma recorrência",
@@ -26061,15 +26061,15 @@
         "properties": {
           "capacity": {
             "description": "Capacidade máxima de fichas",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "remaining": {
             "description": "Quantidade de fichas disponíveis",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -26122,8 +26122,8 @@
         "properties": {
           "addressKey": {
             "description": "Chave Pix quando a transação é um crédito",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "addressKeyType": {
             "$ref": "#/components/schemas/PixTransactionGetResponsePixAddressKeyType"
@@ -26138,8 +26138,8 @@
           },
           "changeValue": {
             "description": "Valor do troco",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "chargedFeeValue": {
             "description": "Taxa de débito ou crédito referente a transação",
@@ -26156,8 +26156,8 @@
           },
           "description": {
             "description": "Descrição sobre a transação",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "effectiveDate": {
             "description": "Data da transação",
@@ -26173,8 +26173,8 @@
           },
           "externalReference": {
             "description": "Campo livre para busca",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "finality": {
             "$ref": "#/components/schemas/PixTransactionGetResponsePixTransactionCashValueFinality"
@@ -26202,8 +26202,8 @@
           },
           "refundDisabledReason": {
             "description": "Motivo pelo qual o estorno foi desabilitado",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "refundedValue": {
             "description": "Valor estornado",
@@ -26211,8 +26211,8 @@
           },
           "refusalReason": {
             "description": "Motivo pelo qual a transação foi recusada",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "scheduledDate": {
             "description": "Data do agendamento",
@@ -26224,13 +26224,13 @@
           },
           "transactionReceiptUrl": {
             "description": "Comprovante de transação, estará disponível após a transação ser confirmada.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "transferId": {
             "description": "Identificador da transferência",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "type": {
             "$ref": "#/components/schemas/PixTransactionGetResponsePixTransactionType"
@@ -26428,13 +26428,13 @@
         "properties": {
           "changeValue": {
             "description": "Valor do troco (para QRCode Troco)",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "payload": {
             "description": "Payload do QRCode",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "required": [
@@ -26507,13 +26507,13 @@
         "properties": {
           "beneficiaryCpfCnpj": {
             "description": "CPF/CNPJ da instituição financeira beneficiária do efeito de contrato",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalIdentifier": {
             "description": "Identificador do contrato que originou o efeito",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -26549,9 +26549,9 @@
         "properties": {
           "daysBeforeDueDate": {
             "description": "Quantidade de dias antes do vencimento da cobrança",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "deductions": {
             "description": "Deduções. As deduções não alteram o valor total da nota fiscal, mas alteram a base de cálculo do ISS.",
@@ -26574,13 +26574,13 @@
           },
           "municipalServiceId": {
             "description": "Identificador único do serviço municipal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "municipalServiceName": {
             "description": "Nome do serviço municipal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "observations": {
             "description": "Observações adicionais da nota fiscal",
@@ -26588,8 +26588,8 @@
           },
           "receivedOnly": {
             "description": "Emitir apenas para cobranças pagas",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "taxes": {
             "$ref": "#/components/schemas/SubscriptionInvoiceTaxesRequestDTO"
@@ -26712,8 +26712,8 @@
           },
           "externalReference": {
             "description": "Identificador da assinatura no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fine": {
             "$ref": "#/components/schemas/PaymentFineResponseDTO"
@@ -26741,8 +26741,8 @@
           },
           "paymentLink": {
             "description": "Identificador único do link de pagamentos ao qual a assinatura pertence",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "pixAutomaticAuthorizationMode": {
             "$ref": "#/components/schemas/SubscriptionGetResponseSubscriptionPixAutomaticRecurringAuthorizationMode"
@@ -26786,9 +26786,9 @@
         "properties": {
           "daysBeforeDueDate": {
             "description": "Quantidade de dias antes do vencimento da cobrança",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "deductions": {
             "description": "Deduções. As deduções não alteram o valor total da nota fiscal, mas alteram a base de cálculo do ISS.",
@@ -26811,13 +26811,13 @@
           },
           "municipalServiceId": {
             "description": "Identificador único do serviço municipal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "municipalServiceName": {
             "description": "Nome do serviço municipal",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "observations": {
             "description": "Observações adicionais da nota fiscal",
@@ -26825,8 +26825,8 @@
           },
           "receivedOnly": {
             "description": "Emitir apenas para cobranças pagas",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "taxes": {
             "$ref": "#/components/schemas/SubscriptionInvoiceTaxesResponseDTO"
@@ -26838,9 +26838,9 @@
         "properties": {
           "daysBeforeDueDate": {
             "description": "Quantidade de dias antes do vencimento da cobrança",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "deductions": {
             "description": "Deduções. As deduções não alteram o valor total da nota fiscal, mas alteram a base de cálculo do ISS.",
@@ -26863,8 +26863,8 @@
           },
           "receivedOnly": {
             "description": "Emitir apenas para cobranças pagas",
-            "x-null-example": true,
-            "type": "boolean"
+            "type": "boolean",
+            "x-null-example": true
           },
           "taxes": {
             "$ref": "#/components/schemas/SubscriptionInvoiceTaxesRequestDTO"
@@ -27198,14 +27198,14 @@
           },
           "endDate": {
             "description": "Data limite para vencimento das cobranças",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Identificador da assinatura no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fine": {
             "$ref": "#/components/schemas/PaymentFineRequestDTO"
@@ -27215,9 +27215,9 @@
           },
           "maxPayments": {
             "description": "Número máximo de cobranças a serem geradas para esta assinatura",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "nextDueDate": {
             "description": "Vencimento da primeira cobrança",
@@ -27314,14 +27314,14 @@
           },
           "endDate": {
             "description": "Data limite para vencimento das cobranças",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Identificador da assinatura no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fine": {
             "$ref": "#/components/schemas/PaymentFineRequestDTO"
@@ -27331,9 +27331,9 @@
           },
           "maxPayments": {
             "description": "Número máximo de cobranças a serem geradas para esta assinatura",
-            "x-null-example": true,
             "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "x-null-example": true
           },
           "nextDueDate": {
             "description": "Vencimento da primeira cobrança",
@@ -27345,8 +27345,8 @@
           },
           "remoteIp": {
             "description": "IP de onde o cliente está fazendo a compra. Não deve ser informado o IP do seu servidor.",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "split": {
             "description": "Informações de split",
@@ -27449,8 +27449,8 @@
           },
           "externalReference": {
             "description": "Identificador da assinatura no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fine": {
             "$ref": "#/components/schemas/PaymentFineResponseDTO"
@@ -27478,8 +27478,8 @@
           },
           "paymentLink": {
             "description": "Identificador único do link de pagamentos ao qual a assinatura pertence",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "pixAutomaticAuthorizationMode": {
             "$ref": "#/components/schemas/SubscriptionSaveWithCreditCardResponseSubscriptionPixAutomaticRecurringAuthorizationMode"
@@ -27524,28 +27524,28 @@
         "properties": {
           "description": {
             "description": "Descrição do split",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Identificador do split no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fixedValue": {
             "description": "Valor fixo a ser transferido para a conta quando a cobrança for recebida",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "percentualValue": {
             "description": "Percentual sobre o valor líquido da cobrança a ser transferido quando for recebida",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "walletId": {
             "description": "Identificador da carteira Asaas que será transferido",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "required": [
@@ -27558,16 +27558,16 @@
         "properties": {
           "description": {
             "description": "Descrição do split",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "disabledReason": {
             "$ref": "#/components/schemas/SubscriptionSplitResponseSubscriptionSplitDisabledReason"
           },
           "externalReference": {
             "description": "Identificador do split no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fixedValue": {
             "description": "Valor fixo a ser transferido para a conta quando a cobrança for recebida",
@@ -27575,8 +27575,8 @@
           },
           "percentualValue": {
             "description": "Percentual sobre o valor líquido da cobrança a ser transferido quando for recebida",
-            "x-null-example": true,
-            "type": "number"
+            "type": "number",
+            "x-null-example": true
           },
           "status": {
             "$ref": "#/components/schemas/SubscriptionSplitResponseSubscriptionSplitStatus"
@@ -27673,14 +27673,14 @@
           },
           "endDate": {
             "description": "Data limite para vencimento das cobranças",
-            "x-null-example": true,
             "format": "date",
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Identificador da assinatura no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "fine": {
             "$ref": "#/components/schemas/PaymentFineRequestDTO"
@@ -27754,8 +27754,8 @@
           },
           "pixAddressKey": {
             "description": "Endereço da chave Pix",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -27829,8 +27829,8 @@
           },
           "ispb": {
             "description": "Identificador no Sistema de Pagamentos Brasileiro",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "name": {
             "description": "Nome do banco",
@@ -27868,8 +27868,8 @@
           },
           "description": {
             "description": "Descrição da transferência",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "effectiveDate": {
             "description": "Data de efetivação",
@@ -27878,18 +27878,18 @@
           },
           "endToEndIdentifier": {
             "description": "Identificador único da transação Pix no Banco Central",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Identificador da transferência no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "failReason": {
             "description": "Motivo da falha da transferência",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "id": {
             "description": "Identificador único da transferência no Asaas",
@@ -27912,8 +27912,8 @@
           },
           "recurring": {
             "description": "Identificador único da recorrência no Asaas",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "scheduleDate": {
             "description": "Data de agendamento",
@@ -27925,8 +27925,8 @@
           },
           "transactionReceiptUrl": {
             "description": "Comprovante de transferência, estará disponível após a transferência ser confirmada",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "transferFee": {
             "description": "Taxa de transferência",
@@ -28057,8 +28057,8 @@
         "properties": {
           "externalReference": {
             "description": "Identificador da transferência no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "value": {
             "description": "Valor a ser transferido",
@@ -28091,8 +28091,8 @@
           },
           "description": {
             "description": "Descrição da transferência",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "effectiveDate": {
             "description": "Data de efetivação",
@@ -28101,18 +28101,18 @@
           },
           "endToEndIdentifier": {
             "description": "Identificador único da transação Pix no Banco Central",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "externalReference": {
             "description": "Identificador da transferência no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "failReason": {
             "description": "Motivo da falha da transferência",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "id": {
             "description": "Identificador único da transferência no Asaas",
@@ -28135,8 +28135,8 @@
           },
           "recurring": {
             "description": "Identificador único da recorrência no Asaas",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "scheduleDate": {
             "description": "Data de agendamento",
@@ -28148,8 +28148,8 @@
           },
           "transactionReceiptUrl": {
             "description": "Comprovante de transferência, estará disponível após a transferência ser confirmada",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "transferFee": {
             "description": "Taxa de transferência",
@@ -28170,8 +28170,8 @@
           },
           "walletId": {
             "description": "Identificador único da carteira para fazer split de cobranças ou transferência entre contas Asaas",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           }
         },
         "type": "object"
@@ -28207,16 +28207,16 @@
           },
           "externalReference": {
             "description": "Identificador da transferência no seu sistema",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "operationType": {
             "$ref": "#/components/schemas/TransferSaveRequestTransferType"
           },
           "pixAddressKey": {
             "description": "Informe a chave Pix caso seja uma transferência para chave Pix",
-            "x-null-example": true,
-            "type": "string"
+            "type": "string",
+            "x-null-example": true
           },
           "pixAddressKeyType": {
             "$ref": "#/components/schemas/TransferSaveRequestPixAddressKeyType"

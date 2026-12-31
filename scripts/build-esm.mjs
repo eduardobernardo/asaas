@@ -5,7 +5,9 @@ import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const dist = new URL('../dist/', import.meta.url);
-const names = Object.keys(createRequire(dist)('./index.js')).sort();
+const names = Object.keys(createRequire(dist)('./index.js'))
+  .filter((name) => name !== 'default')
+  .sort();
 
 writeFileSync(
   new URL('index.mjs', dist),
