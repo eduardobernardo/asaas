@@ -82,7 +82,8 @@ export interface IWallet {
 export type IListAccountWallets = IAsaasPagination<IWallet>;
 
 export interface IDeleteAccountParams {
-  removeReason: string;
+  /** Motivo da remoção. */
+  removeReason?: string;
 }
 
 export interface IDeleteAccountResponse {
@@ -215,3 +216,8 @@ export type IEscrowConfig = AsaasSchemas['AccountPaymentEscrowConfigDTO'];
 export type IPaymentEscrowResponse = WithId<
   AsaasSchemas['PaymentEscrowGetResponseDTO']
 >;
+
+/* ---------------- SANDBOX ---------------- */
+
+export type IUpdateSandboxAccountOpeningPermissionParams =
+  AsaasSchemas['BacenAccountOpeningPermissionSandboxUpdateStatusRequestDTO'];

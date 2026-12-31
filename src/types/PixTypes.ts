@@ -1,6 +1,6 @@
 import { AsaasDateInput, IAsaasPagination } from './AsaasTypes';
 import { PersonType } from './AccountTypes';
-import { AsaasQueries, AsaasSchemas } from './Schemas';
+import { AsaasQueries, AsaasSchemas, WithId } from './Schemas';
 import { PixAddressKeyType } from './TransferTypes';
 
 /* ---------------- ADDRESS KEYS ---------------- */
@@ -341,3 +341,21 @@ export type IListPixAutomaticPaymentInstructionsResponse =
 export interface IRetryPixAutomaticPaymentInstructionParams {
   dueDate: AsaasDateInput;
 }
+
+/* ---------------- PIX RECURRING ---------------- */
+
+export type IPixRecurringResponse = WithId<
+  AsaasSchemas['PixRecurringTransactionGetResponseDTO']
+>;
+
+export type IListPixRecurringParams =
+  AsaasQueries['GET /pix/transactions/recurrings'];
+
+export type IListPixRecurringResponse = IAsaasPagination<IPixRecurringResponse>;
+
+export type IPixRecurringItemResponse = WithId<
+  AsaasSchemas['PixRecurringTransactionGetItemResponseDTO']
+>;
+
+export type IListPixRecurringItemsResponse =
+  IAsaasPagination<IPixRecurringItemResponse>;

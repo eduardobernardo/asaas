@@ -1,4 +1,3 @@
-import { AsaasDateInput } from './InputTypes';
 import {
   AsaasQueries,
   AsaasSchemas,
@@ -182,6 +181,25 @@ export type IAsaasPaymentInstallment = WithNullable<
   'chargeback' | 'checkoutSession' | 'description' | 'paymentLink' | 'refunds'
 >;
 
+export type ICreateInstallmentParams =
+  AsaasSchemas['InstallmentSaveRequestDTO'] &
+    Partial<AsaasSchemas['InstallmentSaveWithCreditCardRequestDTO']>;
+
+export type IRefundInstallmentParams =
+  AsaasSchemas['InstallmentRefundRequestDTO'];
+
+export type IListInstallmentPaymentsParams =
+  AsaasQueries['GET /installments/{id}/payments'] & IListParams;
+
+export type IDeleteInstallmentPaymentsResponse =
+  AsaasSchemas['InstallmentDeletePaymentsResponseDTO'];
+
+export type IUpdateInstallmentSplitsParams =
+  AsaasSchemas['InstallmentUpdateSplitRequestDTO'];
+
+export type IUpdateInstallmentSplitsResponse =
+  AsaasSchemas['InstallmentUpdateSplitResponseDTO'];
+
 export type Chargeback = AsaasSchemas['PaymentChargebackResponseDTO'];
 
 export type IListAsaasInstallmentsResponse =
@@ -281,3 +299,38 @@ export interface ICity {
   district: string;
   state: string;
 }
+
+/** Dados do novo cartão ou o token de um cartão já salvo. */
+export type IUpdateSubscriptionCreditCardParams = {
+  /** IP de onde o cliente informa o cartão, não o do seu servidor. */
+  remoteIp: string;
+} & (
+  | {
+      creditCard: CreditCard;
+      creditCardHolderInfo: CreditCardHolderInfo;
+      creditCardToken?: undefined;
+    }
+  | {
+      creditCardToken: string;
+      creditCard?: undefined;
+      creditCardHolderInfo?: undefined;
+    }
+);
+
+export type IListSubscriptionPaymentsParams =
+  AsaasQueries['GET /subscriptions/{id}/payments'] & IListParams;
+
+export type ISubscriptionPaymentBookParams =
+  AsaasQueries['GET /subscriptions/{id}/paymentBook'];
+
+export type IListSubscriptionInvoicesParams =
+  AsaasQueries['GET /subscriptions/{id}/invoices'];
+
+export type ISubscriptionInvoiceSettings =
+  AsaasSchemas['SubscriptionInvoiceConfigGetResponseDTO'];
+
+export type ICreateSubscriptionInvoiceSettingsParams =
+  AsaasSchemas['SubscriptionConfigureInvoiceRequestDTO'];
+
+export type IUpdateSubscriptionInvoiceSettingsParams =
+  AsaasSchemas['SubscriptionInvoiceConfigUpdateRequestDTO'];

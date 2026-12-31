@@ -41,3 +41,5 @@ export type IInvoiceResponse = Omit<
 export type IListInvoicesParams = AsaasQueries['GET /invoices'];
 
 export type IListInvoicesResponse = IAsaasPagination<IInvoiceResponse>;
+
+export type ICancelInvoiceParams = AsaasSchemas['InvoiceCancelRequestDTO'];
