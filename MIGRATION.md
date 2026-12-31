@@ -117,7 +117,7 @@ In 1.x an id went into the URL as it was, so `payments.getById('../customers/1')
 
 ### ⚠️ Queries are retried after a 429 or a network failure
 
-A `GET` is tried up to 2 more times, waiting for `RateLimit-Reset`. Creating, updating and deleting are never retried. If you already have your own retry, turn this one off:
+A `GET` is tried up to 2 more times, waiting for `RateLimit-Reset` (or `Retry-After` when `RateLimit-Reset` is absent). Creating, updating and deleting are never retried. If you already have your own retry, turn this one off:
 
 ```ts
 new AsaasClient(key, { maxRetries: 0 });
@@ -177,9 +177,9 @@ await asaas.myAccount.updatePaymentCheckoutConfig({
 
 The response has `logoUrl` and no longer declares `logoFile`.
 
-### `pixAutomatic.retryPaymentInstruction` returns the instruction
+### ⚠️ `parseWebhookPayload` validates known events
 
-It was typed as `void`.
+In 1.x any string starting with a known prefix (such as `PAYMENT_UNKNOWN`) was accepted. Now only the 116 documented webhook events and 6 Pix Credit events are accepted; unknown or malformed payloads return `null`.
 
 ## Types
 
@@ -197,7 +197,7 @@ payment.dueDate?.getTime();
 if (payment.dueDate) new Date(payment.dueDate).getTime();
 ```
 
-Dates you **send** still accept `string` or `Date`.
+Dates you **send** still accept `string` or `Date`, except `expirationDate` (which is a date-time without offset and throws a `TypeError` if passed a `Date` — pass a `YYYY-MM-DD HH:mm:ss` string).
 
 ### Fields that can be `null`
 
