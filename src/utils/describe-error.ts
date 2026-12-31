@@ -10,7 +10,7 @@ export interface IErrorDescription {
 interface IRequestErrorLike {
   message?: unknown;
   code?: string;
-  config?: { method?: string; url?: string };
+  config?: { method?: unknown; url?: unknown };
   response?: { status?: number; data?: { errors?: unknown } };
 }
 
@@ -27,16 +27,27 @@ export function describeError(error: unknown): IErrorDescription {
   const description: IErrorDescription = { message: String(message ?? error) };
 
   if (code) description.code = code;
-  if (config?.method) description.method = config.method.toUpperCase();
-  if (config?.url) description.url = config.url;
+  if (typeof config?.method === 'string' && config.method.length > 0) {
+    description.method = config.method.toUpperCase();
+  }
+  const url = typeof config?.url === 'string' ? config.url.split('?')[0] : '';
+  if (url) description.url = url;
   if (response?.status) description.status = response.status;
 
   const errors = response?.data?.errors;
   if (Array.isArray(errors)) {
-    description.errors = errors.map((item) => ({
-      code: item?.code,
-      description: item?.description,
-    }));
+    const sanitized: { code?: string; description?: string }[] = [];
+    for (const item of errors) {
+      if (typeof item !== 'object' || item === null) continue;
+      const { code: errCode, description: errDescription } = item as {
+        code?: string;
+        description?: string;
+      };
+      if (errCode !== undefined || errDescription !== undefined) {
+        sanitized.push({ code: errCode, description: errDescription });
+      }
+    }
+    description.errors = sanitized;
   }
 
   return description;
