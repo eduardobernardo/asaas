@@ -9,8 +9,11 @@
   ],
   "scripts": {
     "test": "jest",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "build": "tsc",
     "lint": "eslint --ext .ts --ext .tsx ./src --fix",
+    "spec:sync": "node scripts/spec-sync.mjs",
+    "spec:report": "node scripts/spec-report.mjs",
     "prepare": "husky install"
   },
   "keywords": [
