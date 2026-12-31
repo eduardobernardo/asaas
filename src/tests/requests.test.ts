@@ -690,16 +690,21 @@ describe('dates in the request body', () => {
     });
   });
 
-  test('keeps the time of expirationDate and does not change the input', async () => {
-    const expirationDate = new Date('2027-01-01T14:20:50Z');
-    const params = { ...body, expirationDate };
-
+  test('keeps expirationDate string and rejects a Date without mutating input', async () => {
+    const params = { ...body, expirationDate: '2027-01-01 14:20:50' };
     await createClient().pixQrCodes.newStatic(params);
-
     expect(received.body).toMatchObject({
       expirationDate: '2027-01-01 14:20:50',
     });
-    expect(params.expirationDate).toBe(expirationDate);
+
+    const date = new Date('2027-01-01T14:20:50Z');
+    const invalidParams = { ...body, expirationDate: date };
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await expect(
+      createClient().pixQrCodes.newStatic(invalidParams),
+    ).rejects.toThrow(TypeError);
+    jest.restoreAllMocks();
+    expect(invalidParams.expirationDate).toBe(date);
   });
 
   test('leaves Buffer and URLSearchParams untouched', () => {
