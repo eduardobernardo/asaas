@@ -4,7 +4,7 @@ import {
   ITransferResponse,
   IListTransfersParams,
   ICreateInternalTransferParams,
-} from '@/types/TransferTypes';
+} from '../types/TransferTypes';
 import { AxiosInstance } from 'axios';
 import { APIOptions } from '../types/AsaasTypes';
 import { BaseAPI } from './BaseAPI';

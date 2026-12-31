@@ -1,4 +1,4 @@
-import { IAsaasPagination } from '@/types/AsaasTypes';
+import { AsaasDateInput, IAsaasPagination } from './AsaasTypes';
 
 export interface IBank {
   code: string;
@@ -13,18 +13,28 @@ export interface IBankAccount {
   agency: string;
   account: string;
   accountDigit: string;
-  bankAccountType: BankAccountType;
-  ispb: string;
+  bankAccountType?: BankAccountType;
+  ispb?: string;
 }
 
 export interface ICreateTransferParams {
   value: number;
-  bankAccount: IBankAccount;
+  /** Obrigatório apenas quando a transferência não é para uma chave Pix. */
+  bankAccount?: IBankAccount;
   operationType?: OperationType;
   pixAddressKey?: string;
   pixAddressKeyType?: PixAddressKeyType;
-  description: string;
-  scheduleDate: string;
+  description?: string;
+  scheduleDate?: AsaasDateInput;
+  externalReference?: string;
+  /** Somente transferências Pix. */
+  recurring?: ITransferRecurring;
+}
+
+export interface ITransferRecurring {
+  frequency: 'WEEKLY' | 'MONTHLY';
+  /** Quantidade de repetições, incluindo esta transferência. */
+  quantity: number;
 }
 
 export type BankAccountType = 'CONTA_CORRENTE' | 'CONTA_POUPANCA';
@@ -56,9 +66,14 @@ export interface IBankAccountResponse
 }
 
 export interface ITransferResponse
-  extends Omit<ICreateTransferParams, 'bankAccount' | 'operationType'> {
+  extends Omit<
+    ICreateTransferParams,
+    'bankAccount' | 'operationType' | 'recurring'
+  > {
   object: string;
   id: string;
+  description: string;
+  scheduleDate: string;
   type: TransferType;
   dateCreated: string;
   netValue: number;
@@ -71,6 +86,9 @@ export interface ITransferResponse
   bankAccount: IBankAccountResponse;
   transactionReceiptUrl: string;
   operationType: OperationResponseType;
+  /** Identificador da recorrência. */
+  recurring?: string | null;
+  isAutomaticTransfer?: boolean;
 }
 
 export interface ICreateInternalTransferParams {

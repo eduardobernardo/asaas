@@ -11,7 +11,10 @@ import {
   IAsaasPaymentResponse,
   IListAsaasPaymentsResponse,
   IListPaymentsParams,
+  IPaymentBillingInfoResponse,
+  IPaymentStatusResponse,
 } from '../types/AsaasTypes';
+import { IPayWithCreditCardParams } from '../types/CreditCardTypes';
 import { BaseAPI } from './BaseAPI';
 
 export class PaymentsAPI extends BaseAPI {
@@ -166,5 +169,37 @@ export class PaymentsAPI extends BaseAPI {
         'Erro ao obter os limites diários de cobrança:',
       );
     }
+  }
+
+  payWithCreditCard(
+    id: string,
+    params: IPayWithCreditCardParams,
+  ): Promise<IAsaasPaymentResponse> {
+    return this.request(
+      this.apiClient.post(`/payments/${id}/payWithCreditCard`, params),
+      'Erro ao pagar a cobrança com cartão de crédito:',
+    );
+  }
+
+  /** Captura uma cobrança criada com `authorizeOnly`. */
+  captureAuthorizedPayment(id: string): Promise<IAsaasPaymentResponse> {
+    return this.request(
+      this.apiClient.post(`/payments/${id}/captureAuthorizedPayment`),
+      'Erro ao capturar a cobrança pré-autorizada:',
+    );
+  }
+
+  status(id: string): Promise<IPaymentStatusResponse> {
+    return this.request(
+      this.apiClient.get(`/payments/${id}/status`),
+      'Erro ao obter o status da cobrança:',
+    );
+  }
+
+  billingInfo(id: string): Promise<IPaymentBillingInfoResponse> {
+    return this.request(
+      this.apiClient.get(`/payments/${id}/billingInfo`),
+      'Erro ao obter as informações de pagamento da cobrança:',
+    );
   }
 }

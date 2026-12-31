@@ -1,3 +1,11 @@
+import { InvoiceStatusType } from './InvoiceTypes';
+
+/**
+ * Data de entrada. Strings seguem como estão e devem ser `YYYY-MM-DD`; um
+ * `Date` é enviado nesse formato, com o dia em UTC.
+ */
+export type AsaasDateInput = string | Date;
+
 export interface AsaasOptions {
   sandbox?: boolean;
   sandboxUrl?: string;
@@ -36,6 +44,13 @@ export interface IAsaasCustomer {
   municipalInscription?: string;
   stateInscription?: string;
   observations?: string;
+  /** Grupo do cliente. Para mais de um grupo, use `groupNames`. */
+  groupName?: string;
+  /** Máximo de 20 grupos por chamada. */
+  groupNames?: string[];
+  company?: string;
+  /** `true` para pagador estrangeiro. */
+  foreignCustomer?: boolean;
 }
 
 export interface IAsaasCustomerResponse {
@@ -61,6 +76,8 @@ export interface IAsaasCustomerResponse {
   state?: string;
   country?: string;
   observations?: string;
+  cityName?: string;
+  foreignCustomer?: boolean;
 }
 
 export interface IListCustomersParams {
@@ -85,7 +102,7 @@ export interface IAsaasDeleteResponse {
 export interface IAsaasPayment {
   customer: string;
   billingType: string;
-  dueDate: Date;
+  dueDate: AsaasDateInput;
   value: number;
   description?: string;
   externalReference?: string;
@@ -101,9 +118,18 @@ export interface IAsaasPayment {
   fine?: Fine;
   interest?: Fine;
   postalService?: boolean;
+  /**
+   * Pré-autoriza o cartão sem cobrar; depois use `captureAuthorizedPayment`.
+   */
+  authorizeOnly?: boolean;
+  /** @deprecated A API não documenta este nome. Use `authorizeOnly`. */
   authorizedOnly?: boolean;
   split?: Split[];
   callback?: Callback;
+  /** Dias após o vencimento para cancelar o registro (somente boleto). */
+  daysAfterDueDateToRegistrationCancellation?: number;
+  /** Autorização `ACTIVE` do Pix Automático à qual a cobrança pertence. */
+  pixAutomaticAuthorizationId?: string;
 }
 
 export interface IAsaasPaymentResponse {
@@ -111,25 +137,28 @@ export interface IAsaasPaymentResponse {
   id?: string;
   dateCreated?: Date;
   customer?: string;
-  paymentLink?: null;
+  /** Presente somente quando a cobrança pertence a uma assinatura. */
+  subscription?: string;
+  checkoutSession?: string | null;
+  paymentLink?: string | null;
   installment?: string;
   dueDate?: Date;
   value?: number;
   netValue?: number;
   billingType?: string;
   canBePaidAfterDueDate?: boolean;
-  pixTransaction?: null;
+  pixTransaction?: string | null;
   status?: string;
   description?: string;
   externalReference?: string;
   confirmedDate?: Date;
-  originalValue?: null;
-  interestValue?: null;
+  originalValue?: number | null;
+  interestValue?: number | null;
   originalDueDate?: Date;
-  paymentDate?: null;
-  clientPaymentDate?: null;
-  installmentNumber?: null;
-  transactionReceiptUrl?: null;
+  paymentDate?: string | null;
+  clientPaymentDate?: string | null;
+  installmentNumber?: number | null;
+  transactionReceiptUrl?: string | null;
   nossoNumero?: string;
   invoiceUrl?: string;
   bankSlipUrl?: string;
@@ -141,8 +170,14 @@ export interface IAsaasPaymentResponse {
   postalService?: boolean;
   anticipated?: boolean;
   anticipable?: boolean;
-  refunds?: null;
+  refunds?: IAsaasPaymentRefundResponse[] | null;
   creditCard?: CreditCardResponse;
+  pixQrCodeId?: string | null;
+  creditDate?: string | null;
+  estimatedCreditDate?: string | null;
+  daysAfterDueDateToRegistrationCancellation?: number | null;
+  /** Para onde redirecionar o titular do cartão para concluir o 3D Secure. */
+  threeDSecureChallengeUrl?: string | null;
 }
 
 export interface IListPaymentsParams {
@@ -157,6 +192,9 @@ export interface IListPaymentsParams {
   estimatedCreditDate?: string;
   pixQrCodeId?: string;
   anticipated?: boolean;
+  anticipable?: boolean;
+  invoiceStatus?: InvoiceStatusType;
+  checkoutSession?: string;
   'dateCreated[ge]'?: string;
   'dateCreated[le]'?: string;
   'paymentDate[ge]'?: string;
@@ -178,10 +216,64 @@ export interface IAsaasPaymentRefund {
   description?: string;
 }
 
+export interface IAsaasPaymentRefundResponse {
+  dateCreated: string;
+  status:
+    | 'PENDING'
+    | 'AWAITING_CRITICAL_ACTION_AUTHORIZATION'
+    | 'AWAITING_CUSTOMER_EXTERNAL_AUTHORIZATION'
+    | 'CANCELLED'
+    | 'DONE';
+  value: number;
+  /** Somente Pix. */
+  endToEndIdentifier?: string | null;
+  description?: string | null;
+  /** Somente Pix. */
+  effectiveDate?: string | null;
+  transactionReceiptUrl?: string | null;
+  refundedSplits?: { id: string; value: number; done: boolean }[] | null;
+}
+
 export interface IAsaasPaymentBoletoResponse {
   identificationField?: string;
   nossoNumero?: string;
   barCode?: string;
+}
+
+export type PaymentStatusType =
+  | 'PENDING'
+  | 'RECEIVED'
+  | 'CONFIRMED'
+  | 'OVERDUE'
+  | 'REFUNDED'
+  | 'RECEIVED_IN_CASH'
+  | 'REFUND_REQUESTED'
+  | 'REFUND_IN_PROGRESS'
+  | 'CHARGEBACK_REQUESTED'
+  | 'CHARGEBACK_DISPUTE'
+  | 'AWAITING_CHARGEBACK_REVERSAL'
+  | 'DUNNING_REQUESTED'
+  | 'DUNNING_RECEIVED'
+  | 'AWAITING_RISK_ANALYSIS';
+
+export interface IPaymentStatusResponse {
+  status: PaymentStatusType;
+}
+
+export interface IPaymentBillingInfoResponse {
+  pix?: {
+    encodedImage: string;
+    payload: string;
+    expirationDate: string;
+    description?: string | null;
+  } | null;
+  creditCard?: CreditCardResponse | null;
+  bankSlip?:
+    | (IAsaasPaymentBoletoResponse & {
+        bankSlipUrl?: string;
+        daysAfterDueDateToRegistrationCancellation?: number | null;
+      })
+    | null;
 }
 
 export interface IAsaasPaymentPixQrCodeResponse {
@@ -191,7 +283,7 @@ export interface IAsaasPaymentPixQrCodeResponse {
 }
 
 export interface IAsaasPaymentReceivedInCash {
-  paymentDate?: Date;
+  paymentDate?: AsaasDateInput;
   value?: number;
   notifyCustomer?: boolean;
 }
@@ -210,7 +302,7 @@ export interface CreditCardHolderInfo {
   cpfCnpj?: string;
   postalCode?: string;
   addressNumber?: string;
-  addressComplement?: null;
+  addressComplement?: string | null;
   phone?: string;
   mobilePhone?: string;
 }
@@ -231,6 +323,7 @@ export interface Discount {
 
 export interface Fine {
   value?: number;
+  type?: DiscountType;
 }
 
 export interface Split {
@@ -306,23 +399,33 @@ export type SubscriptionBillingType =
   | 'CREDIT_CARD'
   | 'PIX';
 
+/**
+ * Oferta do Pix Automático na assinatura: não oferecido, opcional ou
+ * obrigatório para o pagador.
+ */
+export type PixAutomaticAuthorizationMode =
+  | 'DISABLED'
+  | 'OPTIONAL'
+  | 'REQUIRED';
+
 // Subscriptions
 // https://docs.asaas.com/reference/criar-nova-assinatura
 export interface ICreateSubscriptionParams {
   customer: string;
   billingType: SubscriptionBillingType;
   value: number;
-  nextDueDate: string;
+  nextDueDate: AsaasDateInput;
   discount?: Discount;
   interest?: Fine;
   fine?: Fine;
   cycle: SubscriptionCycleType;
   description?: string;
-  endDate?: string;
+  endDate?: AsaasDateInput;
   maxPayments?: number;
   externalReference?: string;
   split?: Split[];
   callback?: Callback;
+  pixAutomaticAuthorizationMode?: PixAutomaticAuthorizationMode;
 }
 
 // https://docs.asaas.com/reference/criar-assinatura-com-cartao-de-credito
@@ -375,6 +478,22 @@ export interface ISubscription {
   fine?: Fine;
   interest?: Fine;
   creditCard?: CreditCardResponse;
+  endDate?: string | null;
+  maxPayments?: number | null;
+  externalReference?: string | null;
+  checkoutSession?: string | null;
+  split?: ISubscriptionSplit[] | null;
+  pixAutomaticAuthorizationMode?: PixAutomaticAuthorizationMode;
+}
+
+export interface ISubscriptionSplit {
+  walletId: string;
+  fixedValue?: number | null;
+  percentualValue?: number | null;
+  externalReference?: string | null;
+  description?: string | null;
+  status?: 'ACTIVE' | 'DISABLED';
+  disabledReason?: string | null;
 }
 
 export interface ISubscriptionPayment {
@@ -464,9 +583,11 @@ export interface IPixStaticQrCode {
   description?: string;
   value: number;
   format?: string;
+  /** Data e hora, no formato `YYYY-MM-DD HH:mm:ss`. */
   expirationDate?: string;
   expirationSeconds?: number;
   allowsMultiplePayments?: boolean;
+  externalReference?: string;
 }
 
 export interface IPixStaticQrCodeResponse {
@@ -475,6 +596,8 @@ export interface IPixStaticQrCodeResponse {
   payload?: string;
   allowsMultiplePayments: boolean;
   expirationDate: string;
+  externalReference?: string | null;
+  description?: string | null;
 }
 
 export interface Callback {

@@ -6,10 +6,7 @@
       "esModuleInterop": true,
       "declaration": true,
       "outDir": "dist",
-      "strict": true,
-      "paths": {
-        "@/*": ["./src/*"]
-      }
+      "strict": true
     },
     "include": [
       "src/**/*"

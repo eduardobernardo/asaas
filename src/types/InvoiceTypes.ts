@@ -1,4 +1,4 @@
-import { IAsaasPagination } from '@/types/AsaasTypes';
+import { AsaasDateInput, IAsaasPagination } from './AsaasTypes';
 
 export interface IInvoiceTaxes {
   retainIss: boolean;
@@ -19,7 +19,7 @@ export interface ICreateInvoiceParams {
   externalReference?: string;
   value: number;
   deductions: number;
-  effectiveDate: string;
+  effectiveDate: AsaasDateInput;
   municipalServiceId?: string;
   municipalServiceCode?: string;
   municipalServiceName: string;
@@ -27,7 +27,7 @@ export interface ICreateInvoiceParams {
   taxes: IInvoiceTaxes;
 }
 
-export type IUpdateInvoiceParams = ICreateInvoiceParams;
+export type IUpdateInvoiceParams = Partial<ICreateInvoiceParams>;
 
 export type InvoiceStatusType =
   | 'SCHEDULED'
@@ -38,12 +38,14 @@ export type InvoiceStatusType =
   | 'CANCELLATION_DENIED'
   | 'ERROR';
 
-export interface IInvoiceResponse extends ICreateInvoiceParams {
+export interface IInvoiceResponse
+  extends Omit<ICreateInvoiceParams, 'effectiveDate'> {
   object: string;
   id: string;
   type: string;
   status: InvoiceStatusType;
   statusDescription: string;
+  effectiveDate: string;
   pdfUrl: string;
   xmlUrl: string;
   rpsSerie: string;

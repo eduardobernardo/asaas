@@ -3,6 +3,7 @@ import { AddressInfo } from 'net';
 import { inspect } from 'util';
 import { AsaasClient, PhoneRechargeWebhook } from '../index';
 import { describeError } from '../utils/describe-error';
+import { serializeDates } from '../utils/serialize-dates';
 
 // Servidor HTTP real no lugar de um mock do axios: o que se verifica aqui é o
 // que de fato sai pela rede (verbo, URL e corpo).
@@ -11,18 +12,45 @@ let baseUrl: string;
 let received: { method?: string; url?: string; body: unknown };
 let reply: { status: number; body: unknown };
 
+async function parseBody(raw: Buffer, contentType = '') {
+  if (raw.length === 0) return undefined;
+  if (!contentType.startsWith('multipart/form-data')) {
+    return JSON.parse(raw.toString());
+  }
+
+  const form = await new Response(raw, {
+    headers: { 'content-type': contentType },
+  }).formData();
+  const fields: Record<string, unknown> = {};
+  for (const [name, value] of form.entries()) {
+    fields[name] =
+      typeof value === 'string'
+        ? value
+        : { name: value.name, type: value.type, content: await value.text() };
+  }
+  return fields;
+}
+
 beforeAll((done) => {
   server = createServer((req, res) => {
-    let raw = '';
-    req.on('data', (chunk) => (raw += chunk));
-    req.on('end', () => {
-      received = {
-        method: req.method,
-        url: req.url,
-        body: raw ? JSON.parse(raw) : undefined,
-      };
-      res.writeHead(reply.status, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(reply.body));
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', async () => {
+      try {
+        received = {
+          method: req.method,
+          url: req.url,
+          body: await parseBody(
+            Buffer.concat(chunks),
+            req.headers['content-type'],
+          ),
+        };
+        res.writeHead(reply.status, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(reply.body));
+      } catch {
+        res.writeHead(500);
+        res.end();
+      }
     });
   });
   server.listen(0, '127.0.0.1', () => {
@@ -355,13 +383,268 @@ const requests: [string, Call, string, string, unknown?][] = [
   ],
   ['accounts.list', (c) => c.accounts.list(), 'GET', '/accounts'],
   ['accounts.getById', (c) => c.accounts.getById('1'), 'GET', '/accounts/1'],
+
+  [
+    'checkouts.create',
+    (c) => c.checkouts.create(body),
+    'POST',
+    '/checkouts',
+    body,
+  ],
+  [
+    'checkouts.cancel',
+    (c) => c.checkouts.cancel('1'),
+    'POST',
+    '/checkouts/1/cancel',
+  ],
+  [
+    'pixAutomatic.createAuthorization',
+    (c) => c.pixAutomatic.createAuthorization(body),
+    'POST',
+    '/pix/automatic/authorizations',
+    body,
+  ],
+  [
+    'pixAutomatic.listAuthorizations',
+    (c) => c.pixAutomatic.listAuthorizations({ limit: 1 }),
+    'GET',
+    '/pix/automatic/authorizations?limit=1',
+  ],
+  [
+    'pixAutomatic.getAuthorizationById',
+    (c) => c.pixAutomatic.getAuthorizationById('1'),
+    'GET',
+    '/pix/automatic/authorizations/1',
+  ],
+  [
+    'pixAutomatic.cancelAuthorization',
+    (c) => c.pixAutomatic.cancelAuthorization('1'),
+    'DELETE',
+    '/pix/automatic/authorizations/1',
+  ],
+  [
+    'pixAutomatic.listPaymentInstructions',
+    (c) => c.pixAutomatic.listPaymentInstructions({ paymentId: '1' }),
+    'GET',
+    '/pix/automatic/paymentInstructions?paymentId=1',
+  ],
+  [
+    'pixAutomatic.getPaymentInstructionById',
+    (c) => c.pixAutomatic.getPaymentInstructionById('1'),
+    'GET',
+    '/pix/automatic/paymentInstructions/1',
+  ],
+  [
+    'pixAddressKeys.create',
+    (c) => c.pixAddressKeys.create(),
+    'POST',
+    '/pix/addressKeys',
+    { type: 'EVP' },
+  ],
+  [
+    'pixAddressKeys.list',
+    (c) => c.pixAddressKeys.list({ status: 'ACTIVE' }),
+    'GET',
+    '/pix/addressKeys?status=ACTIVE',
+  ],
+  [
+    'pixAddressKeys.getById',
+    (c) => c.pixAddressKeys.getById('1'),
+    'GET',
+    '/pix/addressKeys/1',
+  ],
+  [
+    'pixAddressKeys.delete',
+    (c) => c.pixAddressKeys.delete('1'),
+    'DELETE',
+    '/pix/addressKeys/1',
+  ],
+  [
+    'pixAddressKeys.getExternal',
+    (c) => c.pixAddressKeys.getExternal({ type: 'CPF', key: '1' }),
+    'GET',
+    '/pix/addressKeys/external?type=CPF&key=1',
+  ],
+  [
+    'pixAddressKeys.tokenBucket',
+    (c) => c.pixAddressKeys.tokenBucket(),
+    'GET',
+    '/pix/tokenBucket/addressKey',
+  ],
+  [
+    'pixQrCodes.deleteStatic',
+    (c) => c.pixQrCodes.deleteStatic('1'),
+    'DELETE',
+    '/pix/qrCodes/static/1',
+  ],
+  [
+    'pixQrCodes.decode',
+    (c) => c.pixQrCodes.decode(body),
+    'POST',
+    '/pix/qrCodes/decode',
+    body,
+  ],
+  [
+    'pixQrCodes.pay',
+    (c) => c.pixQrCodes.pay(body),
+    'POST',
+    '/pix/qrCodes/pay',
+    body,
+  ],
+  [
+    'creditCards.tokenize',
+    (c) => c.creditCards.tokenize(body),
+    'POST',
+    '/creditCard/tokenizeCreditCard',
+    body,
+  ],
+  [
+    'creditCards.preAuthorizationConfig',
+    (c) => c.creditCards.preAuthorizationConfig(),
+    'GET',
+    '/creditCard/preAuthorization/config',
+  ],
+  [
+    'creditCards.updatePreAuthorizationConfig',
+    (c) => c.creditCards.updatePreAuthorizationConfig({ daysToExpire: 5 }),
+    'POST',
+    '/creditCard/preAuthorization/config',
+    { daysToExpire: 5 },
+  ],
+  [
+    'payments.payWithCreditCard',
+    (c) => c.payments.payWithCreditCard('1', body),
+    'POST',
+    '/payments/1/payWithCreditCard',
+    body,
+  ],
+  [
+    'payments.captureAuthorizedPayment',
+    (c) => c.payments.captureAuthorizedPayment('1'),
+    'POST',
+    '/payments/1/captureAuthorizedPayment',
+  ],
+  [
+    'payments.status',
+    (c) => c.payments.status('1'),
+    'GET',
+    '/payments/1/status',
+  ],
+  [
+    'payments.billingInfo',
+    (c) => c.payments.billingInfo('1'),
+    'GET',
+    '/payments/1/billingInfo',
+  ],
+  [
+    'paymentLinks.create',
+    (c) => c.paymentLinks.create(body),
+    'POST',
+    '/paymentLinks',
+    body,
+  ],
+  [
+    'paymentLinks.list',
+    (c) => c.paymentLinks.list({ active: true }),
+    'GET',
+    '/paymentLinks?active=true',
+  ],
+  [
+    'paymentLinks.getById',
+    (c) => c.paymentLinks.getById('1'),
+    'GET',
+    '/paymentLinks/1',
+  ],
+  [
+    'paymentLinks.updateById',
+    (c) => c.paymentLinks.updateById('1', body),
+    'PUT',
+    '/paymentLinks/1',
+    body,
+  ],
+  [
+    'paymentLinks.delete',
+    (c) => c.paymentLinks.delete('1'),
+    'DELETE',
+    '/paymentLinks/1',
+  ],
+  [
+    'paymentLinks.restore',
+    (c) => c.paymentLinks.restore('1'),
+    'POST',
+    '/paymentLinks/1/restore',
+  ],
+  [
+    'paymentLinks.addImage',
+    (c) =>
+      c.paymentLinks.addImage('1', {
+        image: Buffer.from('png'),
+        fileName: 'cover.png',
+        contentType: 'image/png',
+        main: true,
+      }),
+    'POST',
+    '/paymentLinks/1/images',
+    {
+      image: { name: 'cover.png', type: 'image/png', content: 'png' },
+      main: 'true',
+    },
+  ],
+  [
+    'paymentLinks.listImages',
+    (c) => c.paymentLinks.listImages('1'),
+    'GET',
+    '/paymentLinks/1/images',
+  ],
+  [
+    'paymentLinks.getImageById',
+    (c) => c.paymentLinks.getImageById('1', '2'),
+    'GET',
+    '/paymentLinks/1/images/2',
+  ],
+  [
+    'paymentLinks.deleteImage',
+    (c) => c.paymentLinks.deleteImage('1', '2'),
+    'DELETE',
+    '/paymentLinks/1/images/2',
+  ],
+  [
+    'paymentLinks.setMainImage',
+    (c) => c.paymentLinks.setMainImage('1', '2'),
+    'PUT',
+    '/paymentLinks/1/images/2/setAsMain',
+  ],
+  ['finance.balance', (c) => c.finance.balance(), 'GET', '/finance/balance'],
+  [
+    'finance.paymentStatistics',
+    (c) => c.finance.paymentStatistics({ status: 'RECEIVED' }),
+    'GET',
+    '/finance/payment/statistics?status=RECEIVED',
+  ],
+  [
+    'finance.splitStatistics',
+    (c) => c.finance.splitStatistics(),
+    'GET',
+    '/finance/split/statistics',
+  ],
+  [
+    'pixAutomatic.retryPaymentInstruction',
+    (c) =>
+      c.pixAutomatic.retryPaymentInstruction('1', {
+        dueDate: new Date('2027-01-01'),
+      }),
+    'POST',
+    '/pix/automatic/paymentInstructions/1/retries',
+    { dueDate: '2027-01-01' },
+  ],
 ];
 
 describe('HTTP requests', () => {
   test.each(requests)('%s', async (...row) => {
     // Rest args: com parâmetros nomeados o jest injeta `done` nas linhas sem corpo.
     const [, call, method, url, expectedBody] = row;
-    await expect(call(createClient())).resolves.toEqual({ id: 'ok' });
+    const answer = await call(createClient());
+    expect(answer).toEqual({ id: 'ok' });
     expect(received).toEqual({ method, url, body: expectedBody });
   });
 
@@ -376,6 +659,77 @@ describe('HTTP requests', () => {
       );
 
     expect(requests.map(([name]) => name).sort()).toEqual(methods.sort());
+  });
+});
+
+describe('dates in the request body', () => {
+  const sentDueDate = async (dueDate: string | Date) => {
+    await createClient().payments.new({ ...body, dueDate });
+    return (received.body as { dueDate: string }).dueDate;
+  };
+
+  test.each([
+    ['UTC midnight', new Date('2027-01-01')],
+    ['midnight in Brazil', new Date('2027-01-01T00:00:00-03:00')],
+    ['string', '2027-01-01'],
+  ])('sends %s as YYYY-MM-DD', async (_, dueDate) => {
+    await expect(sentDueDate(dueDate)).resolves.toBe('2027-01-01');
+  });
+
+  test('reaches nested values, arrays and class instances', async () => {
+    class Payment {
+      paymentDate = new Date('2027-01-01');
+      items = [{ date: new Date('2027-01-02') }];
+    }
+
+    await createClient().payments.receiveInCash('1', new Payment());
+
+    expect(received.body).toEqual({
+      paymentDate: '2027-01-01',
+      items: [{ date: '2027-01-02' }],
+    });
+  });
+
+  test('keeps expirationDate string and rejects a Date without mutating input', async () => {
+    const params = { ...body, expirationDate: '2027-01-01 14:20:50' };
+    await createClient().pixQrCodes.newStatic(params);
+    expect(received.body).toMatchObject({
+      expirationDate: '2027-01-01 14:20:50',
+    });
+
+    const date = new Date('2027-01-01T14:20:50Z');
+    const invalidParams = { ...body, expirationDate: date };
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await expect(
+      createClient().pixQrCodes.newStatic(invalidParams),
+    ).rejects.toThrow(TypeError);
+    jest.restoreAllMocks();
+    expect(invalidParams.expirationDate).toBe(date);
+  });
+
+  test('leaves Buffer, URLSearchParams and custom toJSON objects untouched', async () => {
+    const buffer = Buffer.from('binary');
+    const params = new URLSearchParams({ dueDate: '2027-01-01' });
+    class DecimalLike {
+      constructor(private raw: number) {}
+      toJSON() {
+        return this.raw;
+      }
+    }
+    const decimal = new DecimalLike(99.9);
+
+    expect(serializeDates(buffer)).toBe(buffer);
+    expect(serializeDates(params)).toBe(params);
+    expect(serializeDates(decimal)).toBe(decimal);
+
+    await createClient().payments.new({ ...body, value: decimal });
+    expect(received.body).toMatchObject({ value: 99.9 });
+  });
+
+  test('rejects an invalid Date', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await expect(sentDueDate(new Date('invalid'))).rejects.toThrow(RangeError);
+    jest.restoreAllMocks();
   });
 });
 

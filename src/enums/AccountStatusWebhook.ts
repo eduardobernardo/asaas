@@ -78,4 +78,29 @@ export enum AccountStatusWebhook {
    * Conta reprovada.
    */
   ACCOUNT_STATUS_GENERAL_APPROVAL_REJECTED = 'ACCOUNT_STATUS_GENERAL_APPROVAL_REJECTED',
+
+  /**
+   * Informações comerciais próximas da expiração.
+   */
+  ACCOUNT_STATUS_COMMERCIAL_INFO_EXPIRING_SOON = 'ACCOUNT_STATUS_COMMERCIAL_INFO_EXPIRING_SOON',
+
+  /**
+   * Informações comerciais expiradas.
+   */
+  ACCOUNT_STATUS_COMMERCIAL_INFO_EXPIRED = 'ACCOUNT_STATUS_COMMERCIAL_INFO_EXPIRED',
+
+  /**
+   * Encerramento da subconta agendado.
+   */
+  ACCOUNT_STATUS_DISABLE_SCHEDULED = 'ACCOUNT_STATUS_DISABLE_SCHEDULED',
+
+  /**
+   * Encerramento da subconta cancelado.
+   */
+  ACCOUNT_STATUS_DISABLE_SCHEDULE_CANCELLED = 'ACCOUNT_STATUS_DISABLE_SCHEDULE_CANCELLED',
+
+  /**
+   * Subconta encerrada.
+   */
+  ACCOUNT_STATUS_DISABLED = 'ACCOUNT_STATUS_DISABLED',
 }

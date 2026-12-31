@@ -33,6 +33,17 @@ describe('AsaasClient', () => {
     expect(client.accounts).toBeDefined();
   });
 
+  test.each([
+    [{}, 'https://api.asaas.com/v3'],
+    [{ sandbox: true }, 'https://api-sandbox.asaas.com/v3'],
+    [
+      { sandbox: true, sandboxUrl: 'https://sandbox.asaas.com/api/v3' },
+      'https://sandbox.asaas.com/api/v3',
+    ],
+  ])('should resolve the base URL for %j', (options, url) => {
+    expect(new AsaasClient('my-api-key').getUrl(options)).toBe(url);
+  });
+
   test('should initialize printError as true by default', async () => {
     // Mock axios to throw an error
     const mockError = new Error('API Error');

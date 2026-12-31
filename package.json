@@ -1,6 +1,6 @@
 {
   "name": "asaas",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Unofficial Asaas Payment Gateway SDK",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -9,8 +9,11 @@
   ],
   "scripts": {
     "test": "jest",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "prepack": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "test:package": "node scripts/check-package.mjs",
     "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
-    "build": "tsc",
     "lint": "eslint --ext .ts --ext .tsx ./src --fix",
     "spec:sync": "node scripts/spec-sync.mjs",
     "spec:report": "node scripts/spec-report.mjs",
