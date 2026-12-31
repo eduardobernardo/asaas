@@ -707,12 +707,23 @@ describe('dates in the request body', () => {
     expect(invalidParams.expirationDate).toBe(date);
   });
 
-  test('leaves Buffer and URLSearchParams untouched', () => {
+  test('leaves Buffer, URLSearchParams and custom toJSON objects untouched', async () => {
     const buffer = Buffer.from('binary');
     const params = new URLSearchParams({ dueDate: '2027-01-01' });
+    class DecimalLike {
+      constructor(private raw: number) {}
+      toJSON() {
+        return this.raw;
+      }
+    }
+    const decimal = new DecimalLike(99.9);
 
     expect(serializeDates(buffer)).toBe(buffer);
     expect(serializeDates(params)).toBe(params);
+    expect(serializeDates(decimal)).toBe(decimal);
+
+    await createClient().payments.new({ ...body, value: decimal });
+    expect(received.body).toMatchObject({ value: 99.9 });
   });
 
   test('rejects an invalid Date', async () => {

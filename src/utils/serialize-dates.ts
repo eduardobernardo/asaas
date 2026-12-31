@@ -15,6 +15,7 @@ export function formatDate(date: Date): string {
 
 function shouldPreserve(data: object): boolean {
   return (
+    typeof (data as { toJSON?: unknown }).toJSON === 'function' ||
     ArrayBuffer.isView(data) ||
     data instanceof ArrayBuffer ||
     (typeof FormData !== 'undefined' && data instanceof FormData) ||
