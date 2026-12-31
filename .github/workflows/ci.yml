@@ -64,3 +64,5 @@ jobs:
       - run: pnpm build
       - name: Load the built package
         run: node -e "new (require('./dist').AsaasClient)('key')"
+      - name: Compile a consumer against the packed package
+        run: pnpm test:package
