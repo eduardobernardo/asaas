@@ -1,5 +1,6 @@
-import axios from 'axios';
+import axios, { AxiosRequestTransformer } from 'axios';
 import { AsaasOptions } from '../types/AsaasTypes';
+import { serializeDates } from '../utils/serialize-dates';
 import { CustomersAPI } from './Customers';
 import { InstallmentsAPI } from './Installments';
 import { PaymentsAPI } from './Payments';
@@ -36,6 +37,10 @@ export class AsaasClient {
           access_token: this.apiKey,
         },
       },
+      transformRequest: ([serializeDates] as AxiosRequestTransformer[]).concat(
+        // Opcional: quem simula o axios em testes nem sempre define `defaults`.
+        axios.defaults?.transformRequest ?? [],
+      ),
     });
 
     const printError =

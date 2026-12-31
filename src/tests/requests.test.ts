@@ -378,6 +378,53 @@ describe('HTTP requests', () => {
   });
 });
 
+describe('dates in the request body', () => {
+  const sentDueDate = async (dueDate: string | Date) => {
+    await createClient().payments.new({ ...body, dueDate });
+    return (received.body as { dueDate: string }).dueDate;
+  };
+
+  test.each([
+    ['UTC midnight', new Date('2027-01-01')],
+    ['midnight in Brazil', new Date('2027-01-01T00:00:00-03:00')],
+    ['string', '2027-01-01'],
+  ])('sends %s as YYYY-MM-DD', async (_, dueDate) => {
+    await expect(sentDueDate(dueDate)).resolves.toBe('2027-01-01');
+  });
+
+  test('reaches nested values, arrays and class instances', async () => {
+    class Payment {
+      paymentDate = new Date('2027-01-01');
+      items = [{ date: new Date('2027-01-02') }];
+    }
+
+    await createClient().payments.receiveInCash('1', new Payment());
+
+    expect(received.body).toEqual({
+      paymentDate: '2027-01-01',
+      items: [{ date: '2027-01-02' }],
+    });
+  });
+
+  test('keeps the time of expirationDate and does not change the input', async () => {
+    const expirationDate = new Date('2027-01-01T14:20:50Z');
+    const params = { ...body, expirationDate };
+
+    await createClient().pixQrCodes.newStatic(params);
+
+    expect(received.body).toMatchObject({
+      expirationDate: '2027-01-01T14:20:50.000Z',
+    });
+    expect(params.expirationDate).toBe(expirationDate);
+  });
+
+  test('rejects an invalid Date', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await expect(sentDueDate(new Date('invalid'))).rejects.toThrow(RangeError);
+    jest.restoreAllMocks();
+  });
+});
+
 describe('error logging', () => {
   const apiKey = '$aact_secret_key';
   let logged: string;

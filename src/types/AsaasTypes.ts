@@ -1,3 +1,9 @@
+/**
+ * Data de entrada. Strings seguem como estão e devem ser `YYYY-MM-DD`; um
+ * `Date` é enviado nesse formato, com o dia em UTC.
+ */
+export type AsaasDateInput = string | Date;
+
 export interface AsaasOptions {
   sandbox?: boolean;
   sandboxUrl?: string;
@@ -85,7 +91,7 @@ export interface IAsaasDeleteResponse {
 export interface IAsaasPayment {
   customer: string;
   billingType: string;
-  dueDate: Date;
+  dueDate: AsaasDateInput;
   value: number;
   description?: string;
   externalReference?: string;
@@ -191,7 +197,7 @@ export interface IAsaasPaymentPixQrCodeResponse {
 }
 
 export interface IAsaasPaymentReceivedInCash {
-  paymentDate?: Date;
+  paymentDate?: AsaasDateInput;
   value?: number;
   notifyCustomer?: boolean;
 }
