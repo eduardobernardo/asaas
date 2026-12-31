@@ -22,8 +22,7 @@ export class MyAccountAPI extends BaseAPI {
       const response = await this.apiClient.get(`/myAccount/commercialInfo`);
       return response.data;
     } catch (error) {
-      console.error('Erro ao recuperar dados comerciais:', error);
-      throw error;
+      return this.handleError(error, 'Erro ao recuperar dados comerciais:');
     }
   }
 
