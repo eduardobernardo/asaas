@@ -54,7 +54,6 @@ const definition = (path, schema = { type: 'string' }, extra = {}) => ({
   components: { schemas: { A: schema } },
 });
 
-/** 40 operations, so that one failed page stays under the 5% limit. */
 const slugs = Array.from({ length: 40 }, (_, i) => `op-${i}`);
 
 function fakeSite(overrides = {}, listed = slugs) {
@@ -122,7 +121,7 @@ test('normalizes without touching properties named like keywords', () => {
   );
 });
 
-test('first page wins, and text differences are not a conflict', () => {
+test('first definition wins for duplicate operations and schemas', () => {
   const spec = mergeDefinitions([
     {
       slug: 'pt',
@@ -130,43 +129,15 @@ test('first page wins, and text differences are not a conflict', () => {
     },
     {
       slug: 'en',
-      definition: definition('/v3/x', { type: 'string', description: 'Hi' }),
+      definition: definition('/v3/x', { type: 'integer', description: 'Hi' }),
     },
   ]);
   assert.equal(spec.paths['/v3/x'].get['x-source'], 'pt');
+  assert.equal(spec.components.schemas.A.type, 'string');
   assert.equal(spec.components.schemas.A.description, 'Olá');
-  assert.equal('x-schema-conflicts' in spec, false);
 });
 
-test('reports schemas with the same name and different structures', async () => {
-  const other = {
-    type: 'object',
-    properties: { description: { type: 'string' } },
-  };
-  const { fetch } = fakeSite({
-    'op-1': () => new Response(page(definition('/v3/op-1', other))),
-  });
-  const logs = [];
-  const spec = await buildSpec({ ...quiet, fetch, log: (l) => logs.push(l) });
-  const variants = spec['x-schema-conflicts'].A;
-  assert.equal(variants.length, 2);
-  assert.deepEqual(variants[1], { pages: ['op-1'], schema: other });
-  assert.match(logs.join('\n'), /Schema conflict: A/);
-});
-
-test('a property called description counts as structure', () => {
-  const schema = (name) => ({
-    type: 'object',
-    properties: { [name]: { type: 'string' } },
-  });
-  const spec = mergeDefinitions([
-    { slug: 'a', definition: definition('/a', schema('description')) },
-    { slug: 'b', definition: definition('/b', schema('title')) },
-  ]);
-  assert.equal(spec['x-schema-conflicts'].A.length, 2);
-});
-
-test('retries transient failures only', async () => {
+test('retries transient failures and stops immediately on non-transient ones', async () => {
   const { fetch, calls } = fakeSite({
     'op-1': (attempt) =>
       attempt < 3
@@ -175,44 +146,21 @@ test('retries transient failures only', async () => {
     'op-2': () => new Response('', { status: 404 }),
   });
   const waits = [];
-  const spec = await buildSpec({
-    ...quiet,
-    fetch,
-    wait: async (ms) => waits.push(ms),
-  });
+  await assert.rejects(
+    buildSpec({ ...quiet, fetch, wait: async (ms) => waits.push(ms) }),
+    /1 of 41 pages failed; nothing was written/,
+  );
   assert.equal(calls['op-1'], 3);
   assert.equal(calls['op-2'], 1);
   assert.deepEqual(waits, [1000, 1000]);
-  assert.ok(spec.paths['/v3/op-1']);
 });
 
-test('a failed page keeps its committed operation and schemas', async () => {
-  const previous = await buildSpec({ ...quiet, fetch: fakeSite().fetch });
-  const failures = [
-    () => new Response('', { status: 500 }),
-    () => new Response('# Sem definição'),
-  ];
-  for (const failure of failures) {
-    const { fetch } = fakeSite({ 'op-7': failure });
-    const spec = await buildSpec({ ...quiet, fetch, previous });
-    assert.deepEqual(spec, previous);
-  }
-});
-
-test('a fresh schema replaces the one kept from a failed page', async () => {
-  const previous = await buildSpec({ ...quiet, fetch: fakeSite().fetch });
-  const changed = Object.fromEntries(
-    slugs.map((slug) => [
-      slug,
-      () => new Response(page(definition(`/v3/${slug}`, { type: 'integer' }))),
-    ]),
+test('aborts on a non-category page without OpenAPI definition', async () => {
+  const { fetch } = fakeSite({ 'op-7': () => new Response('# Sem definição') });
+  await assert.rejects(
+    buildSpec({ ...quiet, fetch }),
+    /1 of 41 pages failed; nothing was written/,
   );
-  changed['op-0'] = () => new Response('', { status: 500 });
-  const { fetch } = fakeSite(changed);
-  const spec = await buildSpec({ ...quiet, fetch, previous });
-  assert.equal(spec.components.schemas.A.type, 'integer');
-  assert.equal('x-schema-conflicts' in spec, false);
-  assert.ok(spec.paths['/v3/op-0']);
 });
 
 test('writes sorted output, identical on every run', async (t) => {
@@ -228,18 +176,17 @@ test('writes sorted output, identical on every run', async (t) => {
   assert.deepEqual(paths, [...paths].sort());
 });
 
-test('does not write when the result is suspicious', async (t) => {
+test('does not write when a page fails or operations drop sharply', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'asaas-spec-'));
   t.after(() => rm(directory, { recursive: true }));
   const output = join(directory, 'api.json');
   await sync({ ...quiet, output, fetch: fakeSite().fetch });
   const before = await readFile(output, 'utf8');
 
-  const down = () => new Response('', { status: 404 });
-  const broken = fakeSite({ 'op-1': down, 'op-2': down, 'op-3': down });
+  const broken = fakeSite({ 'op-1': () => new Response('', { status: 500 }) });
   await assert.rejects(
     sync({ ...quiet, output, fetch: broken.fetch }),
-    /3 of 41 pages failed/,
+    /1 of 41 pages failed; nothing was written/,
   );
   const shrunk = fakeSite({}, slugs.slice(0, 30));
   await assert.rejects(

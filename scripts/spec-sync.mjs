@@ -15,7 +15,6 @@ const SECTION = '## Referência / Reference: Asaas';
 
 const CONCURRENCY = 8;
 const MAX_ATTEMPTS = 5;
-const MAX_FAILED_RATIO = 0.05;
 const MAX_DROP_RATIO = 0.05;
 
 const HTTP_METHODS = new Set([
@@ -29,7 +28,7 @@ const HTTP_METHODS = new Set([
 ]);
 
 // Keys whose values are maps of arbitrary names: a schema property called
-// "description" or "example" must not be mistaken for documentation text.
+// "example" or "deprecated" must not be mistaken for documentation metadata.
 const NAME_MAPS = new Set([
   'properties',
   'patternProperties',
@@ -39,11 +38,14 @@ const NAME_MAPS = new Set([
   'content',
   'headers',
 ]);
-const TEXT_KEYS = new Set(['description', 'title', 'summary']);
 
 const byCodeUnit = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const isObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
+const sorted = (record) =>
+  Object.fromEntries(
+    Object.entries(record).sort(([a], [b]) => byCodeUnit(a, b)),
+  );
 
 // ---------------------------------------------------------------- parsing
 
@@ -133,23 +135,6 @@ export function normalize(node, isNameMap = false) {
   return Object.fromEntries(entries);
 }
 
-/** Same node without documentation text, for structural comparison. */
-function structure(node, isNameMap = false) {
-  if (Array.isArray(node)) return node.map((item) => structure(item));
-  if (!isObject(node)) return node;
-  return Object.fromEntries(
-    Object.entries(node)
-      .filter(([key]) => isNameMap || !TEXT_KEYS.has(key))
-      .map(([key, value]) => [
-        key,
-        key === 'default' && !isNameMap
-          ? value
-          : structure(value, !isNameMap && NAME_MAPS.has(key)),
-      ]),
-  );
-}
-const fingerprint = (schema) => JSON.stringify(structure(schema));
-
 // ---------------------------------------------------------------- merging
 
 export function* operationsOf(spec) {
@@ -162,44 +147,16 @@ export function* operationsOf(spec) {
 
 const countOperations = (spec) => [...operationsOf(spec)].length;
 
-/** What the committed spec already knows about a page that failed today. */
-export function previousDefinition(previous, slug) {
-  const paths = {};
-  const schemas = {};
-  const collect = (node) => {
-    if (Array.isArray(node)) return node.forEach(collect);
-    if (!isObject(node)) return;
-    if (typeof node.$ref === 'string') {
-      const name = node.$ref.replace('#/components/schemas/', '');
-      const known = previous.components?.schemas ?? {};
-      if (Object.hasOwn(known, name) && !Object.hasOwn(schemas, name)) {
-        schemas[name] = known[name];
-        collect(known[name]);
-      }
-    }
-    Object.values(node).forEach(collect);
-  };
-  for (const { path, method, operation } of operationsOf(previous)) {
-    if (operation['x-source'] !== slug) continue;
-    (paths[path] ??= {})[method] = operation;
-    collect(operation);
-  }
-  return Object.keys(paths).length ? { paths, components: { schemas } } : null;
-}
-
 /**
- * Merges page definitions in index order. Some operations are documented twice,
- * in Portuguese and in English; the first page, in Portuguese, wins.
- *
- * @param documents [{ slug, definition, isStale }], isStale meaning that the
- *   definition was taken from the committed spec because the page failed.
+ * Merges page definitions in index order. For duplicate operations, schemas or
+ * security schemes, the first definition wins.
  */
 export function mergeDefinitions(documents) {
   const operations = new Map();
   const schemas = new Map();
   const securitySchemes = new Map();
 
-  for (const { slug, definition, isStale = false } of documents) {
+  for (const { slug, definition } of documents) {
     for (const { path, method, operation } of operationsOf(definition)) {
       const id = JSON.stringify([path, method]);
       if (operations.has(id)) continue;
@@ -219,21 +176,7 @@ export function mergeDefinitions(documents) {
       if (!securitySchemes.has(name)) securitySchemes.set(name, normalize(raw));
     }
     for (const [name, raw] of Object.entries(components.schemas ?? {})) {
-      const variant = { schema: normalize(raw), pages: [slug], isStale };
-      const known = schemas.get(name);
-      if (!known) {
-        schemas.set(name, [variant]);
-        continue;
-      }
-      const same = known.find(
-        ({ schema }) => fingerprint(schema) === fingerprint(variant.schema),
-      );
-      if (same) {
-        same.pages.push(slug);
-        same.isStale &&= isStale;
-      } else {
-        known.push(variant);
-      }
+      if (!schemas.has(name)) schemas.set(name, normalize(raw));
     }
   }
 
@@ -242,25 +185,6 @@ export function mergeDefinitions(documents) {
     (paths[path] ??= {})[method] = operation;
   }
 
-  const chosen = {};
-  const conflicts = {};
-  for (const [name, all] of schemas) {
-    // A schema kept from the committed spec never disputes a fresh one.
-    const fresh = all.filter(({ isStale }) => !isStale);
-    const variants = fresh.length ? fresh : all.slice(0, 1);
-    chosen[name] = variants[0].schema;
-    if (variants.length > 1) {
-      conflicts[name] = variants.map(({ schema, pages }) => ({
-        pages: [...pages].sort(byCodeUnit),
-        schema,
-      }));
-    }
-  }
-
-  const sorted = (map) =>
-    Object.fromEntries(
-      Object.entries(map).sort(([a], [b]) => byCodeUnit(a, b)),
-    );
   return {
     openapi: '3.0.1',
     info: { title: 'Asaas', version: '3.0.0' },
@@ -272,13 +196,9 @@ export function mergeDefinitions(documents) {
       Object.entries(sorted(paths)).map(([path, item]) => [path, sorted(item)]),
     ),
     components: {
-      schemas: sorted(chosen),
+      schemas: sorted(Object.fromEntries(schemas)),
       securitySchemes: sorted(Object.fromEntries(securitySchemes)),
     },
-    // Homonymous schemas that differ in structure: the first one is used above.
-    ...(Object.keys(conflicts).length && {
-      'x-schema-conflicts': sorted(conflicts),
-    }),
   };
 }
 
@@ -288,8 +208,9 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function download(url, { fetch, wait }) {
   for (let attempt = 1; ; attempt++) {
-    let failure;
     let delay = 1000 * 2 ** (attempt - 1);
+    let failure;
+    let retryable = true;
     try {
       const response = await fetch(url, {
         headers: { accept: 'text/markdown, text/plain' },
@@ -297,15 +218,15 @@ async function download(url, { fetch, wait }) {
       });
       if (response.ok) return await response.text();
       failure = new Error(`HTTP ${response.status}`);
-      const isTransient = response.status === 429 || response.status >= 500;
-      if (!isTransient) throw Object.assign(failure, { isFinal: true });
+      retryable = response.status === 429 || response.status >= 500;
       const retryAfter = Number(response.headers.get('retry-after'));
-      if (retryAfter > 0) delay = Math.min(retryAfter, 60) * 1000;
+      if (retryable && retryAfter > 0) {
+        delay = Math.min(retryAfter, 60) * 1000;
+      }
     } catch (error) {
-      if (error.isFinal) throw error;
       failure = error;
     }
-    if (attempt === MAX_ATTEMPTS) throw failure;
+    if (!retryable || attempt === MAX_ATTEMPTS) throw failure;
     await wait(delay);
   }
 }
@@ -325,7 +246,7 @@ async function mapWithLimit(items, limit, task) {
 
 // ------------------------------------------------------------------- sync
 
-/** Downloads and merges everything. Throws when the result is not reliable. */
+/** Downloads and merges everything. Throws on any failed page or sharp drop. */
 export async function buildSpec({
   previous = null,
   allowDrop = false,
@@ -350,30 +271,16 @@ export async function buildSpec({
   });
 
   const failed = results.filter(({ error }) => error);
-  for (const { slug, error } of failed) {
-    log(`Failed page: ${slug}: ${error.message}`);
-  }
-  if (failed.length > pages.length * MAX_FAILED_RATIO) {
+  if (failed.length > 0) {
+    for (const { slug, error } of failed) {
+      log(`Failed page: ${slug}: ${error.message}`);
+    }
     throw new Error(
       `${failed.length} of ${pages.length} pages failed; nothing was written`,
     );
   }
 
-  const documents = [];
-  for (const { slug, definition, error } of results) {
-    if (definition) {
-      documents.push({ slug, definition });
-    } else if (error) {
-      const stale = previous && previousDefinition(previous, slug);
-      if (stale) documents.push({ slug, definition: stale, isStale: true });
-      log(
-        stale
-          ? `Kept the committed operations of ${slug}`
-          : `No committed operation to keep for ${slug}`,
-      );
-    }
-  }
-
+  const documents = results.filter(({ definition }) => definition);
   const spec = mergeDefinitions(documents);
   const total = countOperations(spec);
   const before = previous ? countOperations(previous) : 0;
@@ -385,14 +292,6 @@ export async function buildSpec({
     );
   }
 
-  for (const [name, variants] of Object.entries(
-    spec['x-schema-conflicts'] ?? {},
-  )) {
-    log(
-      `Schema conflict: ${name} has ${variants.length} different structures ` +
-        `(${variants.map(({ pages: [page] }) => page).join(', ')})`,
-    );
-  }
   log(
     `${pages.length} pages, ${total} operations, ` +
       `${Object.keys(spec.components.schemas).length} schemas`,

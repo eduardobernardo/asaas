@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  typecheck:
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,17 +22,13 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm exec tsc --noEmit
-
-  lint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
       # Not `pnpm lint`, which runs with --fix.
       - run: pnpm exec eslint --ext .ts --ext .tsx ./src
+      - run: pnpm build
+      - name: Load the built package
+        run: node -e "new (require('./dist').AsaasClient)('key')"
+      - name: Compile a consumer against the packed package
+        run: pnpm test:package
 
   test:
     name: test (Node ${{ matrix.node }})
@@ -52,17 +48,3 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: pnpm test
       - run: pnpm test:scripts
-
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm build
-      - name: Load the built package
-        run: node -e "new (require('./dist').AsaasClient)('key')"
-      - name: Compile a consumer against the packed package
-        run: pnpm test:package
