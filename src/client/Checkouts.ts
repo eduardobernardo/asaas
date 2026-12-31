@@ -1,3 +1,4 @@
+import { apiPath } from '../http/api-path';
 import {
   ICheckoutResponse,
   ICreateCheckoutParams,
@@ -5,17 +6,17 @@ import {
 import { BaseAPI } from './BaseAPI';
 
 export class CheckoutsAPI extends BaseAPI {
-  create(params: ICreateCheckoutParams): Promise<ICheckoutResponse> {
-    return this.request(
-      this.apiClient.post('/checkouts', params),
-      'Erro ao criar o checkout:',
-    );
+  async create(params: ICreateCheckoutParams): Promise<ICheckoutResponse> {
+    return this.request('Erro ao criar o checkout:', 'POST', '/checkouts', {
+      body: params,
+    });
   }
 
-  cancel(id: string): Promise<ICheckoutResponse> {
+  async cancel(id: string): Promise<ICheckoutResponse> {
     return this.request(
-      this.apiClient.post(`/checkouts/${id}/cancel`),
       'Erro ao cancelar o checkout:',
+      'POST',
+      apiPath`/checkouts/${id}/cancel`,
     );
   }
 }

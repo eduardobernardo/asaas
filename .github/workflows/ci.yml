@@ -22,13 +22,26 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm exec tsc --noEmit
+      - name: Check that the generated types match the spec
+        run: pnpm types:check
       # Not `pnpm lint`, which runs with --fix.
       - run: pnpm exec eslint --ext .ts --ext .tsx ./src
       - run: pnpm build
       - name: Load the built package
         run: node -e "new (require('./dist').AsaasClient)('key')"
       - name: Compile a consumer against the packed package
-        run: node scripts/check-package.mjs --skip-build
+        run: node scripts/check-package.mjs --skip-build --keep-tarball "$RUNNER_TEMP/asaas.tgz"
+      # The dev tools need a newer Node.js, so only the package runs here.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '18'
+          package-manager-cache: false
+      - name: Run the package on the minimum Node.js version
+        run: |
+          mkdir -p "$RUNNER_TEMP/consumer/node_modules/asaas"
+          tar -xzf "$RUNNER_TEMP/asaas.tgz" --strip-components=1 -C "$RUNNER_TEMP/consumer/node_modules/asaas"
+          cp "$GITHUB_WORKSPACE/scripts/package-smoke.mjs" "$RUNNER_TEMP/consumer/smoke.mjs"
+          node "$RUNNER_TEMP/consumer/smoke.mjs"
 
   test:
     name: test (Node ${{ matrix.node }})

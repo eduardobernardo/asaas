@@ -8,9 +8,25 @@
         "eslint:recommended",
         "plugin:@typescript-eslint/recommended"
     ],
-    "overrides": [],
+    "overrides": [
+        {
+            "files": [
+                "src/client/**/*.ts"
+            ],
+            "rules": {
+                "no-restricted-syntax": [
+                    "error",
+                    {
+                        "selector": ":not(TaggedTemplateExpression) > TemplateLiteral[expressions.length>0]",
+                        "message": "Use apiPath`...` so ids are encoded in the URL."
+                    }
+                ]
+            }
+        }
+    ],
     "ignorePatterns": [
-        "dist/**/*"
+        "dist/**/*",
+        "src/types/generated/**/*"
     ],
     "parser": "@typescript-eslint/parser",
     "parserOptions": {

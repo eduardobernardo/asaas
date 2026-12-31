@@ -1,74 +1,116 @@
-import { AxiosInstance } from 'axios';
+import { apiPath } from '../http/api-path';
+import { AsaasList } from '../http/paginate';
 import {
   IAsaasDeleteResponse,
-  IAsaasPaymentBoletoResponse,
   IAsaasPaymentInstallment,
-  IAsaasPaymentResponse,
+  ICreateInstallmentParams,
+  IRefundInstallmentParams,
+  IDeleteInstallmentPaymentsResponse,
   IInstallmentsParams,
   IListAsaasInstallmentsResponse,
+  IListAsaasPaymentsResponse,
+  IListInstallmentPaymentsParams,
   IListInstallmentsParams,
-  APIOptions,
+  IUpdateInstallmentSplitsParams,
+  IUpdateInstallmentSplitsResponse,
 } from '../types/AsaasTypes';
 import { BaseAPI } from './BaseAPI';
 
 export class InstallmentsAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
-  async list(
+  list(
     params?: IListInstallmentsParams,
-  ): Promise<IListAsaasInstallmentsResponse> {
-    try {
-      const response = await this.apiClient.get('/installments', { params });
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a lista de cobranças:');
-    }
+  ): AsaasList<IListAsaasInstallmentsResponse> {
+    return this.requestList(
+      'Erro ao obter a lista de cobranças:',
+      '/installments',
+      params,
+    );
   }
 
   async getById(id: string): Promise<IAsaasPaymentInstallment> {
-    try {
-      const response = await this.apiClient.get(`/installments/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a cobrança:');
-    }
+    return this.request(
+      'Erro ao obter a cobrança:',
+      'GET',
+      apiPath`/installments/${id}`,
+    );
   }
 
+  /** Carnê em PDF. */
   async paymentBook(
     id: string,
     params?: IInstallmentsParams,
-  ): Promise<IAsaasPaymentBoletoResponse> {
-    try {
-      const response = await this.apiClient.get(
-        `/installments/${id}/paymentBook`,
-        { params },
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter a linha digiável do boleto da cobrança:',
-      );
-    }
+  ): Promise<Uint8Array> {
+    return this.request(
+      'Erro ao gerar o carnê do parcelamento:',
+      'GET',
+      apiPath`/installments/${id}/paymentBook`,
+      { query: params, responseType: 'bytes' },
+    );
   }
 
   async delete(id: string): Promise<IAsaasDeleteResponse> {
-    try {
-      const response = await this.apiClient.delete(`/installments/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao deletar o parcelamento:');
-    }
+    return this.request(
+      'Erro ao deletar o parcelamento:',
+      'DELETE',
+      apiPath`/installments/${id}`,
+    );
   }
 
-  async refund(id: string): Promise<IAsaasPaymentResponse> {
-    try {
-      const response = await this.apiClient.post(`/installments/${id}/refund`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao estornar o parcelamento:');
-    }
+  /** Estorna tudo, ou só `value` quando informado. */
+  async refund(
+    id: string,
+    params?: IRefundInstallmentParams,
+  ): Promise<IAsaasPaymentInstallment> {
+    return this.request(
+      'Erro ao estornar o parcelamento:',
+      'POST',
+      apiPath`/installments/${id}/refund`,
+      { body: params },
+    );
+  }
+
+  async create(
+    params: ICreateInstallmentParams,
+  ): Promise<IAsaasPaymentInstallment> {
+    return this.request(
+      'Erro ao criar o parcelamento:',
+      'POST',
+      '/installments',
+      { body: params },
+    );
+  }
+
+  getPayments(
+    id: string,
+    params?: IListInstallmentPaymentsParams,
+  ): AsaasList<IListAsaasPaymentsResponse> {
+    return this.requestList(
+      'Erro ao obter as cobranças do parcelamento:',
+      () => apiPath`/installments/${id}/payments`,
+      params,
+    );
+  }
+
+  /** Cancela as cobranças pendentes e vencidas. */
+  async deletePayments(
+    id: string,
+  ): Promise<IDeleteInstallmentPaymentsResponse> {
+    return this.request(
+      'Erro ao cancelar as cobranças do parcelamento:',
+      'DELETE',
+      apiPath`/installments/${id}/payments`,
+    );
+  }
+
+  async updateSplits(
+    id: string,
+    params: IUpdateInstallmentSplitsParams,
+  ): Promise<IUpdateInstallmentSplitsResponse> {
+    return this.request(
+      'Erro ao atualizar os splits do parcelamento:',
+      'PUT',
+      apiPath`/installments/${id}/splits`,
+      { body: params },
+    );
   }
 }

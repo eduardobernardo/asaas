@@ -22,7 +22,9 @@ export interface ITokenizeCreditCardParams {
   remoteIp: string;
 }
 
-export type ITokenizedCreditCardResponse = Required<CreditCardResponse>;
+export type ITokenizedCreditCardResponse = Required<CreditCardResponse> & {
+  creditCardToken: string;
+};
 
 export interface IPreAuthorizationConfig {
   /** Dias corridos até a pré-autorização expirar. */

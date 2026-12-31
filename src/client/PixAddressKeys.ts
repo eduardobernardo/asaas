@@ -1,3 +1,5 @@
+import { apiPath } from '../http/api-path';
+import { AsaasList } from '../http/paginate';
 import {
   ICreatePixAddressKeyParams,
   IExternalPixAddressKeyResponse,
@@ -10,53 +12,61 @@ import {
 import { BaseAPI } from './BaseAPI';
 
 export class PixAddressKeysAPI extends BaseAPI {
-  create(
+  async create(
     params: ICreatePixAddressKeyParams = { type: 'EVP' },
   ): Promise<IPixAddressKeyResponse> {
     return this.request(
-      this.apiClient.post('/pix/addressKeys', params),
       'Erro ao criar a chave Pix:',
+      'POST',
+      '/pix/addressKeys',
+      { body: params },
     );
   }
 
   list(
     params?: IListPixAddressKeysParams,
-  ): Promise<IListPixAddressKeysResponse> {
-    return this.request(
-      this.apiClient.get('/pix/addressKeys', { params }),
+  ): AsaasList<IListPixAddressKeysResponse> {
+    return this.requestList(
       'Erro ao obter a lista de chaves Pix:',
+      '/pix/addressKeys',
+      params,
     );
   }
 
-  getById(id: string): Promise<IPixAddressKeyResponse> {
+  async getById(id: string): Promise<IPixAddressKeyResponse> {
     return this.request(
-      this.apiClient.get(`/pix/addressKeys/${id}`),
       'Erro ao obter a chave Pix:',
+      'GET',
+      apiPath`/pix/addressKeys/${id}`,
     );
   }
 
-  delete(id: string): Promise<IPixAddressKeyResponse> {
+  async delete(id: string): Promise<IPixAddressKeyResponse> {
     return this.request(
-      this.apiClient.delete(`/pix/addressKeys/${id}`),
       'Erro ao remover a chave Pix:',
+      'DELETE',
+      apiPath`/pix/addressKeys/${id}`,
     );
   }
 
   /** Consulta o titular de uma chave Pix de qualquer instituição. */
-  getExternal(
+  async getExternal(
     params: IGetExternalPixAddressKeyParams,
   ): Promise<IExternalPixAddressKeyResponse> {
     return this.request(
-      this.apiClient.get('/pix/addressKeys/external', { params }),
       'Erro ao consultar a chave Pix externa:',
+      'GET',
+      '/pix/addressKeys/external',
+      { query: params },
     );
   }
 
   /** Consulta quantas buscas de chaves Pix ainda estão disponíveis. */
-  tokenBucket(): Promise<IPixTokenBucketResponse> {
+  async tokenBucket(): Promise<IPixTokenBucketResponse> {
     return this.request(
-      this.apiClient.get('/pix/tokenBucket/addressKey'),
       'Erro ao consultar o limite de consultas de chaves Pix:',
+      'GET',
+      '/pix/tokenBucket/addressKey',
     );
   }
 }

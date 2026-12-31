@@ -1,3 +1,6 @@
+import { IAsaasPagination } from './AsaasTypes';
+import { AsaasQueries, AsaasSchemas, WithId } from './Schemas';
+
 export interface IBalanceResponse {
   balance: number;
 }
@@ -34,3 +37,13 @@ export interface ISplitStatisticsResponse {
   /** Valores a enviar. */
   value: number;
 }
+
+export type IFinancialTransactionResponse = WithId<
+  AsaasSchemas['FinancialTransactionGetResponseDTO']
+>;
+
+export type IListFinancialTransactionsParams =
+  AsaasQueries['GET /financialTransactions'];
+
+export type IListFinancialTransactionsResponse =
+  IAsaasPagination<IFinancialTransactionResponse>;

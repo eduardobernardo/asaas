@@ -8,3 +8,6 @@ private
 public
 scripts
 views
+
+# Generated files:
+src/types/generated

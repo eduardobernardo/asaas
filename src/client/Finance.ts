@@ -7,26 +7,30 @@ import {
 import { BaseAPI } from './BaseAPI';
 
 export class FinanceAPI extends BaseAPI {
-  balance(): Promise<IBalanceResponse> {
+  async balance(): Promise<IBalanceResponse> {
     return this.request(
-      this.apiClient.get('/finance/balance'),
       'Erro ao obter o saldo da conta:',
+      'GET',
+      '/finance/balance',
     );
   }
 
-  paymentStatistics(
+  async paymentStatistics(
     params?: IPaymentStatisticsParams,
   ): Promise<IPaymentStatisticsResponse> {
     return this.request(
-      this.apiClient.get('/finance/payment/statistics', { params }),
       'Erro ao obter as estatísticas de cobranças:',
+      'GET',
+      '/finance/payment/statistics',
+      { query: params },
     );
   }
 
-  splitStatistics(): Promise<ISplitStatisticsResponse> {
+  async splitStatistics(): Promise<ISplitStatisticsResponse> {
     return this.request(
-      this.apiClient.get('/finance/split/statistics'),
       'Erro ao obter os valores de split:',
+      'GET',
+      '/finance/split/statistics',
     );
   }
 }

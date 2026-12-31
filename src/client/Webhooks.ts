@@ -1,63 +1,68 @@
-import { APIOptions, IAsaasDeleteResponse } from '../types/AsaasTypes';
+import { apiPath } from '../http/api-path';
+import { AsaasList } from '../http/paginate';
+import { IAsaasDeleteResponse } from '../types/AsaasTypes';
 import {
   ICreateWebhookParams,
+  IListWebhooksParams,
   IListWebhooksResponse,
   IUpdateWebhookParams,
   IWebhookResponse,
 } from '../types/WebhookTypes';
-import { AxiosInstance } from 'axios';
 import { BaseAPI } from './BaseAPI';
 
 export class WebhooksAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
   async create(params?: ICreateWebhookParams): Promise<IWebhookResponse> {
-    try {
-      const response = await this.apiClient.post('/webhooks', params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao criar uma novo webhook:');
-    }
+    return this.request(
+      'Erro ao criar uma novo webhook:',
+      'POST',
+      '/webhooks',
+      { body: params },
+    );
   }
 
-  async list(): Promise<IListWebhooksResponse> {
-    try {
-      const response = await this.apiClient.get('/webhooks');
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a lista de webhooks:');
-    }
+  list(params?: IListWebhooksParams): AsaasList<IListWebhooksResponse> {
+    return this.requestList(
+      'Erro ao obter a lista de webhooks:',
+      '/webhooks',
+      params,
+    );
   }
 
   async getById(id: string): Promise<IWebhookResponse> {
-    try {
-      const response = await this.apiClient.get(`/webhooks/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter o webhook:');
-    }
+    return this.request(
+      'Erro ao obter o webhook:',
+      'GET',
+      apiPath`/webhooks/${id}`,
+    );
   }
 
   async delete(id: string): Promise<IAsaasDeleteResponse> {
-    try {
-      const response = await this.apiClient.delete(`/webhooks/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao deletar o webhook:');
-    }
+    return this.request(
+      'Erro ao deletar o webhook:',
+      'DELETE',
+      apiPath`/webhooks/${id}`,
+    );
   }
 
   async updateById(
     id: string,
     params?: IUpdateWebhookParams,
   ): Promise<IWebhookResponse> {
-    try {
-      const response = await this.apiClient.put(`/webhooks/${id}`, params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao atualizar o webhook:');
-    }
+    return this.request(
+      'Erro ao atualizar o webhook:',
+      'PUT',
+      apiPath`/webhooks/${id}`,
+      { body: params },
+    );
+  }
+
+  /** Volta a enviar os eventos sem esperar o fim da penalização. */
+  async removeBackoff(id: string): Promise<void> {
+    return this.request(
+      'Erro ao remover a penalização do webhook:',
+      'POST',
+      apiPath`/webhooks/${id}/removeBackoff`,
+      { responseType: 'none' },
+    );
   }
 }

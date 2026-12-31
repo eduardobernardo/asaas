@@ -1,1 +1,2 @@
 spec/asaas-openapi.json linguist-generated=true
+src/types/generated/** linguist-generated=true

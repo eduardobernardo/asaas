@@ -1,322 +1,368 @@
-# Unofficial Asaas Payment Gateway SDK
-### ❗SDK and documentation under development.
+<div align="center">
 
-A simple sdk made to abstract most of the Asaas payment gateway api requests.
+# Asaas SDK para Node.js
 
-last update: 30/12/2026 (1.2.0)
-Items updated:
-- **Types:** the published declarations now resolve in your project. Before, several of them (transfers, invoices, bill, webhooks, accounts and my account) silently became `any`. After updating, the compiler may report errors that already existed in your code but were hidden.
-- **Dates:** `Date` inputs are now sent as `YYYY-MM-DD`. See [Dates](#dates).
-- **Sandbox:** the default URL is now `https://api-sandbox.asaas.com/v3`. `sandboxUrl` still overrides it.
-- **Webhooks:** all 116 events accepted by the API, plus the Pix credit ones, with typed payloads. `parseWebhookPayload` recognizes all of them. The transfer payload is now typed as `transfer`, the name the API sends, instead of `bill`.
-- **New resources:** `checkouts`, `pixAutomatic`, `pixAddressKeys`, `creditCards`, `paymentLinks` and `finance`.
-- **New methods:** `pixQrCodes.pay`, `pixQrCodes.decode` and `pixQrCodes.deleteStatic`; `payments.payWithCreditCard`, `payments.captureAuthorizedPayment`, `payments.status` and `payments.billingInfo`.
-- **New fields** in payments, customers, subscriptions, webhooks, accounts, transfers, static QR Codes and payment filters. For card pre-authorization, use `authorizeOnly`; `authorizedOnly` is not in the API documentation and is deprecated.
+**SDK não oficial em TypeScript/JavaScript para a [API de Pagamentos do Asaas](https://docs.asaas.com/).**
 
+[![npm version](https://img.shields.io/npm/v/asaas.svg)](https://www.npmjs.com/package/asaas)
+[![CI](https://github.com/eduardobernardo/asaas/actions/workflows/ci.yml/badge.svg)](https://github.com/eduardobernardo/asaas/actions/workflows/ci.yml)
+[![Node.js >= 18](https://img.shields.io/node/v/asaas.svg)](https://nodejs.org)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
+[![License: ISC](https://img.shields.io/badge/license-ISC-blue.svg)](LICENSE)
 
-## Author
+[Instalação](#instalação) · [Início Rápido](#início-rápido) · [Referência da API (220 métodos)](docs/API.md) · [Migração 1.x → 2.0](MIGRATION.md)
 
-- [Eduardo Matheus Bernardo Silva](https://github.com/eduardobernardo/)
-- [Idxcode](https://idxcode.com.br)
+</div>
 
+---
 
-## Reference
+## Destaques
 
- - [Asaas API Manual](https://docs.asaas.com/)
+- **Cobertura completa da API:** todas as **219 operações** documentadas no portal do Asaas (32 recursos, 220 métodos) e os **116 eventos de webhook** configuráveis (além dos 6 eventos de crédito Pix).
+- **Zero dependências de runtime:** usa `fetch`, `FormData` e `Blob` nativos do Node.js 18+.
+- **TypeScript de ponta a ponta:** tipos gerados diretamente da especificação OpenAPI do Asaas, distribuído em **ESM** (`import`) e **CommonJS** (`require`).
+- **Erros seguros por padrão:** falhas lançam `AsaasError`, que nunca expõe API key, headers, query params ou corpo da requisição (nem via `cause`).
+- **Paginação assíncrona:** `await` devolve uma página; `for await` percorre todas as páginas sob demanda.
+- **Retries seguros e timeout:** consultas (`GET`) repetem em `429` ou falha de rede respeitando `RateLimit-Reset` / `Retry-After`; escritas (`POST`, `PUT`, `DELETE`) nunca são repetidas automaticamente.
 
- ## Features
- - [x] Customers [(Clientes)](https://docs.asaas.com/reference/criar-novo-cliente)
- - [x] Payments [(Cobranças)](https://docs.asaas.com/reference/criar-nova-cobranca)
- - [ ] Notifications [(Notificações)](https://docs.asaas.com/reference/atualizar-notificacao-existente)
- - [x] Installments [(Parcelamentos)](https://docs.asaas.com/reference/repurar-um-unico-parcelamento)
- - [x] Subscriptions [(Assinaturas)](https://docs.asaas.com/reference/criar-nova-assinatura)
- - [x] Pix [(Pix)](https://docs.asaas.com/reference/criar-uma-chave)
- - [x] Pix Transactions [(Transações Pix)](https://docs.asaas.com/reference/pagar-um-qrcode)
- - [x] Payment Links [(Link de pagamentos)](https://docs.asaas.com/reference/criar-um-link-de-pagamentos)
- - [x] Pix Automatic [(Pix Automático)](https://docs.asaas.com/reference/criar-uma-autorizacao-pix-automatico)
- - [x] Checkout [(Checkout)](https://docs.asaas.com/reference/criar-novo-checkout)
- - [x] Credit Card [(Cartão de crédito)](https://docs.asaas.com/reference/tokenizacao-de-cartao-de-credito)
- - [x] Transfers [(Transferências)](https://docs.asaas.com/reference/transferir-para-conta-de-outra-instituicao-ou-chave-pix)
- - [ ] Anticipations [(Antecipações)](https://docs.asaas.com/reference/solicitar-antecipacao)
- - [ ] Payment Dunnings [(Negativações)](https://docs.asaas.com/reference/criar-uma-negativacao)
- - [x] Bill [(Pagamento de contas)](https://docs.asaas.com/reference/criar-um-pagamento-de-conta)
- - [ ] Mobile Phone Recharges [(Recargas de celular)](https://docs.asaas.com/reference/solicitar-recarga)
- - [ ] Credit Bureau Report [(Consulta Serasa)](https://docs.asaas.com/reference/realizar-consulta)
- - [ ] Financial Transactions [(Extrato)](https://docs.asaas.com/reference/recuperar-extrato)
- - [x] Finance [(Informações financeiras)](https://docs.asaas.com/reference/recuperar-saldo-da-conta)
- - [x] My Account [(Informações e personalização da conta)](https://docs.asaas.com/reference/recuperar-dados-comerciais)
- - [x] Invoices [(Notas fiscais)](https://docs.asaas.com/reference/agendar-nota-fiscal)
- - [ ] Fiscal Info [(Informações fiscais)](https://docs.asaas.com/reference/listar-configuracoes-municipais)
- - [x] Webhooks [(Configurações de Webhooks)](https://docs.asaas.com/reference/criar-novo-webhook)
- - [x] Accounts [(Subcontas Asaas)](https://docs.asaas.com/reference/criar-subconta)
- - [ ] Documents [(Envio de documentos White Label)](https://docs.asaas.com/reference/verificar-documentos-pendentes)
+> **Atualizando da versão 1.x?** Leia o guia completo em [MIGRATION.md](MIGRATION.md) com todas as mudanças e exemplos de antes e depois.
 
-## API Spec
-Asaas does not publish a single OpenAPI file, so `spec/asaas-openapi.json` is assembled from the definitions embedded in each page of the [reference](https://docs.asaas.com/reference). It is used for development only and is not part of the npm package.
+## Instalação
 
-- `pnpm spec:sync` downloads the reference and rewrites the file. The output is sorted: no diff means no change in the API.
-- `pnpm spec:report` prints what changed since the committed version, the SDK coverage by area, divergent verbs and webhook events missing from the SDK.
+Requer **Node.js 18 ou superior**.
 
-Every Monday the `Spec sync` workflow does both and, if something changed, opens or updates a pull request from `bot/spec-sync`. A new spec overwrites that branch, so do not build on it. The repository must allow GitHub Actions to create pull requests (Settings > Actions > General), and CI does not start by itself on those pull requests: close and reopen them to run it.
-
-## SDK Documentation
-
-### Get Start
-Import the package and instantitate a new Client:
-```javascript
-import { AsaasClient } from 'asaas';
-
-const asaas = new AsaasClient(process.env.ASAAS_API_KEY);
+```bash
+npm install asaas
+# ou
+pnpm add asaas
+# ou
+yarn add asaas
 ```
 
-### Authentication
-Every request to the Asaas API needs an API Key, which must be passed as the first parameter in the constructor. To obtain your API Key, access the [Integration Tab in the Account Settings area](https://www.asaas.com/config/index?tab=pushNotification).
+Suporte nativo a **ESM** e **CommonJS**:
 
-Optionally you can set base url, enable sandbox mode and set sandbox mode base url.
+```ts
+import { AsaasClient } from 'asaas';
+// ou
+const { AsaasClient } = require('asaas');
+```
 
-```javascript
+## Início Rápido
+
+Obtenha sua chave de API em [Configurações → Integrações](https://www.asaas.com/config/index?tab=pushNotification) (ou no [painel Sandbox](https://sandbox.asaas.com/)).
+
+```ts
 import { AsaasClient } from 'asaas';
 
-//Instantiate a new client
-const asaas = new AsaasClient(process.env.ASAAS_API_KEY, {
-  //baseUrl?: string (default: https://api.asaas.com/v3);
-  //sandbox?: boolean;
-  //sandboxUrl?: string (default: https://api-sandbox.asaas.com/v3);
-  //printError?: boolean (default: true); // Determines whether errors will be automatically logged to the console
+const asaas = new AsaasClient(process.env.ASAAS_API_KEY!, {
+  sandbox: true, // usa https://api-sandbox.asaas.com/v3
+});
+
+const customer = await asaas.customers.new({
+  name: 'Maria Silva',
+  cpfCnpj: '24971563792',
+});
+
+const payment = await asaas.payments.new({
+  customer: customer.id,
+  billingType: 'PIX',
+  value: 100,
+  dueDate: '2027-01-15',
+});
+
+const qrCode = await asaas.payments.getPixQrCode(payment.id);
+console.log(qrCode.payload);
+```
+
+### Opções do `AsaasClient`
+
+```ts
+const asaas = new AsaasClient(process.env.ASAAS_API_KEY!, {
+  sandbox: false,
+  baseUrl: 'https://api.asaas.com/v3',
+  sandboxUrl: 'https://api-sandbox.asaas.com/v3',
+  userAgent: 'minha-app/1.0.0',
+  printError: false,
+  timeout: 60_000,
+  maxRetries: 2,
+  maxRetryDelay: 60_000,
+  fetch: customFetch,
 });
 ```
 
-### Sandbox Mode
-To enable Sandbox Mode, pass to the client's constructor, as the second parameter, an object with `sandbox` information as `true`. The default sandbox URL is `https://api-sandbox.asaas.com/v3`
+| Opção | Padrão | Descrição |
+| :-- | :-- | :-- |
+| `sandbox` | `false` | Direciona as chamadas para o ambiente sandbox do Asaas. |
+| `baseUrl` | `https://api.asaas.com/v3` | URL base customizada para produção. |
+| `sandboxUrl` | `https://api-sandbox.asaas.com/v3` | URL base customizada quando `sandbox: true`. |
+| `userAgent` | `npm/asaas` | Valor do header `User-Agent`. |
+| `printError` | `false` | Registra erros sanitizados no `console.error`. |
+| `timeout` | `60000` | Tempo limite por tentativa em ms (`0` desativa). |
+| `maxRetries` | `2` | Máximo de repetições em `GET` para `429` ou erro de rede. |
+| `maxRetryDelay` | `60000` | Espera máxima entre tentativas em ms; esperas maiores falham na hora. |
+| `fetch` | `fetch` global | Implementação customizada de `fetch` (ex.: proxy com `undici` ou testes). |
 
-```javascript
-import { AsaasClient } from 'asaas';
+## Conceitos Essenciais
 
-const asaas = new AsaasClient(process.env.ASAAS_API_KEY, {
-  sandbox: true;
-  //sandboxUrl?: string (default: https://api-sandbox.asaas.com/v3);
-  //baseUrl?: string (default: https://api.asaas.com/v3);
-});
+### Tratamento de Erros (`AsaasError`)
+
+Qualquer falha de API, rede ou timeout lança uma instância de `AsaasError`:
+
+```ts
+import { AsaasClient, AsaasError } from 'asaas';
+
+try {
+  await asaas.payments.getById('pay_123');
+} catch (error) {
+  if (error instanceof AsaasError) {
+    console.error({
+      message: error.message,
+      status: error.status,         // Status HTTP, ou undefined sem resposta
+      code: error.code,             // Código da API ou TIMEOUT / NETWORK_ERROR / ECONNREFUSED
+      errors: error.errors,         // [{ code, description }] devolvidos pelo Asaas
+      retryAfter: error.retryAfter, // Segundos até liberar o rate limit, quando informado
+      method: error.method,
+      url: error.url,               // Caminho da requisição sem query string
+    });
+  }
+}
 ```
 
-### Error Logging
-By default, the library automatically logs errors to the console when request failures occur. Only the message, method, URL, status and the errors returned by the API are logged; the API key and the request body never are. You can disable this behavior by setting the `printError` option to `false`:
+A API key, os headers, a query e o corpo da requisição nunca entram no objeto de erro — é seguro logar o `AsaasError` diretamente.
 
-```javascript
-import { AsaasClient } from 'asaas';
+### Timeout e Retries
 
-const asaas = new AsaasClient(process.env.ASAAS_API_KEY, {
-  printError: false // Disables automatic error logging to the console
-});
+- Cada tentativa tem timeout padrão de **60 segundos** (`timeout`).
+- Somente requisições **`GET`** são repetidas (até `maxRetries` vezes) em caso de `429`, timeout ou erro de rede, respeitando `RateLimit-Reset` e `Retry-After`. Se a espera informada ultrapassar `maxRetryDelay` (como em cotas de 12 horas), o erro é lançado imediatamente.
+- Requisições de escrita (`POST`, `PUT`, `DELETE`) **nunca** são repetidas automaticamente para evitar cobranças ou transferências duplicadas. Em caso de timeout, consulte pelo `externalReference` antes de reenviar.
+
+### Paginação (`await` e `for await`)
+
+Todos os métodos de listagem retornam um `AsaasList`:
+
+```ts
+// Uma página (compatível com a 1.x)
+const page = await asaas.payments.list({ status: 'PENDING', limit: 100 });
+console.log(page.totalCount, page.data);
+
+// Itera automaticamente por todas as páginas sob demanda
+for await (const payment of asaas.payments.list({ status: 'PENDING', limit: 100 })) {
+  console.log(payment.id);
+}
 ```
 
-> ⚠️ The error thrown by the SDK is the original `AxiosError`, which still carries the API key and the request body in `error.config`. Do not log the whole object: use `error.response?.data` instead.
+### Datas
 
-### Dates
-The API expects dates as `YYYY-MM-DD`. Date inputs accept a string in this format or a `Date`:
+Campos de data de entrada aceitam string `YYYY-MM-DD` ou `Date`:
 
-```javascript
+```ts
 await asaas.payments.new({
   customer: 'cus_123abcde456',
   billingType: 'PIX',
   value: 100,
-  dueDate: '2027-01-01' // or new Date('2027-01-01')
+  dueDate: '2027-01-15', // ou new Date('2027-01-15')
 });
 ```
 
-A `Date` is converted using its day in **UTC**, regardless of the server time zone. `new Date('2027-01-01')` is always sent as `2027-01-01`, and so is midnight in Brazil (`new Date(2027, 0, 1)`). The exception is the current time: from 21:00 in Brasília, `new Date()` is already the next day in UTC. When you need "today", pass a string.
+Um `Date` é convertido usando o dia em **UTC**, independente do fuso do servidor (`new Date('2027-01-15')` e meia-noite local no Brasil enviam `'2027-01-15'`). Como `new Date()` após 21h em Brasília já corresponde ao dia seguinte em UTC, passe uma string quando quiser "hoje".
 
-`expirationDate` is a date and time: pass a string as `YYYY-MM-DD HH:mm:ss` (passing a `Date` throws a `TypeError` to avoid time zone mismatches).
+Já `expirationDate` é data e hora sem offset: passe sempre uma string no formato `YYYY-MM-DD HH:mm:ss` (passar um `Date` lança `TypeError` para evitar deslocamento silencioso de fuso).
 
-### Webhook events
-`parseWebhookPayload` types the body received in your webhook, or returns `null` for an unknown event. It does not validate the payload nor the `asaas-access-token` header.
+### Upload de Arquivos e PDFs
 
-```javascript
+Uploads `multipart/form-data` aceitam `{ content, fileName, contentType }` com `Buffer` ou `Uint8Array`:
+
+```ts
+import { readFile, writeFile } from 'node:fs/promises';
+
+await asaas.payments.uploadDocument('pay_123', {
+  type: 'INVOICE',
+  availableAfterPayment: false,
+  file: {
+    content: await readFile('nota.pdf'),
+    fileName: 'nota.pdf',
+    contentType: 'application/pdf',
+  },
+});
+
+// Carnês em PDF retornam Uint8Array
+const pdf = await asaas.installments.paymentBook('ins_123');
+await writeFile('carne.pdf', pdf);
+```
+
+### Webhooks
+
+`parseWebhookPayload` tipa o corpo recebido no seu endpoint para todos os 116 eventos da API e os 6 eventos de crédito Pix, retornando `null` para eventos desconhecidos ou payloads inválidos. A função não valida o header `asaas-access-token`.
+
+```ts
 import { parseWebhookPayload } from 'asaas';
 
 const webhook = parseWebhookPayload(request.body);
 
 if (webhook?.event === 'PAYMENT_RECEIVED') {
-  console.log(webhook.payment.id);
+  console.log(webhook.payment.id, webhook.payment.value);
 }
 ```
 
+## Exemplos de Uso
+
 ### Checkout
 
-```javascript
+```ts
 const checkout = await asaas.checkouts.create({
   billingTypes: ['CREDIT_CARD', 'PIX'],
   chargeTypes: ['DETACHED'],
   minutesToExpire: 60,
   callback: {
-    successUrl: 'https://example.com/success',
-    cancelUrl: 'https://example.com/cancel'
+    successUrl: 'https://exemplo.com/sucesso',
+    cancelUrl: 'https://exemplo.com/cancelado',
   },
-  items: [{ name: 'T-shirt', quantity: 1, value: 100, imageBase64: '...' }]
+  items: [{ name: 'Camiseta', quantity: 1, value: 100, imageBase64: '...' }],
 });
 ```
 
-### Pix Automatic
+### Pix (Chaves, QR Codes e Pix Automático)
 
-```javascript
+```ts
+// Criar chave aleatória e QR Code estático
+const key = await asaas.pixAddressKeys.create();
+const qr = await asaas.pixQrCodes.newStatic({
+  addressKey: key.key,
+  value: 100,
+  expirationDate: '2027-01-15 18:00:00',
+});
+
+// Decodificar e pagar um QR Code
+const decoded = await asaas.pixQrCodes.decode({ payload: qr.payload! });
+await asaas.pixQrCodes.pay({ qrCode: { payload: decoded.payload! }, value: 100 });
+
+// Autorização de Pix Automático
 const authorization = await asaas.pixAutomatic.createAuthorization({
   customerId: 'cus_123abcde456',
-  contractId: 'CONTRACT-123',
+  contractId: 'CONTRATO-123',
   frequency: 'MONTHLY',
   startDate: '2027-02-01',
   value: 100,
-  immediateQrCode: { originalValue: 100, expirationSeconds: 3600 }
-});
-
-// After the PIX_AUTOMATIC_RECURRING_AUTHORIZATION_ACTIVATED event:
-await asaas.payments.new({
-  customer: 'cus_123abcde456',
-  billingType: 'PIX',
-  value: 100,
-  dueDate: '2027-02-10',
-  pixAutomaticAuthorizationId: authorization.id
+  immediateQrCode: { originalValue: 100, expirationSeconds: 3600 },
 });
 ```
 
-### Pix keys and QR Codes
+### Links de Pagamento
 
-```javascript
-const key = await asaas.pixAddressKeys.create();
-
-const decoded = await asaas.pixQrCodes.decode({ payload: '00020101...' });
-await asaas.pixQrCodes.pay({
-  qrCode: { payload: '00020101...' },
-  value: 100
-});
-```
-
-### Payment links
-
-```javascript
+```ts
 import { readFile } from 'node:fs/promises';
 
 const link = await asaas.paymentLinks.create({
-  name: 'Books',
+  name: 'Livros',
   billingType: 'UNDEFINED',
   chargeType: 'DETACHED',
-  value: 50
+  value: 50,
+  dueDateLimitDays: 10,
 });
 
-// Requires Node.js 18 or later
 await asaas.paymentLinks.addImage(link.id, {
-  image: await readFile('cover.png'),
-  fileName: 'cover.png',
+  image: await readFile('capa.png'),
+  fileName: 'capa.png',
   contentType: 'image/png',
-  main: true
+  main: true,
 });
 ```
 
-### Credit card
-Tokenize a card to charge it later, or authorize an amount first and capture it afterwards.
+### Cartão de Crédito (Tokenização e Pré-Autorização)
 
-```javascript
+```ts
 const { creditCardToken } = await asaas.creditCards.tokenize({
   customer: 'cus_123abcde456',
   creditCard,
   creditCardHolderInfo,
-  remoteIp: '203.0.113.10' // The customer's IP, not your server's
+  remoteIp: '203.0.113.10', // IP do comprador, não do seu servidor
 });
 
 const payment = await asaas.payments.new({
   customer: 'cus_123abcde456',
   billingType: 'CREDIT_CARD',
   value: 100,
-  dueDate: '2027-01-01',
+  dueDate: '2027-01-15',
   creditCardToken,
-  authorizeOnly: true
+  authorizeOnly: true,
 });
+
 await asaas.payments.captureAuthorizedPayment(payment.id);
 ```
 
-### Finance
+### Financeiro e Ações de Sandbox
 
-```javascript
+```ts
 const { balance } = await asaas.finance.balance();
 const received = await asaas.finance.paymentStatistics({ status: 'RECEIVED' });
+
+// Confirmar pagamento direto no sandbox
+await asaas.sandbox.confirmPayment(payment.id);
 ```
 
-### Customers
+## Recursos Suportados
 
-#### Return all customers
-Returns customers. Filters can be applied, passing an object with the items allowed in the [official documentation](https://docs.asaas.com/reference/listar-clientes).
+Todos os **32 recursos** e **220 métodos** (cobrindo **219/219** operações da [documentação oficial do Asaas](https://docs.asaas.com/reference)). Veja a lista completa de assinaturas e endpoints em **[docs/API.md](docs/API.md)**.
 
-```javascript
-import { AsaasClient } from 'asaas';
+| Propriedade | Área da API | Referência no SDK |
+| :-- | :-- | :-- |
+| `asaas.customers` | Clientes | [7 métodos](docs/API.md#asaascustomers) |
+| `asaas.payments` | Cobranças, Estornos e Documentos | [27 métodos](docs/API.md#asaaspayments) |
+| `asaas.leanPayments` | Cobranças com dados resumidos | [10 métodos](docs/API.md#asaasleanpayments) |
+| `asaas.installments` | Parcelamentos e Carnê | [9 métodos](docs/API.md#asaasinstallments) |
+| `asaas.subscriptions` | Assinaturas | [13 métodos](docs/API.md#asaassubscriptions) |
+| `asaas.checkouts` | Checkout | [2 métodos](docs/API.md#asaascheckouts) |
+| `asaas.paymentLinks` | Links de Pagamento e Imagens | [11 métodos](docs/API.md#asaaspaymentlinks) |
+| `asaas.creditCards` | Tokenização e Pré-Autorização | [3 métodos](docs/API.md#asaascreditcards) |
+| `asaas.pixAddressKeys` | Chaves Pix | [6 métodos](docs/API.md#asaaspixaddresskeys) |
+| `asaas.pixQrCodes` | QR Codes Pix (Estático, Decode e Pagar) | [4 métodos](docs/API.md#asaaspixqrcodes) |
+| `asaas.pixTransactions` | Transações Pix | [3 métodos](docs/API.md#asaaspixtransactions) |
+| `asaas.pixAutomatic` | Pix Automático | [7 métodos](docs/API.md#asaaspixautomatic) |
+| `asaas.pixRecurring` | Pix Recorrente | [5 métodos](docs/API.md#asaaspixrecurring) |
+| `asaas.transfers` | Transferências | [5 métodos](docs/API.md#asaastransfers) |
+| `asaas.bill` | Pagamento de Contas | [5 métodos](docs/API.md#asaasbill) |
+| `asaas.mobilePhoneRecharges` | Recargas de Celular | [5 métodos](docs/API.md#asaasmobilephonerecharges) |
+| `asaas.anticipations` | Antecipações | [8 métodos](docs/API.md#asaasanticipations) |
+| `asaas.chargebacks` | Chargebacks | [3 métodos](docs/API.md#asaaschargebacks) |
+| `asaas.paymentDunnings` | Negativações | [9 métodos](docs/API.md#asaaspaymentdunnings) |
+| `asaas.splits` | Splits | [4 métodos](docs/API.md#asaassplits) |
+| `asaas.escrow` | Conta Escrow | [6 métodos](docs/API.md#asaasescrow) |
+| `asaas.creditBureauReports` | Consulta Serasa | [3 métodos](docs/API.md#asaascreditbureaureports) |
+| `asaas.financialTransactions` | Extrato Financeiro | [1 método](docs/API.md#asaasfinancialtransactions) |
+| `asaas.finance` | Saldo e Estatísticas Financeiras | [3 métodos](docs/API.md#asaasfinance) |
+| `asaas.invoices` | Notas Fiscais (NFS-e) | [6 métodos](docs/API.md#asaasinvoices) |
+| `asaas.fiscalInfo` | Informações Fiscais | [12 métodos](docs/API.md#asaasfiscalinfo) |
+| `asaas.notifications` | Notificações de Clientes | [2 métodos](docs/API.md#asaasnotifications) |
+| `asaas.webhooks` | Configurações de Webhooks | [6 métodos](docs/API.md#asaaswebhooks) |
+| `asaas.myAccount` | Informações e Personalização da Conta | [11 métodos](docs/API.md#asaasmyaccount) |
+| `asaas.accounts` | Subcontas (White Label) | [9 métodos](docs/API.md#asaasaccounts) |
+| `asaas.accountDocuments` | Documentos White Label | [5 métodos](docs/API.md#asaasaccountdocuments) |
+| `asaas.sandbox` | Ações em Sandbox | [10 métodos](docs/API.md#asaassandbox) |
 
-const asaas = new AsaasClient(process.env.ASAAS_API_KEY, {
-  // sandbox: boolean;
-  //sandboxUrl?: string (default: https://api-sandbox.asaas.com/v3);
-  //baseUrl?: string (default: https://api.asaas.com/v3);
-});
+## Desenvolvimento e Spec OpenAPI
 
-//It lists all registered customers and makes a filter by email.
-await asaas.customers.list({
-  email: "email@email.com"
-});
+O Asaas não publica um único arquivo OpenAPI, então `spec/asaas-openapi.json` é montado a partir das definições embutidas em cada página da [referência oficial](https://docs.asaas.com/reference). Ele serve apenas para desenvolvimento e não entra no pacote npm.
+
+```bash
+pnpm install
+pnpm test            # suíte Jest (640 testes)
+pnpm test:scripts    # testes dos scripts de spec e geração de tipos
+pnpm build           # gera dist/ (CJS + ESM + declarações .d.ts/.d.mts)
+pnpm test:package    # empacota e valida tipos strict + ESM/CJS offline
+pnpm spec:sync       # baixa a referência do Asaas e atualiza spec/asaas-openapi.json
+pnpm spec:report     # mostra diff da API, cobertura do SDK e eventos de webhook
+pnpm types:generate  # regenera src/types/generated a partir da spec (CI checa com types:check)
 ```
 
-| Parameter   | Type       | Description                           |
-| :---------- | :--------- | :---------------------------------- |
-| `name` | `string` | Filter by **Name**.|
-| `email` | `string` | Filter by **Email**.|
-| `cpfCnpj` | `string` | Filter by **CPF or CNPJ**.|
-| `groupName` | `string` | Filter by **Group**.|
-| `externalReference` | `string` | Filter by **External Reference**.|
-| `offset` | `number` | Offset of search.|
-| `limit` | `number` | Limit of results.|
+## Contribuindo
 
-#### Return customer by ID
+Issues e pull requests são bem-vindos! Antes de abrir um PR:
 
-```javascript
-import { AsaasClient } from 'asaas';
+1. Rode `pnpm test`, `pnpm test:scripts`, `pnpm types:check` e `pnpm test:package`.
+2. Siga o padrão [Conventional Commits](https://www.conventionalcommits.org/) nas mensagens de commit (verificado via Husky/commitlint).
+3. Não edite `src/types/generated/` manualmente — altere a spec e rode `pnpm types:generate`.
 
-const asaas = new AsaasClient(process.env.ASAAS_API_KEY, {
-  // sandbox: boolean;
-  //sandboxUrl?: string (default: https://api-sandbox.asaas.com/v3);
-  //baseUrl?: string (default: https://api.asaas.com/v3);
-});
+## Autor e Licença
 
-//It returns a customer by ID.
-await asaas.customers.getById("cus_123abcde456");
-```
-
-| Parameter   | Type       | Description                           |
-| :---------- | :--------- | :------------------------------------------ |
-| `id`      | `string` | **Required**. Customer ID |
-
-
-### Payments
-
-#### Return all payments
-Returns payments. Filters can be applied, passing an object with the items allowed in the [official documentation](https://docs.asaas.com/reference/listar-cobrancas).
-
-```javascript
-import { AsaasClient } from 'asaas';
-
-const asaas = new AsaasClient(process.env.ASAAS_API_KEY, {
-  // sandbox: boolean;
-  //sandboxUrl?: string (default: https://api-sandbox.asaas.com/v3);
-  //baseUrl?: string (default: https://api.asaas.com/v3);
-});
-
-//It lists all registered payments and makes a filter by customer ID.
-await asaas.payments.list({
-  customer: "cus_123abcde456"
-});
-```
-
-| Parameter   | Type       | Description                           |
-| :---------- | :--------- | :---------------------------------- |
-| `customer` | `string` | Filter by **Customer ID**.|
-| `customerGroupName` | `string` | Filter by **Customer group name**.|
-| `billingType` | `string` | Filter by **Billing Type**.|
-| `status` | `string` | Filter by **Status**.|
-| `subscription` | `string` | Filter by **Subscription ID**.|
-| `installment` | `string` | Filter by **Installment ID**.|
-| `externalReference` | `string` | Filter by **External Reference**.|
-| `paymentDate` | `
+- Mantido por [Eduardo Matheus Bernardo Silva](https://github.com/eduardobernardo/) — [Idxcode](https://idxcode.com.br)
+- Distribuído sob licença [ISC](LICENSE).

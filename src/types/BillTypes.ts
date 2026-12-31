@@ -1,75 +1,26 @@
 import { AsaasDateInput, IAsaasPagination } from './AsaasTypes';
+import { AsaasQueries, AsaasSchemas } from './Schemas';
 
-export interface ICreateBillParams {
-  identificationField: string;
-  scheduleDate?: AsaasDateInput;
-  description?: string;
-  discount?: number;
-  interest?: number;
-  fine?: number;
-  dueDate?: AsaasDateInput;
-  value?: number;
-  externalReference?: string;
-}
+export type ICreateBillParams = Omit<
+  AsaasSchemas['BillSaveRequestDTO'],
+  'scheduleDate'
+> & { scheduleDate?: AsaasDateInput };
 
-export type BillStatusType =
-  | 'PENDING'
-  | 'PAID'
-  | 'CANCELLED'
-  | 'REFUNDED'
-  | 'BANK_PROCESSING'
-  | 'FAILED'
-  | 'AWAITING_CHECKOUT_RISK_ANALYSIS_REQUEST';
+export type BillStatusType = AsaasSchemas['BillGetResponseBillStatus'];
 
-export interface IBillResponse
-  extends Omit<ICreateBillParams, 'scheduleDate' | 'dueDate'> {
-  object: string;
-  id: string;
-  status: BillStatusType;
-  scheduleDate?: string;
-  dueDate?: string;
-  paymentDate: string;
-  fee: number;
-  companyName: string;
-  transactionReceiptUrl: string;
-  canBeCancelled: boolean;
-  failReasons: string[];
-}
+export type IBillResponse = Required<AsaasSchemas['BillGetResponseDTO']>;
 
-export interface IListBillsParams {
-  offset?: number;
-  limit?: number;
-}
+export type IListBillsParams = AsaasQueries['GET /bill'];
 
 export type IListBillsResponse = IAsaasPagination<IBillResponse>;
 
-export interface IListSimulateBillParams {
-  identificationField?: string;
-  barCode?: string;
-}
+export type IListSimulateBillParams = AsaasSchemas['BillSimulateRequestDTO'];
 
-export interface IBankSlipInfoResponse {
-  identificationField: string;
-  value: number;
-  dueDate: string;
-  companyName: string;
-  bank: string;
-  beneficiaryCpfCnpj: string;
-  beneficiaryName: string;
-  allowChangeValue: boolean;
-  minValue: number;
-  maxValue: number;
-  discountValue: number;
-  interestValue: number;
-  fineValue: number;
-  originalValue: number;
-  totalDiscountValue: number;
-  totalAdditionalValue: number;
-  isOverdue: boolean;
-}
+export type IBankSlipInfoResponse = Required<
+  AsaasSchemas['BillSimulateBankSlipInfoResponseDTO']
+>;
 
-export interface ISimulateBillResponse {
-  minimumScheduleDate: string;
-  fee: number;
+export interface ISimulateBillResponse
+  extends Required<AsaasSchemas['BillSimulateResponseDTO']> {
   bankSlipInfo: IBankSlipInfoResponse;
 }

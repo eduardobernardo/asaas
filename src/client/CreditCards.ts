@@ -6,28 +6,33 @@ import {
 import { BaseAPI } from './BaseAPI';
 
 export class CreditCardsAPI extends BaseAPI {
-  tokenize(
+  async tokenize(
     params: ITokenizeCreditCardParams,
   ): Promise<ITokenizedCreditCardResponse> {
     return this.request(
-      this.apiClient.post('/creditCard/tokenizeCreditCard', params),
       'Erro ao tokenizar o cartão de crédito:',
+      'POST',
+      '/creditCard/tokenizeCreditCard',
+      { body: params },
     );
   }
 
-  preAuthorizationConfig(): Promise<IPreAuthorizationConfig> {
+  async preAuthorizationConfig(): Promise<IPreAuthorizationConfig> {
     return this.request(
-      this.apiClient.get('/creditCard/preAuthorization/config'),
       'Erro ao obter a configuração de pré-autorização:',
+      'GET',
+      '/creditCard/preAuthorization/config',
     );
   }
 
-  updatePreAuthorizationConfig(
+  async updatePreAuthorizationConfig(
     params: IPreAuthorizationConfig,
   ): Promise<IPreAuthorizationConfig> {
     return this.request(
-      this.apiClient.post('/creditCard/preAuthorization/config', params),
       'Erro ao salvar a configuração de pré-autorização:',
+      'POST',
+      '/creditCard/preAuthorization/config',
+      { body: params },
     );
   }
 }

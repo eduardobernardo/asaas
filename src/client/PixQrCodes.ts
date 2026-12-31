@@ -1,6 +1,5 @@
-import { AxiosInstance } from 'axios';
+import { apiPath } from '../http/api-path';
 import {
-  APIOptions,
   IAsaasDeleteResponse,
   IPixStaticQrCode,
   IPixStaticQrCodeResponse,
@@ -14,39 +13,42 @@ import {
 import { BaseAPI } from './BaseAPI';
 
 export class PixQrCodesAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
   async newStatic(
     params?: IPixStaticQrCode,
   ): Promise<IPixStaticQrCodeResponse> {
-    try {
-      const response = await this.apiClient.post('/pix/qrCodes/static', params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao criar QR Code estático:');
-    }
+    return this.request(
+      'Erro ao criar QR Code estático:',
+      'POST',
+      '/pix/qrCodes/static',
+      { body: params },
+    );
   }
 
-  deleteStatic(id: string): Promise<IAsaasDeleteResponse> {
+  async deleteStatic(id: string): Promise<IAsaasDeleteResponse> {
     return this.request(
-      this.apiClient.delete(`/pix/qrCodes/static/${id}`),
       'Erro ao deletar o QR Code estático:',
+      'DELETE',
+      apiPath`/pix/qrCodes/static/${id}`,
     );
   }
 
-  decode(params: IDecodePixQrCodeParams): Promise<IDecodedPixQrCodeResponse> {
+  async decode(
+    params: IDecodePixQrCodeParams,
+  ): Promise<IDecodedPixQrCodeResponse> {
     return this.request(
-      this.apiClient.post('/pix/qrCodes/decode', params),
       'Erro ao decodificar o QR Code:',
+      'POST',
+      '/pix/qrCodes/decode',
+      { body: params },
     );
   }
 
-  pay(params: IPayPixQrCodeParams): Promise<IPixTransactionDetails> {
+  async pay(params: IPayPixQrCodeParams): Promise<IPixTransactionDetails> {
     return this.request(
-      this.apiClient.post('/pix/qrCodes/pay', params),
       'Erro ao pagar o QR Code:',
+      'POST',
+      '/pix/qrCodes/pay',
+      { body: params },
     );
   }
 }

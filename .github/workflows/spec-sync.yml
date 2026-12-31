@@ -31,6 +31,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: node scripts/spec-sync.mjs
+      - run: node scripts/generate-types.mjs
       - name: Report
         run: |
           # GitHub limits a pull request body to 65536 characters.

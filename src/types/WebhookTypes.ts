@@ -33,6 +33,7 @@ import {
   IPixAutomaticPaymentInstructionResponse,
   IPixTransactionDetails,
 } from './PixTypes';
+import { AsaasQueries } from './Schemas';
 import { ITransferResponse } from './TransferTypes';
 
 /**
@@ -76,6 +77,8 @@ export interface IWebhookResponse extends ICreateWebhookParams {
   hasAuthToken?: boolean;
   penalizedRequestsCount?: number;
 }
+
+export type IListWebhooksParams = AsaasQueries['GET /webhooks'];
 
 export type IListWebhooksResponse = IAsaasPagination<IWebhookResponse>;
 

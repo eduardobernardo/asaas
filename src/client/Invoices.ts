@@ -1,73 +1,70 @@
+import { apiPath } from '../http/api-path';
+import { AsaasList } from '../http/paginate';
 import {
+  ICancelInvoiceParams,
   ICreateInvoiceParams,
-  IListInvoicesResponse,
-  IUpdateInvoiceParams,
   IInvoiceResponse,
   IListInvoicesParams,
+  IListInvoicesResponse,
+  IUpdateInvoiceParams,
 } from '../types/InvoiceTypes';
-import { AxiosInstance } from 'axios';
 import { BaseAPI } from './BaseAPI';
-import { APIOptions } from '../types/AsaasTypes';
 
 export class InvoicesAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
   async create(params?: ICreateInvoiceParams): Promise<IInvoiceResponse> {
-    try {
-      const response = await this.apiClient.post('/invoices', params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao agendar uma nota fiscal:');
-    }
+    return this.request(
+      'Erro ao agendar uma nota fiscal:',
+      'POST',
+      '/invoices',
+      { body: params },
+    );
   }
 
-  async list(params?: IListInvoicesParams): Promise<IListInvoicesResponse> {
-    try {
-      const response = await this.apiClient.get('/invoices', { params });
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a lista de notas fiscal:');
-    }
+  list(params?: IListInvoicesParams): AsaasList<IListInvoicesResponse> {
+    return this.requestList(
+      'Erro ao obter a lista de notas fiscal:',
+      '/invoices',
+      params,
+    );
   }
 
   async getById(id: string): Promise<IInvoiceResponse> {
-    try {
-      const response = await this.apiClient.get(`/invoices/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a nota fiscal:');
-    }
+    return this.request(
+      'Erro ao obter a nota fiscal:',
+      'GET',
+      apiPath`/invoices/${id}`,
+    );
   }
 
   async updateById(
     id: string,
     params?: IUpdateInvoiceParams,
   ): Promise<IInvoiceResponse> {
-    try {
-      const response = await this.apiClient.post(`/invoices/${id}`, params);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao atualizar a nota fiscal:');
-    }
+    return this.request(
+      'Erro ao atualizar a nota fiscal:',
+      'POST',
+      apiPath`/invoices/${id}`,
+      { body: params },
+    );
   }
 
   async authorize(id: string): Promise<IInvoiceResponse> {
-    try {
-      const response = await this.apiClient.post(`/invoices/${id}/authorize`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao emitir nota fiscal:');
-    }
+    return this.request(
+      'Erro ao emitir nota fiscal:',
+      'POST',
+      apiPath`/invoices/${id}/authorize`,
+    );
   }
 
-  async cancel(id: string): Promise<IInvoiceResponse> {
-    try {
-      const response = await this.apiClient.post(`/invoices/${id}/cancel`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao cancelar nota fiscal:');
-    }
+  async cancel(
+    id: string,
+    params?: ICancelInvoiceParams,
+  ): Promise<IInvoiceResponse> {
+    return this.request(
+      'Erro ao cancelar nota fiscal:',
+      'POST',
+      apiPath`/invoices/${id}/cancel`,
+      { body: params },
+    );
   }
 }

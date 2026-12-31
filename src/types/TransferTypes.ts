@@ -1,35 +1,21 @@
-import { AsaasDateInput, IAsaasPagination } from './AsaasTypes';
+import { IAsaasPagination } from './AsaasTypes';
+import { AsaasQueries, AsaasSchemas, WithRequired } from './Schemas';
 
-export interface IBank {
-  code: string;
-}
+export type IBank = AsaasSchemas['TransferBankSaveRequestDTO'];
 
-export interface IBankAccount {
+export type IBankAccount = AsaasSchemas['TransferBankAccountSaveRequestDTO'] & {
   bank: IBank;
-  accountName?: string;
-  ownerName: string;
-  ownerBirthDate?: string;
-  cpfCnpj: string;
-  agency: string;
-  account: string;
-  accountDigit: string;
-  bankAccountType?: BankAccountType;
-  ispb?: string;
-}
+};
 
-export interface ICreateTransferParams {
-  value: number;
+export type ICreateTransferParams = Omit<
+  AsaasSchemas['TransferSaveRequestDTO'],
+  'bankAccount' | 'recurring'
+> & {
   /** Obrigatório apenas quando a transferência não é para uma chave Pix. */
   bankAccount?: IBankAccount;
-  operationType?: OperationType;
-  pixAddressKey?: string;
-  pixAddressKeyType?: PixAddressKeyType;
-  description?: string;
-  scheduleDate?: AsaasDateInput;
-  externalReference?: string;
   /** Somente transferências Pix. */
   recurring?: ITransferRecurring;
-}
+};
 
 export interface ITransferRecurring {
   frequency: 'WEEKLY' | 'MONTHLY';
@@ -48,65 +34,69 @@ export type PixAddressKeyType = 'CPF' | 'CNPJ' | 'EMAIL' | 'PHONE' | 'EVP';
 export type TransferType = 'ASAAS_ACCOUNT' | 'BANK_ACCOUNT';
 
 export type TransferStatusType =
-  | 'PENDING'
-  | 'BANK_PROCESSING'
-  | 'DONE'
-  | 'CANCELLED'
-  | 'FAILED';
+  AsaasSchemas['TransferGetResponseTransferStatus'];
 
-export interface IBankResponse extends IBank {
-  ispb: string;
-  name: string;
-}
+export type IBankResponse = Required<
+  AsaasSchemas['TransferBankGetResponseDTO']
+>;
 
-export interface IBankAccountResponse
-  extends Omit<IBankAccount, 'ownerBirthDate' | 'bankAccountType'> {
-  bank: IBankResponse;
-  pixAddressKey: string;
-}
+export type IBankAccountResponse = Omit<
+  WithRequired<
+    AsaasSchemas['TransferBankAccountGetResponseDTO'],
+    | 'ownerName'
+    | 'cpfCnpj'
+    | 'agency'
+    | 'account'
+    | 'accountDigit'
+    | 'pixAddressKey'
+  >,
+  'bank'
+> & { bank: IBankResponse };
 
-export interface ITransferResponse
-  extends Omit<
-    ICreateTransferParams,
-    'bankAccount' | 'operationType' | 'recurring'
-  > {
-  object: string;
-  id: string;
-  description: string;
-  scheduleDate: string;
+export type ITransferResponse = Omit<
+  WithRequired<
+    AsaasSchemas['TransferGetResponseDTO'],
+    | 'object'
+    | 'id'
+    | 'value'
+    | 'description'
+    | 'scheduleDate'
+    | 'dateCreated'
+    | 'netValue'
+    | 'status'
+    | 'transferFee'
+    | 'effectiveDate'
+    | 'endToEndIdentifier'
+    | 'authorized'
+    | 'failReason'
+    | 'transactionReceiptUrl'
+    | 'operationType'
+  >,
+  'type' | 'bankAccount'
+> & {
+  /** O enum da documentação não bate com o exemplo dela, que é o usado aqui. */
   type: TransferType;
-  dateCreated: string;
-  netValue: number;
-  status: TransferStatusType;
-  transferFee: number;
-  effectiveDate: string;
-  endToEndIdentifier: string | null;
-  authorized: boolean;
-  failReason: string;
-  bankAccount: IBankAccountResponse;
-  transactionReceiptUrl: string;
-  operationType: OperationResponseType;
-  /** Identificador da recorrência. */
-  recurring?: string | null;
-  isAutomaticTransfer?: boolean;
-}
+  /** Não vem em transferências para outra conta Asaas. */
+  bankAccount?: IBankAccountResponse | null;
+};
 
-export interface ICreateInternalTransferParams {
-  value: number;
+export type ICreateInternalTransferParams =
+  AsaasSchemas['TransferSaveInternalTransferRequestDTO'];
+
+export type ITransferInternalResponse = ITransferResponse & {
   walletId: string;
-}
+  /** Conta de destino. */
+  account?: AsaasSchemas['TransferSaveInternalTransferAccountDTO'];
+};
 
-export interface ITransferInternalResponse extends ITransferResponse {
-  walletId: string;
-}
-
-export interface IListTransfersParams {
-  'dateCreated[ge]'?: string;
-  'dateCreated[le]'?: string;
-  'transferDate[ge]'?: string;
-  'transferDate[le]'?: string;
+export type IListTransfersParams = Omit<
+  AsaasQueries['GET /transfers'],
+  'type'
+> & {
   type?: TransferType;
-}
+  offset?: number;
+  limit?: number;
+};
 
 export type IListTransfersResponse = IAsaasPagination<ITransferResponse>;
 

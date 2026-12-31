@@ -22,6 +22,9 @@ const require = createRequire(import.meta.url);
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const tsc = require.resolve('typescript/bin/tsc', { paths: [root] });
 const skipBuild = process.argv.includes('--skip-build');
+const keepTarballIndex = process.argv.indexOf('--keep-tarball');
+const keepTarball =
+  keepTarballIndex >= 0 ? process.argv[keepTarballIndex + 1] : undefined;
 const temp = mkdtempSync(join(tmpdir(), 'asaas-package-'));
 
 function run(command, args, cwd, capture = false) {
@@ -35,9 +38,13 @@ function run(command, args, cwd, capture = false) {
 }
 
 function check() {
+  if (keepTarballIndex >= 0 && !keepTarball) {
+    throw new Error('Informe o caminho após --keep-tarball');
+  }
   if (!skipBuild) {
     rmSync(join(root, 'dist'), { recursive: true, force: true });
     run(process.execPath, [tsc, '-p', 'tsconfig.build.json'], root);
+    run(process.execPath, [join(scriptDir, 'build-esm.mjs')], root);
   }
 
   // --ignore-scripts: o build já rodou e o `prepare` mexeria nos hooks do git.
@@ -56,12 +63,17 @@ function check() {
     throw new Error(`O pacote contém testes:\n${tests.join('\n')}`);
   }
 
+  const tarball = join(temp, packed.filename);
+  if (keepTarball) {
+    copyFileSync(tarball, keepTarball);
+  }
+
   const nodeModules = join(temp, 'node_modules');
   const pkgDir = join(nodeModules, 'asaas');
   mkdirSync(pkgDir, { recursive: true });
   run(
     'tar',
-    ['-xzf', join(temp, packed.filename), '--strip-components=1', '-C', pkgDir],
+    ['-xzf', tarball, '--strip-components=1', '-C', pkgDir],
     temp,
   );
 
@@ -79,21 +91,23 @@ function check() {
     join(temp, 'package.json'),
     JSON.stringify({ name: 'asaas-consumer', private: true }),
   );
-  copyFileSync(
-    join(scriptDir, 'package-types', 'consumer.ts'),
-    join(temp, 'consumer.ts'),
-  );
+  const consumerSource = join(scriptDir, 'package-types', 'consumer.ts');
+  for (const file of ['consumer.ts', 'consumer.cts', 'consumer.mts']) {
+    copyFileSync(consumerSource, join(temp, file));
+  }
 
-  for (const [module, moduleResolution] of [
-    ['commonjs', 'node10'],
-    ['node16', 'node16'],
+  for (const [file, module, moduleResolution] of [
+    ['consumer.ts', 'commonjs', 'node10'],
+    ['consumer.cts', 'node16', 'node16'],
+    ['consumer.mts', 'node16', 'node16'],
+    ['consumer.ts', 'es2022', 'bundler'],
   ]) {
-    console.log(`tsc --strict --skipLibCheck false (${moduleResolution})`);
+    console.log(`tsc --strict --skipLibCheck false (${file}, ${moduleResolution})`);
     run(
       process.execPath,
       [
         tsc,
-        'consumer.ts',
+        file,
         '--noEmit',
         '--strict',
         '--skipLibCheck',
@@ -109,11 +123,8 @@ function check() {
     );
   }
 
-  run(
-    process.execPath,
-    ['-e', "new (require('asaas').AsaasClient)('key')"],
-    temp,
-  );
+  copyFileSync(join(scriptDir, 'package-smoke.mjs'), join(temp, 'smoke.mjs'));
+  run(process.execPath, ['smoke.mjs'], temp);
 }
 
 try {

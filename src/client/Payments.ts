@@ -1,6 +1,7 @@
-import { AxiosInstance } from 'axios';
+import { apiPath } from '../http/api-path';
+import { toFormData } from '../http/form-data';
+import { AsaasList } from '../http/paginate';
 import {
-  APIOptions,
   IAsaasDeleteResponse,
   IAsaasPayment,
   IAsaasPaymentBoletoResponse,
@@ -10,196 +11,294 @@ import {
   IAsaasPaymentRefund,
   IAsaasPaymentResponse,
   IListAsaasPaymentsResponse,
+  IListParams,
+  IListPaymentRefundsResponse,
   IListPaymentsParams,
   IPaymentBillingInfoResponse,
   IPaymentStatusResponse,
 } from '../types/AsaasTypes';
 import { IPayWithCreditCardParams } from '../types/CreditCardTypes';
+import {
+  IListContractualEffectRestrictionsResponse,
+  IListPaymentDocumentsResponse,
+  IPayWithCardParams,
+  IPaymentDocumentResponse,
+  IPaymentViewingInfoResponse,
+  IRefundBankSlipResponse,
+  ISimulatePaymentParams,
+  ISimulatePaymentResponse,
+  IUpdatePaymentDocumentParams,
+  IUploadPaymentDocumentParams,
+} from '../types/PaymentTypes';
 import { BaseAPI } from './BaseAPI';
 
 export class PaymentsAPI extends BaseAPI {
-  constructor(apiClient: AxiosInstance, options: APIOptions = {}) {
-    super(apiClient, options);
-  }
-
   async new(paymentData: IAsaasPayment): Promise<IAsaasPaymentResponse> {
-    try {
-      const response = await this.apiClient.post('/payments', paymentData);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao criar a cobrança:');
-    }
+    return this.request('Erro ao criar a cobrança:', 'POST', '/payments', {
+      body: paymentData,
+    });
   }
 
-  async list(
-    params?: IListPaymentsParams,
-  ): Promise<IListAsaasPaymentsResponse> {
-    try {
-      const response = await this.apiClient.get('/payments', { params });
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a lista de cobranças:');
-    }
+  list(params?: IListPaymentsParams): AsaasList<IListAsaasPaymentsResponse> {
+    return this.requestList(
+      'Erro ao obter a lista de cobranças:',
+      '/payments',
+      params,
+    );
   }
 
   async getById(id: string): Promise<IAsaasPaymentResponse> {
-    try {
-      const response = await this.apiClient.get(`/payments/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao obter a cobrança:');
-    }
+    return this.request(
+      'Erro ao obter a cobrança:',
+      'GET',
+      apiPath`/payments/${id}`,
+    );
   }
 
   async delete(id: string): Promise<IAsaasDeleteResponse> {
-    try {
-      const response = await this.apiClient.delete(`/payments/${id}`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao deletar a cobrança:');
-    }
+    return this.request(
+      'Erro ao deletar a cobrança:',
+      'DELETE',
+      apiPath`/payments/${id}`,
+    );
   }
 
   async restore(id: string): Promise<IAsaasPaymentResponse> {
-    try {
-      const response = await this.apiClient.post(`/payments/${id}/restore`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao restaurar a cobrança:');
-    }
+    return this.request(
+      'Erro ao restaurar a cobrança:',
+      'POST',
+      apiPath`/payments/${id}/restore`,
+    );
   }
 
   async updateById(
     id: string,
     paymentData: IAsaasPayment,
   ): Promise<IAsaasPaymentResponse> {
-    try {
-      const response = await this.apiClient.post(
-        `/payments/${id}`,
-        paymentData,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao atualizar a cobrança:');
-    }
+    return this.request(
+      'Erro ao atualizar a cobrança:',
+      'POST',
+      apiPath`/payments/${id}`,
+      { body: paymentData },
+    );
   }
 
   async refund(
     id: string,
     refundData: IAsaasPaymentRefund,
   ): Promise<IAsaasPaymentResponse> {
-    try {
-      const response = await this.apiClient.post(
-        `/payments/${id}/refund`,
-        refundData,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(error, 'Erro ao estornar a cobrança:');
-    }
+    return this.request(
+      'Erro ao estornar a cobrança:',
+      'POST',
+      apiPath`/payments/${id}/refund`,
+      { body: refundData },
+    );
   }
 
   async getIdentificationField(
     id: string,
   ): Promise<IAsaasPaymentBoletoResponse> {
-    try {
-      const response = await this.apiClient.get(
-        `/payments/${id}/identificationField`,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter a linha digiável do boleto da cobrança:',
-      );
-    }
+    return this.request(
+      'Erro ao obter a linha digiável do boleto da cobrança:',
+      'GET',
+      apiPath`/payments/${id}/identificationField`,
+    );
   }
 
   async getPixQrCode(id: string): Promise<IAsaasPaymentPixQrCodeResponse> {
-    try {
-      const response = await this.apiClient.get(`/payments/${id}/pixQrCode`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter o QR Code Pix da cobrança:',
-      );
-    }
+    return this.request(
+      'Erro ao obter o QR Code Pix da cobrança:',
+      'GET',
+      apiPath`/payments/${id}/pixQrCode`,
+    );
   }
 
   async receiveInCash(
     id: string,
     paymentData: IAsaasPaymentReceivedInCash,
   ): Promise<IAsaasPaymentResponse> {
-    try {
-      const response = await this.apiClient.post(
-        `/payments/${id}/receiveInCash`,
-        paymentData,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao confirmar recebimento em dinheiro da cobrança:',
-      );
-    }
+    return this.request(
+      'Erro ao confirmar recebimento em dinheiro da cobrança:',
+      'POST',
+      apiPath`/payments/${id}/receiveInCash`,
+      { body: paymentData },
+    );
   }
 
   async undoReceivedInCash(id: string): Promise<IAsaasPaymentResponse> {
-    try {
-      const response = await this.apiClient.post(
-        `/payments/${id}/undoReceivedInCash`,
-      );
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao desfazer a confirmação de recebimento em dinheiro da cobrança:',
-      );
-    }
+    return this.request(
+      'Erro ao desfazer a confirmação de recebimento em dinheiro da cobrança:',
+      'POST',
+      apiPath`/payments/${id}/undoReceivedInCash`,
+    );
   }
 
   async limits(): Promise<IAsaasPaymentLimitResponse> {
-    try {
-      const response = await this.apiClient.get(`/payments/limits`);
-      return response.data;
-    } catch (error) {
-      return this.handleError(
-        error,
-        'Erro ao obter os limites diários de cobrança:',
-      );
-    }
+    return this.request(
+      'Erro ao obter os limites diários de cobrança:',
+      'GET',
+      `/payments/limits`,
+    );
   }
 
-  payWithCreditCard(
+  async payWithCreditCard(
     id: string,
     params: IPayWithCreditCardParams,
   ): Promise<IAsaasPaymentResponse> {
     return this.request(
-      this.apiClient.post(`/payments/${id}/payWithCreditCard`, params),
       'Erro ao pagar a cobrança com cartão de crédito:',
+      'POST',
+      apiPath`/payments/${id}/payWithCreditCard`,
+      { body: params },
     );
   }
 
   /** Captura uma cobrança criada com `authorizeOnly`. */
-  captureAuthorizedPayment(id: string): Promise<IAsaasPaymentResponse> {
+  async captureAuthorizedPayment(id: string): Promise<IAsaasPaymentResponse> {
     return this.request(
-      this.apiClient.post(`/payments/${id}/captureAuthorizedPayment`),
       'Erro ao capturar a cobrança pré-autorizada:',
+      'POST',
+      apiPath`/payments/${id}/captureAuthorizedPayment`,
     );
   }
 
-  status(id: string): Promise<IPaymentStatusResponse> {
+  async status(id: string): Promise<IPaymentStatusResponse> {
     return this.request(
-      this.apiClient.get(`/payments/${id}/status`),
       'Erro ao obter o status da cobrança:',
+      'GET',
+      apiPath`/payments/${id}/status`,
     );
   }
 
-  billingInfo(id: string): Promise<IPaymentBillingInfoResponse> {
+  async billingInfo(id: string): Promise<IPaymentBillingInfoResponse> {
     return this.request(
-      this.apiClient.get(`/payments/${id}/billingInfo`),
       'Erro ao obter as informações de pagamento da cobrança:',
+      'GET',
+      apiPath`/payments/${id}/billingInfo`,
+    );
+  }
+
+  /** Paga com cartão de crédito ou voucher, pelos dados do cartão ou token. */
+  async payWithCard(
+    id: string,
+    params: IPayWithCardParams,
+  ): Promise<IAsaasPaymentResponse> {
+    return this.request(
+      'Erro ao pagar a cobrança com cartão:',
+      'POST',
+      apiPath`/payments/${id}/payWithCard`,
+      { body: params },
+    );
+  }
+
+  /** Calcula taxas e valor líquido por forma de pagamento. */
+  async simulate(
+    params: ISimulatePaymentParams,
+  ): Promise<ISimulatePaymentResponse> {
+    return this.request(
+      'Erro ao simular a venda:',
+      'POST',
+      '/payments/simulate',
+      { body: params },
+    );
+  }
+
+  /** Quando o pagador viu a fatura e o boleto. */
+  async viewingInfo(id: string): Promise<IPaymentViewingInfoResponse> {
+    return this.request(
+      'Erro ao obter as visualizações da cobrança:',
+      'GET',
+      apiPath`/payments/${id}/viewingInfo`,
+    );
+  }
+
+  listRefunds(
+    id: string,
+    params?: IListParams,
+  ): AsaasList<IListPaymentRefundsResponse> {
+    return this.requestList(
+      'Erro ao obter os estornos da cobrança:',
+      () => apiPath`/payments/${id}/refunds`,
+      params,
+    );
+  }
+
+  /** Retorna o link em que o pagador informa a conta para receber o estorno. */
+  async refundBankSlip(id: string): Promise<IRefundBankSlipResponse> {
+    return this.request(
+      'Erro ao estornar o boleto:',
+      'POST',
+      apiPath`/payments/${id}/bankSlip/refund`,
+    );
+  }
+
+  /** Efeitos de contrato que impedem antecipar a cobrança. */
+  contractualEffectRestrictions(
+    id: string,
+    params?: IListParams,
+  ): AsaasList<IListContractualEffectRestrictionsResponse> {
+    return this.requestList(
+      'Erro ao obter os efeitos de contrato da cobrança:',
+      () => apiPath`/payments/${id}/contractualEffectRestrictions`,
+      params,
+    );
+  }
+
+  listDocuments(
+    id: string,
+    params?: IListParams,
+  ): AsaasList<IListPaymentDocumentsResponse> {
+    return this.requestList(
+      'Erro ao obter os documentos da cobrança:',
+      () => apiPath`/payments/${id}/documents`,
+      params,
+    );
+  }
+
+  async uploadDocument(
+    id: string,
+    params: IUploadPaymentDocumentParams,
+  ): Promise<IPaymentDocumentResponse> {
+    return this.request(
+      'Erro ao enviar o documento da cobrança:',
+      'POST',
+      apiPath`/payments/${id}/documents`,
+      { body: toFormData(params) },
+    );
+  }
+
+  async getDocumentById(
+    id: string,
+    documentId: string,
+  ): Promise<IPaymentDocumentResponse> {
+    return this.request(
+      'Erro ao obter o documento da cobrança:',
+      'GET',
+      apiPath`/payments/${id}/documents/${documentId}`,
+    );
+  }
+
+  async updateDocument(
+    id: string,
+    documentId: string,
+    params: IUpdatePaymentDocumentParams,
+  ): Promise<IPaymentDocumentResponse> {
+    return this.request(
+      'Erro ao atualizar o documento da cobrança:',
+      'PUT',
+      apiPath`/payments/${id}/documents/${documentId}`,
+      { body: params },
+    );
+  }
+
+  async deleteDocument(
+    id: string,
+    documentId: string,
+  ): Promise<IAsaasDeleteResponse> {
+    return this.request(
+      'Erro ao excluir o documento da cobrança:',
+      'DELETE',
+      apiPath`/payments/${id}/documents/${documentId}`,
     );
   }
 }
