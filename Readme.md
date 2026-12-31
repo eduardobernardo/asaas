@@ -46,6 +46,14 @@ Items updated:
  - [x] Accounts [(Subcontas Asaas)](https://docs.asaas.com/reference/criar-subconta)
  - [ ] Documents [(Envio de documentos White Label)](https://docs.asaas.com/reference/verificar-documentos-pendentes)
 
+## API Spec
+Asaas does not publish a single OpenAPI file, so `spec/asaas-openapi.json` is assembled from the definitions embedded in each page of the [reference](https://docs.asaas.com/reference). It is used for development only and is not part of the npm package.
+
+- `pnpm spec:sync` downloads the reference and rewrites the file. The output is sorted: no diff means no change in the API.
+- `pnpm spec:report` prints what changed since the committed version, the SDK coverage by area, divergent verbs and webhook events missing from the SDK.
+
+Every Monday the `Spec sync` workflow does both and, if something changed, opens or updates a pull request from `bot/spec-sync`. A new spec overwrites that branch, so do not build on it. The repository must allow GitHub Actions to create pull requests (Settings > Actions > General), and CI does not start by itself on those pull requests: close and reopen them to run it.
+
 ## SDK Documentation
 
 ### Get Start
